@@ -5,7 +5,7 @@ import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Difficulty, Format, Marking, Paper, Question, Subject } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
 import { SampleNotice } from '../components/SampleNotice';
-import { day, duration, plural } from '../lib/format';
+import { day, duration, plural, signed } from '../lib/format';
 import { actions, scoreTest, statusOf, useStore } from '../lib/store';
 
 type Tab = 'pyq' | 'mocks' | 'sectional' | 'custom' | 'history';
@@ -28,10 +28,12 @@ export function Tests() {
   const highlight = params.get('paper');
   const hp = highlight ? papers.find((p) => p.id === highlight) : undefined;
   const raw = params.get('tab');
-  const tab: Tab = raw === 'papers' ? 'pyq' : (raw as Tab) || (hp ? (hp.kind === 'pyq' ? 'pyq' : hp.kind === 'mock' ? 'mocks' : 'sectional') : params.get('subject') || params.get('year') ? 'custom' : 'pyq');
+  const known = ['pyq', 'mocks', 'sectional', 'custom', 'history'].includes(raw ?? '') ? (raw as Tab) : raw === 'papers' ? 'pyq' : raw === 'builder' || raw === 'build' ? 'custom' : null;
+  const tab: Tab = known || (hp ? (hp.kind === 'pyq' ? 'pyq' : hp.kind === 'mock' ? 'mocks' : 'sectional') : params.get('subject') || params.get('year') ? 'custom' : 'pyq');
   const open = Object.values(s.tests).filter((t) => !t.submittedAt).sort((a, b) => b.startedAt - a.startedAt);
   const done = Object.values(s.tests).filter((t) => t.submittedAt).length;
 
+  const tabs: [Tab, string][] = [['pyq', 'PYQ papers'], ['mocks', 'Full mocks'], ['sectional', 'Sectional'], ['custom', 'Build a test'], ['history', `History${done ? ` (${done})` : ''}`]];
   return (
     <div className="page">
       <div className="page-head">
@@ -47,7 +49,7 @@ export function Tests() {
           {open.map((t) => (
             <div key={t.id} className="list-row">
               <div>
-                <h4>{t.title}</h4>
+                <h2 className="h4">{t.title}</h2>
                 <div className="chips"><span className="tag fmt">Started {day(t.startedAt)}</span><span className="tag num">{Object.keys(t.answers).length} of {t.questionIds.length} answered</span></div>
               </div>
               <div className="row">
@@ -60,10 +62,11 @@ export function Tests() {
       )}
 
       <div className="seg test-tabs" role="tablist">
-        {([['pyq', 'PYQ papers'], ['mocks', 'Full mocks'], ['sectional', 'Sectional'], ['custom', 'Build a test'], ['history', `History${done ? ` (${done})` : ''}`]] as [Tab, string][]).map(([t, label]) => (
+        {tabs.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setParams({ tab: t })}>{label}</button>
         ))}
       </div>
+      <h2 className="sr-only">{tabs.find(([t]) => t === tab)?.[1]}</h2>
 
       {tab === 'pyq' && <PyqPapers highlight={highlight} />}
       {tab === 'mocks' && <Mocks highlight={highlight} />}
@@ -121,7 +124,7 @@ function PaperCard({ p, label, highlight, onStart, timed }: { p: Paper; label: s
         <div><b className="num">{p.questions.length * p.marking.correct}</b><span>Marks</span></div>
       </div>
       <div className="chips" style={{ marginTop: 0 }}>
-        {best ? <><span className="tag ok num">Best {best.score} / {best.max}</span><span className="tag fmt num">{plural(n, 'attempt')}</span></> : <span className="tag fmt num">{seen} of {p.questions.length} seen in practice</span>}
+        {best ? <><span className="tag ok num">Best {signed(best.score)} / {best.max}</span><span className="tag fmt num">{plural(n, 'attempt')}</span></> : <span className="tag fmt num">{seen} of {p.questions.length} seen in practice</span>}
       </div>
       <div className="row wrap" style={{ gap: 8 }}>
         <button className="btn btn-primary" onClick={() => onStart(p)}>Start {timed ? `· ${p.durationMin} min` : 'untimed'}</button>
@@ -181,7 +184,7 @@ function FixedRow({ p, highlight, onStart }: { p: Paper; highlight: string | nul
         <div className="chips">
           <span className="tag num">{p.questions.length} Qs · {p.durationMin} min</span>
           <span className="tag">{ch ? ch.name : 'All topics'}</span>
-          {best && <span className="tag ok num">Best {best.score} / {best.max}{n > 1 ? ` · ${n} attempts` : ''}</span>}
+          {best && <span className="tag ok num">Best {signed(best.score)} / {best.max}{n > 1 ? ` · ${n} attempts` : ''}</span>}
           {!best && seen > 0 && <span className="tag fmt num">{seen} seen in practice</span>}
           {p.sample && <span className="tag fmt">Sample</span>}
         </div>
@@ -324,14 +327,14 @@ function Builder() {
     <div className="builder">
       <div className="card pad opts-panel">
         <div>
-          <h4 style={{ marginBottom: 10 }}>Subjects</h4>
+          <h3 className="h4" style={{ marginBottom: 10 }}>Subjects</h3>
           <div className="toggles">
             {subjects.map((x) => <button key={x.id} className={subs.includes(x.id) ? 'on' : ''} onClick={() => { flip(subs, x.id, setSubs); setChaps((c) => c.filter((id) => !x.chapters.some((ch) => ch.id === id) || !subs.includes(x.id))); }}>{x.short}</button>)}
           </div>
         </div>
         {chapterChoices.length > 0 && (
           <div>
-            <h4 style={{ marginBottom: 10 }}>Chapters <span className="muted" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}>(none chosen means all)</span></h4>
+            <h3 className="h4" style={{ marginBottom: 10 }}>Chapters <span className="muted" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}>(none chosen means all)</span></h3>
             {chapterChoices.map((sub) => (
               <div key={sub.id} style={{ marginBottom: 10 }}>
                 <span className="code">{sub.short}</span>
@@ -343,7 +346,7 @@ function Builder() {
           </div>
         )}
         <div>
-          <h4 style={{ marginBottom: 10 }}>Source and years</h4>
+          <h3 className="h4" style={{ marginBottom: 10 }}>Source and years</h3>
           <div className="seg" style={{ marginBottom: 10 }}>
             {[['', 'Everything'], ['pyq', 'PYQs only'], ['mcq', 'Practice MCQs']].map(([v, l]) => <button key={v} className={source === v ? 'on' : ''} onClick={() => setSource(v)}>{l}</button>)}
           </div>
@@ -358,20 +361,20 @@ function Builder() {
         </div>
         <div className="form-row">
           <div>
-            <h4 style={{ marginBottom: 10 }}>Format</h4>
+            <h3 className="h4" style={{ marginBottom: 10 }}>Format</h3>
             <div className="toggles">
               {(Object.keys(FORMAT_NAMES) as Format[]).map((k) => <button key={k} className={formats.includes(k) ? 'on' : ''} onClick={() => flip(formats, k, setFormats)}>{FORMAT_NAMES[k]}</button>)}
             </div>
           </div>
           <div>
-            <h4 style={{ marginBottom: 10 }}>Difficulty</h4>
+            <h3 className="h4" style={{ marginBottom: 10 }}>Difficulty</h3>
             <div className="toggles">
               {([1, 2, 3] as Difficulty[]).map((d) => <button key={d} className={diffs.includes(d) ? 'on' : ''} onClick={() => flip(diffs, d, setDiffs)}><Pips n={d} /></button>)}
             </div>
           </div>
         </div>
         <div>
-          <h4 style={{ marginBottom: 10 }}>Which questions</h4>
+          <h3 className="h4" style={{ marginBottom: 10 }}>Which questions</h3>
           <div className="seg" style={{ flexWrap: 'wrap' }}>
             {([['any', 'Any'], ['new', 'Not attempted'], ['wrong', 'Got wrong'], ['saved', 'Bookmarked']] as const).map(([v, l]) => <button key={v} className={status === v ? 'on' : ''} onClick={() => setStatus(v)}>{l}</button>)}
           </div>
@@ -404,7 +407,7 @@ function Builder() {
         </label>
       </div>
 
-      <aside className="card pad summary brackets">
+      <aside className="card pad summary brackets" aria-label="Test summary">
         <span className="code">Your test</span>
         <div className="stencil num" style={{ marginTop: 8 }}>{n}</div>
         <p className="dim">{pool.length === 0 ? 'No questions match. Loosen a filter.' : n < count ? `Only ${plural(pool.length, 'question')} match, so the test has ${n}.` : `${plural(n, 'question')} drawn at random from ${pool.length}.`}</p>
@@ -424,7 +427,7 @@ function Builder() {
 function History() {
   const s = useStore();
   const done = Object.values(s.tests).filter((t) => t.submittedAt).sort((a, b) => b.submittedAt! - a.submittedAt!);
-  if (!done.length) return <div className="card empty"><h3>No tests yet</h3><p>Finished tests and their scores are kept here.</p></div>;
+  if (!done.length) return <div className="card empty"><h2 className="h3">No tests yet</h2><p>Finished tests and their scores are kept here.</p></div>;
   return (
     <div className="card" style={{ overflowX: 'auto' }}>
       <table className="chap-table">
@@ -439,7 +442,7 @@ function History() {
                 <td className="r num">{sc.correct}</td>
                 <td className="r num">{sc.wrong}</td>
                 <td className="r mono">{duration(sc.timeSec)}</td>
-                <td className="r"><b className="num">{sc.score}</b><span className="muted"> / {sc.max}</span></td>
+                <td className="r"><b className="num">{signed(sc.score)}</b><span className="muted"> / {sc.max}</span></td>
               </tr>
             );
           })}

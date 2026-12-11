@@ -26,7 +26,7 @@ export function applyStatus(s: State, qs: Question[], status?: Status[]) {
 
 /** Turns the query string of a list or player page into its questions. */
 export function resolveSet(params: URLSearchParams, s: State): ResolvedSet {
-  const status = params.get('status')?.split(',').filter(Boolean) as Status[] | undefined;
+  const status = params.get('status')?.split(',').filter((v): v is Status => ['new', 'correct', 'wrong', 'saved', 'noted'].includes(v));
   const keep = new URLSearchParams(params);
   keep.delete('q');
 
@@ -41,7 +41,7 @@ export function resolveSet(params: URLSearchParams, s: State): ResolvedSet {
     const ids = params.get('ids')!.split(',');
     return {
       title: params.get('title') ?? 'Selected questions', questions: ids.map((id) => byId.get(id)).filter((q): q is Question => !!q),
-      query: keep.toString(), back: { label: 'Back', to: params.get('back') ?? '/bank' }, via: 'practice', filter: {},
+      query: keep.toString(), back: { label: 'Back', to: /^\/(?!\/)/.test(params.get('back') ?? '') ? params.get('back')! : '/bank' }, via: 'practice', filter: {},
     };
   }
 

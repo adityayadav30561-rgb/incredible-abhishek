@@ -126,9 +126,9 @@ export function Duels() {
             <button className="btn btn-primary btn-lg" onClick={begin}><Icon name="swords" size={18} />Start the duel</button>
           </div>
           <div className="duel-steps">
-            <div className="card pad"><span className="stencil">1</span><div><h4>Same ten</h4><p>Both sides answer the same questions in the same order.</p></div></div>
-            <div className="card pad"><span className="stencil">2</span><div><h4>Thirty seconds</h4><p>The clock moves you on. A blank costs nothing but scores nothing.</p></div></div>
-            <div className="card pad"><span className="stencil">3</span><div><h4>Answers after</h4><p>Both see every answer and explanation once the duel ends.</p></div></div>
+            <div className="card pad"><span className="stencil">1</span><div><h2 className="h4">Same ten</h2><p>Both sides answer the same questions in the same order.</p></div></div>
+            <div className="card pad"><span className="stencil">2</span><div><h2 className="h4">Thirty seconds</h2><p>The clock moves you on. A blank costs nothing but scores nothing.</p></div></div>
+            <div className="card pad"><span className="stencil">3</span><div><h2 className="h4">Answers after</h2><p>Both see every answer and explanation once the duel ends.</p></div></div>
           </div>
         </div>
       )}

@@ -6,7 +6,7 @@ import { sections } from '../content/taxonomy';
 import { TimeColumns } from '../components/Charts';
 import { Icon } from '../components/Icon';
 import { Explanation, Options, Stem } from '../components/QuestionView';
-import { clock, day, duration, pct, plural } from '../lib/format';
+import { clock, day, duration, pct, plural, signed } from '../lib/format';
 import { rankForXp } from '../lib/ranks';
 import { actions, scoreTest, useStore, type Confidence, type State, type TestSession, XP } from '../lib/store';
 import { toast } from '../lib/toast';
@@ -69,7 +69,7 @@ export function TestResult() {
         <div className="score-main topo">
           <span className="mono">Score</span>
           <div className="row" style={{ alignItems: 'baseline', gap: 10, marginTop: 8 }}>
-            <span className="stencil">{sc.score}</span>
+            <span className="stencil">{signed(sc.score)}</span>
             <span className="mono" style={{ fontSize: 16 }}>/ {sc.max}</span>
           </div>
           <p>
@@ -263,11 +263,11 @@ function CutoffCard({ score, year }: { score: number; year?: number }) {
         </label>
       </div>
       <p className="cut-verdict">
-        Your <b className="num">{score}</b> clears the {name} Paper 1 cut-off of <b className="num">{cleared} of {rows.length}</b> years since {rows[0].year}.
+        Your <b className="num">{signed(score)}</b> clears the {name} Paper 1 cut-off of <b className="num">{cleared} of {rows.length}</b> years since {rows[0].year}.
         {same && <> In {same.year} itself, the cut-off was <b className="num">{same.v}</b>: {score >= same.v ? `you were ${Math.round((score - same.v) * 100) / 100} above it` : `you were ${Math.round((same.v - score) * 100) / 100} short`}.</>}
         {' '}Cut-offs ranged from {lo} to {hi} out of 250.
       </p>
-      <svg viewBox={`0 0 ${W} ${H}`} className="cut-chart" role="img" aria-label={`${name} Paper 1 cut-off by year, with your score of ${score}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="cut-chart" role="img" aria-label={`${name} Paper 1 cut-off by year, with your score of ${signed(score)}`}>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} className="grid" />
@@ -287,7 +287,7 @@ function CutoffCard({ score, year }: { score: number; year?: number }) {
           );
         })}
         <line x1={pad.l} x2={W - pad.r} y1={y(score)} y2={y(score)} className="you" />
-        <text x={W - pad.r} y={y(score) - 6} className="you-l" textAnchor="end">You · {score}</text>
+        <text x={W - pad.r} y={y(score) - 6} className="you-l" textAnchor="end">You · {signed(score)}</text>
       </svg>
       <div className="legend" style={{ marginTop: 8 }}>
         <span><i className="cut-ok" />Cut-off you clear</span>

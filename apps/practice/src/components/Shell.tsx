@@ -60,7 +60,7 @@ export function Shell() {
 
   return (
     <>
-      <aside className={`side topo${open ? ' open' : ''}`}>
+      <aside className={`side topo${open ? ' open' : ''}`} aria-label="Main menu">
         <div className="side-in">
           <a className="brand" href={LANDING}>
             <img src={logo} alt="" width={38} height={34} />

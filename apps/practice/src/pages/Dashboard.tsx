@@ -7,7 +7,7 @@ import { Icon } from '../components/Icon';
 import { Insignia } from '../components/Insignia';
 import { SampleNotice } from '../components/SampleNotice';
 import { fmt, rankProgress } from '../lib/ranks';
-import { day, pct } from '../lib/format';
+import { day, pct, signed } from '../lib/format';
 import { bestStreak, daysUntil, dueReviews, scoreTest, statusOf, streak, today, useStore } from '../lib/store';
 
 function greeting() {
@@ -218,7 +218,7 @@ export function Dashboard() {
                       {sc.skipped > 0 && <span className="tag num">{sc.skipped} blank</span>}
                     </div>
                   </div>
-                  <span className="stencil" style={{ fontSize: 28 }}>{sc.score}<span className="muted" style={{ fontSize: 16 }}> / {sc.max}</span></span>
+                  <span className="stencil" style={{ fontSize: 28 }}>{signed(sc.score)}<span className="muted" style={{ fontSize: 16 }}> / {sc.max}</span></span>
                 </Link>
               );
             })}

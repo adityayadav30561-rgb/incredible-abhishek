@@ -37,7 +37,7 @@ export function Settings() {
       <div className="page-head"><div><h1>Settings</h1><p>Your details, your exam date and your saved progress.</p></div></div>
 
       <section className="card pad settings-sec">
-        <h3>Profile</h3>
+        <h2 className="h3">Profile</h2>
         {acc.kind === 'ready' ? (
           <div className="row wrap" style={{ gap: 12, justifyContent: 'space-between' }}>
             <p><b>{acc.account.name}</b> <span className="dim">· {acc.account.state}</span></p>
@@ -60,7 +60,7 @@ export function Settings() {
       </section>
 
       <section className="card pad settings-sec">
-        <h3>Target</h3>
+        <h2 className="h3">Target</h2>
         <div className="form-row">
           <label className="field">Exam date
             <input type="date" value={p.examDate} onChange={(e) => actions.setProfile({ examDate: e.target.value || DEFAULT_EXAM_DATE })} />
@@ -75,7 +75,7 @@ export function Settings() {
       </section>
 
       <section className="card pad settings-sec">
-        <h3>Appearance</h3>
+        <h2 className="h3">Appearance</h2>
         <div className="seg">
           <button className={p.theme === 'light' ? 'on' : ''} onClick={() => actions.setProfile({ theme: 'light' })}><Icon name="sun" size={15} /> Day</button>
           <button className={p.theme === 'dark' ? 'on' : ''} onClick={() => actions.setProfile({ theme: 'dark' })}><Icon name="moon" size={15} /> Night</button>
@@ -83,7 +83,7 @@ export function Settings() {
       </section>
 
       <section className="card pad settings-sec">
-        <h3>Your progress</h3>
+        <h2 className="h3">Your progress</h2>
         <p className="dim" style={{ fontSize: 14, marginBottom: 14 }}>
           Progress is saved in this browser ({fmt(Object.keys(s.attempts).length)} questions, {Object.keys(s.tests).length} tests, {Math.ceil(size / 1024)} KB).
           Clearing browser data erases it, so keep a backup, or use one to move to another phone or computer.
@@ -96,7 +96,7 @@ export function Settings() {
       </section>
 
       <section className="card pad settings-sec danger">
-        <h3>Start over</h3>
+        <h2 className="h3">Start over</h2>
         <p className="dim" style={{ fontSize: 14, marginBottom: 12 }}>Erases every answer, test, note, draft and all XP on this device. This cannot be undone.</p>
         <div className="row wrap" style={{ gap: 8 }}>
           <input className="select-sm" style={{ width: 200 }} placeholder="Type RESET to confirm" value={confirmReset} onChange={(e) => setConfirmReset(e.target.value)} aria-label="Type RESET to confirm" />

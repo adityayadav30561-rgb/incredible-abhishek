@@ -26,3 +26,6 @@ export const STATES = [
   'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
   'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
 ];
+
+/** A score for display: a true minus sign for negatives, so −3.33 does not read as a hyphen. */
+export const signed = (n: number) => (n < 0 ? `−${Math.abs(n)}` : `${n}`);

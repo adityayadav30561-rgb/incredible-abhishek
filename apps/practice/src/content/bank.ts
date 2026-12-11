@@ -1,7 +1,7 @@
 import rawQuestions from './questions.json';
 import rawPapers from './papers.json';
 import rawPrompts from './prompts.json';
-import { exams, subjects } from './taxonomy';
+import { exams, FORMAT_NAMES, subjects } from './taxonomy';
 import type { Difficulty, Format, Paper, Prompt, Question } from './types';
 
 export const questions = rawQuestions as Question[];
@@ -158,17 +158,24 @@ export function setToParams(f: SetFilter): URLSearchParams {
 }
 
 export function paramsToSet(p: URLSearchParams): SetFilter {
-  const list = (k: string) => p.get(k)?.split(',').filter(Boolean);
+  // Values that name nothing (an old or hand-edited link) are dropped rather than matching nothing.
+  const list = <T,>(k: string, ok: (v: string) => boolean, map: (v: string) => T = (v) => v as T) => {
+    const v = p.get(k)?.split(',').filter(ok).map(map);
+    return v?.length ? v : undefined;
+  };
+  const subject = list<string>('subject', (v) => subjectById.has(v));
+  const test = p.get('test');
+  const source = p.get('source');
   return {
-    exam: list('exam'),
-    test: p.get('test') ?? undefined,
-    source: p.get('source') ?? undefined,
-    search: p.get('search') ?? undefined,
-    subject: list('subject'),
-    chapter: list('chapter'),
-    year: list('year')?.map(Number),
-    format: list('format') as Format[] | undefined,
-    difficulty: list('difficulty')?.map(Number) as Difficulty[] | undefined,
+    exam: list<string>('exam', (v) => examById.has(v)),
+    test: test && paperById.has(test) ? test : undefined,
+    source: source === 'pyq' || source === 'mcq' || source === 'sample' ? source : undefined,
+    search: p.get('search')?.trim() || undefined,
+    subject,
+    chapter: list<string>('chapter', (v) => subjects.some((x) => (!subject || subject.includes(x.id)) && x.chapters.some((c) => c.id === v))),
+    year: list('year', (v) => /^\d{4}$/.test(v), Number),
+    format: list<Format>('format', (v) => v in FORMAT_NAMES),
+    difficulty: list<Difficulty>('difficulty', (v) => v === '1' || v === '2' || v === '3', (v) => Number(v) as Difficulty),
   };
 }
 

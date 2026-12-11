@@ -76,8 +76,10 @@ input, select, textarea { font: inherit; color: inherit; }
 h1, h2, h3, h4 { margin: 0; font-family: var(--f-display); font-weight: 800; line-height: 1; letter-spacing: 0.005em; }
 h1 { font-size: clamp(34px, 4vw, 48px); text-transform: uppercase; }
 h2 { font-size: 26px; text-transform: uppercase; }
-h3 { font-size: 20px; font-weight: 700; line-height: 1.1; }
-h4 { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+h3, .h3 { font-size: 20px; font-weight: 700; line-height: 1.1; }
+.h3 { text-transform: none; }
+h4, .h4 { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 p { margin: 0; }
 .muted { color: var(--fg-3); }
 .dim { color: var(--fg-2); }
@@ -169,7 +171,7 @@ p { margin: 0; }
 .sec-head a { font: 500 13.5px var(--f-body); color: var(--fg-2); }
 .sec-head a:hover { color: var(--fg); }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 20px; border-bottom: 1px solid var(--line); }
-.card-head h3 { font-size: 20px; text-transform: uppercase; }
+.card-head :is(h2, h3) { font-size: 20px; text-transform: uppercase; }
 .select-sm { height: 34px; padding: 0 10px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); font-size: 13px; }
 .rule { height: 1px; background: var(--line); border: 0; margin: 0; }
 .code { font: 500 13px var(--f-body); color: var(--fg-3); }
@@ -222,7 +224,7 @@ p { margin: 0; }
 .toggles button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 
 .empty { padding: 44px 24px; text-align: center; color: var(--fg-2); display: grid; justify-items: center; gap: 8px; }
-.empty h3 { color: var(--fg); }
+.empty :is(h2, h3) { color: var(--fg); }
 .empty .btn { margin-top: 8px; }
 .notice { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent); background: var(--brass-100); color: var(--fg); font-size: 14px; margin-bottom: 22px; }
 .notice svg { color: var(--brass-700); margin-top: 2px; }
@@ -324,7 +326,7 @@ p { margin: 0; }
 .list-row { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 13px 20px; border-top: 1px solid var(--line); }
 .list-row:first-child { border-top: 0; }
 a.list-row:hover { background: var(--surface-2); }
-.list-row h4 { text-transform: none; letter-spacing: 0; font-size: 17px; }
+.list-row :is(h2, h3, h4) { text-transform: none; letter-spacing: 0; font-size: 17px; }
 .weak { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 11px 20px; border-top: 1px solid var(--line); font-size: 14px; }
 .weak:first-of-type { border-top: 0; }
 .weak .mono { color: var(--fg-3); grid-column: 1; }
@@ -351,7 +353,7 @@ a.list-row:hover { background: var(--surface-2); }
 .filters { position: sticky; top: 20px; max-height: calc(100dvh - 40px); overflow-y: auto; }
 .filters .f-sec { padding: 14px 16px; border-top: 1px solid var(--line); }
 .filters .f-sec:first-child { border-top: 0; }
-.filters h4 { margin-bottom: 10px; font-size: 13px; }
+.filters :is(h2, h3, h4) { margin-bottom: 10px; font-size: 13px; }
 .tree button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 6px; border: 0; background: none; border-radius: var(--r-sm); text-align: left; font-size: 13.5px; color: var(--fg-2); }
 .tree button:hover { background: var(--sunk); color: var(--fg); }
 .tree button.on { color: var(--fg); font-weight: 600; }
@@ -710,7 +712,7 @@ a.list-row:hover { background: var(--surface-2); }
 
 /* ---------- Settings ---------- */
 .settings-sec { margin-bottom: 14px; }
-.settings-sec h3 { font-size: 20px; text-transform: uppercase; margin-bottom: 14px; }
+.settings-sec :is(h2, h3) { font-size: 20px; text-transform: uppercase; margin-bottom: 14px; }
 .settings-sec.danger { border-color: color-mix(in srgb, var(--red) 35%, var(--line)); }
 .lost { --topo: var(--topo-card); --topo-opacity: .1; --topo-color: var(--olive-700); padding: 60px 24px; }
 .lost .stencil { color: var(--olive-700); }

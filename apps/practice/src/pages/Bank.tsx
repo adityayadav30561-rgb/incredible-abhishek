@@ -5,7 +5,7 @@ import { sections, subjects } from '../content/taxonomy';
 import { StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
 import { SampleNotice } from '../components/SampleNotice';
-import { pct } from '../lib/format';
+import { pct, signed } from '../lib/format';
 import { scoreTest, statusOf, useStore, type State } from '../lib/store';
 
 type View = 'subjects' | 'years' | 'trends';
@@ -23,7 +23,8 @@ function tally(s: State, ids: { id: string }[]) {
 export function Bank() {
   const s = useStore();
   const [params, setParams] = useSearchParams();
-  const view = (params.get('view') as View) || 'subjects';
+  const raw = params.get('view');
+  const view: View = raw === 'years' || raw === 'trends' ? raw : 'subjects';
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
 
@@ -129,7 +130,7 @@ function Years({ s }: { s: State }) {
               <div className="chips">
                 <span className="tag num">{a.questions.length} Qs</span>
                 <span className="tag fmt num">{t.done} done</span>
-                {b && <span className="tag ok num">Best {b.score} / {b.max}</span>}
+                {b && <span className="tag ok num">Best {signed(b.score)} / {b.max}</span>}
               </div>
               <StackBar correct={t.c} wrong={t.w} total={a.questions.length} />
               <div className="y-actions">

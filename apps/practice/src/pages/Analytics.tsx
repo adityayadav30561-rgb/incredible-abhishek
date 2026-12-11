@@ -22,7 +22,7 @@ export function Analytics() {
       <div className="page">
         <div className="page-head"><div><h1>Analytics</h1><p>Accuracy, speed, weak chapters and how well you judge your own answers, worked out from everything you attempt.</p></div></div>
         <div className="card empty">
-          <h3>Nothing to analyse yet</h3>
+          <h2 className="h3">Nothing to analyse yet</h2>
           <p>Answer a few questions and this page fills in.</p>
           <Link className="btn btn-primary" to="/bank">Open the question bank</Link>
         </div>
@@ -59,14 +59,14 @@ export function Analytics() {
       <div className="two" style={{ marginBottom: 20 }}>
         <section className="card pad">
           <div className="row between wrap" style={{ marginBottom: 12 }}>
-            <h3>Accuracy by {a.bucket}</h3>
+            <h2 className="h3">Accuracy by {a.bucket}</h2>
             <div className="chips" style={{ marginTop: 0 }}><span className="tag fmt num">{plural(a.trend.length, a.bucket)} with answers</span></div>
           </div>
           <LineChart points={a.trend} label={`Accuracy per ${a.bucket}`} />
         </section>
         <section className="card pad">
           <div className="row between wrap" style={{ marginBottom: 12 }}>
-            <h3>Days on duty</h3>
+            <h2 className="h3">Days on duty</h2>
             <CalendarScale />
           </div>
           <Calendar days={s.days} />
@@ -75,7 +75,7 @@ export function Analytics() {
 
       <section className="card" style={{ marginBottom: 20 }}>
         <div className="card-head">
-          <h3>Subjects</h3>
+          <h2 className="h3">Subjects</h2>
           <div className="legend"><span><i className="c" />Right</span><span><i className="w" />Wrong</span><span><i className="n" />Not attempted</span></div>
         </div>
         <div style={{ overflowX: 'auto' }}>
@@ -98,7 +98,7 @@ export function Analytics() {
 
       <div className="two" style={{ marginBottom: 20 }}>
         <section className="card">
-          <div className="card-head"><h3>Calibration</h3></div>
+          <div className="card-head"><h2 className="h3">Calibration</h2></div>
           <div className="conf-grid">
             {(['sure', 'likely', 'guess'] as Confidence[]).map((c) => {
               const v = a.conf[c];
@@ -115,7 +115,7 @@ export function Analytics() {
           </div>
         </section>
         <section className="card">
-          <div className="card-head"><h3>By question type</h3></div>
+          <div className="card-head"><h2 className="h3">By question type</h2></div>
           <table className="chap-table">
             <tbody>
               {a.formats.map((f) => (
@@ -139,7 +139,7 @@ export function Analytics() {
 
       <section className="card" style={{ marginBottom: 20 }}>
         <div className="card-head">
-          <h3>Chapter mastery</h3>
+          <h2 className="h3">Chapter mastery</h2>
           <select className="select-sm" value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Subject">
             <option value="">All subjects</option>
             {subjects.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
@@ -174,7 +174,7 @@ export function Analytics() {
       {a.testRows.length > 0 && (
         <section className="card pad">
           <div className="row between wrap" style={{ marginBottom: 12 }}>
-            <h3>Test scores</h3>
+            <h2 className="h3">Test scores</h2>
             {a.lost > 0 && <div className="chips" style={{ marginTop: 0 }}><span className="tag miss num">−{a.lost} lost to negative marking</span></div>}
           </div>
           <LineChart points={a.testRows} label="Score as a percentage of the maximum, per test" />

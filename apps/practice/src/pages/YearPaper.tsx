@@ -5,7 +5,7 @@ import { paperInfo, sections, subjects } from '../content/taxonomy';
 import type { Question } from '../content/types';
 import { StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
-import { pct } from '../lib/format';
+import { pct, signed } from '../lib/format';
 import { scoreTest, statusOf, useStore, type State } from '../lib/store';
 
 function tally(s: State, qs: Question[]) {
@@ -77,7 +77,7 @@ export function YearPaper() {
         <div><b className="num">{sum.total}</b><span>Questions</span></div>
         <div><b className="num">{sum.done}</b><span>Answered</span></div>
         <div><b className="num">{sum.done ? `${pct(sum.c, sum.done)}%` : '–'}</b><span>Accuracy</span></div>
-        <div><b className="num">{best ? `${best.score}` : '–'}</b><span>{best ? `Best of ${best.max}` : 'Best score'}</span></div>
+        <div><b className="num">{best ? signed(best.score) : '–'}</b><span>{best ? `Best of ${best.max}` : 'Best score'}</span></div>
       </div>
 
       <div className="card year-ways">

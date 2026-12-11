@@ -26,7 +26,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
   }, [params, bookmarks]);
   const set = useMemo(() => resolveSet(effective, s), [effective, s]);
   const f = paramsToSet(params);
-  const status = (params.get('status')?.split(',') ?? []) as Status[];
+  const status = set.status ?? [];
 
   const toggle = (key: string, value: string) => {
     const p = new URLSearchParams(params);
@@ -103,14 +103,14 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
       <div className="bank-layout">
         <aside className={`card filters${open ? ' open' : ''}`} aria-label="Filters">
           <div className="f-sec row between">
-            <h4 style={{ margin: 0 }}>Filters</h4>
+            <h2 className="h4" style={{ margin: 0 }}>Filters</h2>
             <div className="row" style={{ gap: 4 }}>
               {active > 0 && <button className="btn btn-ghost btn-sm" onClick={clear}>Clear</button>}
               <button className="icon-btn plain filter-toggle" onClick={() => setOpen(false)} aria-label="Close filters"><Icon name="x" size={18} /></button>
             </div>
           </div>
           <div className="f-sec">
-            <h4>Status</h4>
+            <h3 className="h4">Status</h3>
             <div className="toggles">
               {STATUSES.map(([v, label]) => (
                 <button key={v} className={status.includes(v) ? 'on' : ''} onClick={() => toggle('status', v)}>{label}</button>
@@ -119,7 +119,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
           </div>
           {setTests.length > 0 && (
             <div className="f-sec">
-              <h4>In a set test</h4>
+              <h3 className="h4">In a set test</h3>
               <select className="select-sm" style={{ width: '100%' }} value={params.get('test') ?? ''} onChange={(e) => setOne('test', e.target.value || undefined)} aria-label="Only the questions of one set test">
                 <option value="">Any question</option>
                 {setTests.map((p) => <option key={p.id} value={p.id}>{p.title} ({p.questions.length})</option>)}
@@ -127,7 +127,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
             </div>
           )}
           <div className="f-sec">
-            <h4>Source</h4>
+            <h3 className="h4">Source</h3>
             <div className="seg" style={{ display: 'flex' }}>
               {[['', 'All'], ['pyq', 'PYQs'], ['mcq', 'Practice MCQs']].map(([v, label]) => (
                 <button key={v} className={(params.get('source') ?? '') === v ? 'on' : ''} style={{ flex: 1, padding: '6px 8px' }} onClick={() => setOne('source', v || undefined)}>{label}</button>
@@ -136,7 +136,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
           </div>
           {scoped.length > 0 ? (
             <div className="f-sec tree">
-              <h4>Topic</h4>
+              <h3 className="h4">Topic</h3>
               {scoped.map((sub) => (
                 <div key={sub.id}>
                   <div className="scope-sub">
@@ -161,7 +161,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
             </div>
           ) : (
             <div className="f-sec tree">
-              <h4>Subject</h4>
+              <h3 className="h4">Subject</h3>
               {subjects.filter((sub) => counts.bySub.get(sub.id)).map((sub) => (
                 <button key={sub.id} onClick={() => toggle('subject', sub.id)}>
                   <span className="box" />
@@ -173,7 +173,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
           )}
           {pyqExams.length > 1 && (
             <div className="f-sec">
-              <h4>Asked in</h4>
+              <h3 className="h4">Asked in</h3>
               <div className="toggles">
                 {pyqExams.map((e) => (
                   <button key={e.id} className={f.exam?.includes(e.id) ? 'on' : ''} onClick={() => toggle('exam', e.id)} title={e.long}>{e.name}</button>
@@ -183,7 +183,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
           )}
           {years.length > 0 && (
             <div className="f-sec">
-              <h4>Year</h4>
+              <h3 className="h4">Year</h3>
               <div className="toggles">
                 {years.map(([y, n]) => (
                   <button key={y} className={f.year?.includes(y) ? 'on' : ''} onClick={() => toggle('year', String(y))} title={`${n} PYQs`}>{y}</button>
@@ -192,7 +192,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
             </div>
           )}
           <div className="f-sec">
-            <h4>Format</h4>
+            <h3 className="h4">Format</h3>
             <div className="toggles">
               {(Object.keys(FORMAT_NAMES) as Format[]).map((k) => (
                 <button key={k} className={f.format?.includes(k) ? 'on' : ''} onClick={() => toggle('format', k)}>{FORMAT_NAMES[k]}</button>
@@ -200,7 +200,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
             </div>
           </div>
           <div className="f-sec">
-            <h4>Difficulty</h4>
+            <h3 className="h4">Difficulty</h3>
             <div className="toggles">
               {[1, 2, 3].map((d) => (
                 <button key={d} className={f.difficulty?.includes(d as 1) ? 'on' : ''} onClick={() => toggle('difficulty', String(d))}>
