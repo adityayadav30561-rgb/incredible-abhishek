@@ -1,227 +1,216 @@
 /**
- * Everything editable on the landing site lives here: links, courses, the Arjuna batch,
- * and testimonials. Replace every value marked TODO before going live.
+ * Everything on the site comes from here. Course details, prices and links are taken from the
+ * Incredible Abhishek Classplus store (fvbkdj.courses.store) and the Ace Defence Telegram channel,
+ * as of December 2026. Update this file when a course, price or link changes.
  */
 
 export const site = {
   name: 'Incredible Abhishek',
-  short: 'Abhishek',
-  tagline: 'CAPF Assistant Commandant preparation',
   description:
-    'Live classes, previous-year questions and full-length tests for the UPSC CAPF Assistant Commandant exam, taught by Abhishek.',
-  // Practice platform, served from its own subdomain.
-  practiceUrl: 'https://practice.incredibleabhishek.com', // TODO: final domain
-  // Classplus storefront, used where no course-specific link applies.
-  classplusStore: 'https://classplus.app', // TODO: your Classplus store URL
-  social: {
-    youtube: 'https://youtube.com/@incredibleabhishek', // TODO
-    telegram: 'https://t.me/incredibleabhishek', // TODO
-    instagram: 'https://instagram.com/incredibleabhishek', // TODO
-  },
-  email: 'hello@incredibleabhishek.com', // TODO
-  // Optional real screen recording for the hero, e.g. '/video/hero.mp4' (put the file in public/video/).
-  // Leave null to show the built-in animated notes screen.
-  heroVideo: null as string | null,
+    'CAPF AC preparation with Abhishek Kumar: GS Genesis for Paper 1 and Articul8 for Paper 2, on the Incredible Abhishek app.',
+  // Practice platform, served from its own subdomain. Set the final domain before launch.
+  practiceUrl: 'https://practice.incredibleabhishek.com',
+  store: 'https://fvbkdj.courses.store',
+  webLogin: 'https://web.classplusapp.com/login?orgCode=fvbkdj',
+  androidApp: 'https://play.google.com/store/apps/details?id=co.arya.amitm',
+  orgCode: 'FVBKDJ',
+  telegram: 'https://t.me/acedefence',
+  help: 'https://t.me/AceDefenceHelp',
+  youtube: 'https://www.youtube.com/@IncredibleAbhishek10',
+  instagram: 'https://www.instagram.com/incredibleabhishek10/',
+  students: '5,000+',
 };
 
 export type Course = {
   slug: string;
+  /** Name as listed on Classplus. */
   title: string;
+  short: string;
+  paper: string;
+  exam: string;
   summary: string;
-  /** One paragraph shown at the top of the course page. */
-  intro: string;
   price: number;
-  /** Original price, shown struck through when set. */
-  mrp?: number;
+  mrp: number;
   validity: string;
-  language: string;
-  classplusUrl: string;
-  /** What the course covers, in teaching order. */
-  modules: { name: string; detail: string }[];
-  includes: string[];
-  /** Which lecture shows on the course page mock screen. */
-  lecture: { subject: string; topic: string; board: string[] };
+  lectures: number;
+  files: number;
+  enrolled: number;
+  storeUrl: string;
+  /** Free preview lectures on the store page. */
+  previews: { name: string; length: string }[];
+  /** Course page sections, in the order the course description gives them. */
+  sections: { title: string; items: string[] }[];
+  notes: string[];
+  mentors?: { name: string; lines: string[] }[];
 };
 
 export const courses: Course[] = [
   {
-    slug: 'capf-ac-foundation',
-    title: 'CAPF AC Complete Foundation',
-    summary: 'Paper I and Paper II from the ground up, with weekly tests and PYQ discussion after every unit.',
-    intro:
-      'The full course for a first attempt. Every subject in the Paper I syllabus is taught live, followed by a unit test and a discussion of the previous-year questions from that unit. Paper II writing practice runs alongside from the second month, so answer writing is a habit by exam day.',
-    price: 7999, // TODO
-    mrp: 11999, // TODO
-    validity: 'Till CAPF AC 2027 exam',
-    language: 'Hinglish',
-    classplusUrl: 'https://classplus.app', // TODO
-    modules: [
-      { name: 'Indian Polity', detail: 'Constitution, governance, internal security provisions' },
-      { name: 'History & Culture', detail: 'Modern India and the freedom struggle in depth' },
-      { name: 'Geography', detail: 'Physical, Indian and border-area geography' },
-      { name: 'Economy', detail: 'Concepts, budget, schemes and current economic issues' },
-      { name: 'General Science', detail: 'Physics, chemistry, biology at the level CAPF asks' },
-      { name: 'General Mental Ability', detail: 'Reasoning, arithmetic and data interpretation' },
-      { name: 'Paper II', detail: 'Essay, report writing, comprehension, précis, grammar' },
+    slug: 'gs-genesis-2027',
+    title: 'GS Genesis 2027 Foundation Batch',
+    short: 'GS Genesis 2027',
+    paper: 'Paper 1',
+    exam: 'CAPF AC 2027, also useful for CDS',
+    summary:
+      'The Paper 1 foundation batch: newly recorded GS lectures, live active-recall sessions and research notes with current issues built in.',
+    price: 3990,
+    mrp: 7990,
+    validity: '1 year',
+    lectures: 99,
+    files: 27,
+    enrolled: 124,
+    storeUrl: 'https://fvbkdj.courses.store/887516',
+    previews: [
+      { name: 'Lecture 1', length: '1:05:45' },
+      { name: 'Lecture 2', length: '51:26' },
     ],
-    includes: [
-      'Live lectures with recordings',
-      'Class notes as PDF',
-      'Weekly unit tests',
-      'Paper II answer evaluation',
-      'Practice platform access',
+    sections: [
+      {
+        title: 'What you get',
+        items: [
+          'GS video lectures, newly and specially recorded',
+          'Live active-recall sessions',
+          'Class PPTs and PDFs',
+          'Foundation notes (research notes), current issues included',
+          'Quick revision sheets (synopsis)',
+          'PYQMania booklet',
+          'MCQMania booklet',
+          'The Hidden Marks booklet',
+          'Performance sheets',
+          'One-to-one mentorship',
+        ],
+      },
+      {
+        title: 'Exclusive access',
+        items: [
+          'Current affairs course, PIB included',
+          'Lectures on miscellaneous topics',
+          'MCQ aptitude building course',
+        ],
+      },
     ],
-    lecture: {
-      subject: 'Indian Polity',
-      topic: 'Fundamental Rights · Art. 14 to 18',
-      board: ['Art. 14  Equality before law', 'Art. 15  No discrimination', 'Art. 16  Equal opportunity', 'Art. 17  Untouchability abolished'],
-    },
+    notes: [
+      'All booklets and sheets are provided as PDFs. Notes are shared in the paid Telegram channel.',
+      'Maths is not included yet. If it is added, batch students get it free.',
+    ],
   },
   {
-    slug: 'paper-2-essay-comprehension',
-    title: 'Paper II: Essay & Comprehension',
-    summary: 'Structured writing practice for the descriptive paper, with every answer checked and returned.',
-    intro:
-      'Paper II decides more final ranks than most aspirants expect. This course teaches the structure examiners look for in essays, arguments, reports and précis, then makes you write every week. Each answer is evaluated with comments, and the best ones are discussed in class.',
-    price: 2999, // TODO
-    mrp: 4499, // TODO
-    validity: '12 months',
-    language: 'English & Hindi',
-    classplusUrl: 'https://classplus.app', // TODO
-    modules: [
-      { name: 'Essay', detail: 'Topic analysis, structure, introductions that hold attention' },
-      { name: 'Argument writing', detail: 'For and against, counter-arguments, conclusions' },
-      { name: 'Report writing', detail: 'Format, tone and the facts that belong in a report' },
-      { name: 'Comprehension & précis', detail: 'Reading speed, summary and word limits' },
-      { name: 'Grammar & usage', detail: 'The error types that repeat every year' },
+    slug: 'paper-2-articul8',
+    title: 'Capf AC Paper 2 Articulate Batch',
+    short: 'Paper 2 Articul8',
+    paper: 'Paper 2',
+    exam: 'CAPF AC 2027',
+    summary:
+      'The batch that hit 10 out of 10 questions in CAPF AC 2026. Recorded content classes plus 60+ live answer-writing lectures, from content to articulation.',
+    price: 3980,
+    mrp: 4980,
+    validity: '1 year',
+    lectures: 36,
+    files: 6,
+    enrolled: 125,
+    storeUrl: 'https://fvbkdj.courses.store/909556',
+    previews: [
+      { name: 'Paper 2 overview', length: '38:33' },
+      { name: 'Essay writing basics', length: '1:04:53' },
+      { name: 'Strategy video', length: '37:54' },
     ],
-    includes: ['Live writing classes', 'Weekly answer evaluation', 'Model answers', 'PYQ essays discussed'],
-    lecture: {
-      subject: 'Paper II',
-      topic: 'Essay structure · Introductions',
-      board: ['Hook: fact, quote or question', 'Context in 2 lines', 'Thesis: your stand', 'Roadmap of the essay'],
-    },
-  },
-  {
-    slug: 'pyq-test-series',
-    title: 'PYQ & Full-Length Test Series',
-    summary: 'Every previous-year question solved, plus full-length mocks set to the latest CAPF AC pattern.',
-    intro:
-      'For aspirants who have studied the syllabus and now need exam practice. Every Paper I question since 2010 is solved with explanation, topic by topic. Full-length mocks follow the current pattern, with an all-India rank and a review class after each one.',
-    price: 1499, // TODO
-    mrp: 2499, // TODO
-    validity: 'Till CAPF AC 2027 exam',
-    language: 'Hinglish',
-    classplusUrl: 'https://classplus.app', // TODO
-    modules: [
-      { name: 'PYQ by subject', detail: 'Each subject’s questions from 2010 onwards, solved' },
-      { name: 'Sectional tests', detail: 'Short timed tests on one subject at a time' },
-      { name: 'Full-length mocks', detail: '125 questions, 2 hours, the real pattern' },
-      { name: 'Review classes', detail: 'Live discussion of every mock' },
+    sections: [
+      { title: 'Learning the format', items: ['Approach classes for essays, arguments, reports, comprehension and précis', 'Paper 2 Guidebook'] },
+      { title: 'Content', items: ['Theme-wise, workbook-based content classes (recorded)', 'Theme-wise notes: Ranker’s Script (PDF)'] },
+      { title: 'Current issues', items: ['Weekly current issues classes (recorded)', 'P2 Compass, the Paper 2 current affairs magazine (PDF)'] },
+      {
+        title: 'Answer writing',
+        items: [
+          'Answer Writing Kit',
+          'Live answer writing classes',
+          'Step-by-step practice: introduction, body and conclusion first, then full answers',
+          'Level-wise practice questions with model answers',
+        ],
+      },
+      { title: 'Other components', items: ['Separate argument and report writing classes', 'Précis and comprehension classes', 'Complete Paper 2 grammar classes'] },
+      { title: 'Revision', items: ['Revision classes, masterclasses included', 'Paper 2 Powerhouse Book (PDF)'] },
+      {
+        title: 'Only here',
+        items: [
+          'Marks Multiplier classes (answer enrichment)',
+          'Ethics and philosophical essay classes',
+          'Write Anything classes',
+          'Reading skills, with reading articles provided',
+          'Beginner’s Kit (pre-recorded) for complete beginners',
+        ],
+      },
     ],
-    includes: ['PYQ solutions with explanation', 'Full-length mocks', 'All-India rank', 'Mock review classes'],
-    lecture: {
-      subject: 'PYQ discussion',
-      topic: 'CAPF AC 2024 · Paper I · Q 31 to 40',
-      board: ['Q 34  Answer: (c)', 'Eliminate (a): Art. 19', 'Eliminate (d): DPSP', 'Trend: 3 Qs from FRs'],
-    },
-  },
-  {
-    slug: 'current-affairs-capf',
-    title: 'Current Affairs for CAPF',
-    summary: 'A monthly compilation and live revision of the current affairs CAPF actually asks about.',
-    intro:
-      'CAPF AC current affairs lean towards defence, internal security, border areas and government schemes. This course filters the month’s news to what fits that pattern, teaches it live, and tests it with a short quiz every week.',
-    price: 999, // TODO
-    validity: '12 months',
-    language: 'Hinglish',
-    classplusUrl: 'https://classplus.app', // TODO
-    modules: [
-      { name: 'Monthly compilation', detail: 'One PDF, filtered for CAPF relevance' },
-      { name: 'Defence & security', detail: 'Exercises, deployments, agencies, policy' },
-      { name: 'Schemes & reports', detail: 'Government schemes and indices that get asked' },
-      { name: 'Weekly quizzes', detail: 'Short tests on the week’s topics' },
+    notes: [
+      'Content classes are newly recorded lectures; answer writing classes are live. 60+ live lectures in all.',
+      'Test series questions and model answers are included. Mentor evaluation is part of Articul8 Plus, not this batch.',
     ],
-    includes: ['Monthly PDF', 'Live revision class', 'Weekly quiz'],
-    lecture: {
-      subject: 'Current affairs',
-      topic: 'Defence exercises · November',
-      board: ['Ex. Mitra Shakti: India, Sri Lanka', 'Ex. Garuda: India, France', 'Ex. Yudh Abhyas: India, USA', 'Venue + year: likely Qs'],
-    },
+    mentors: [
+      { name: 'Abhishek Kumar', lines: ['Cleared CAPF AC three times'] },
+      { name: 'Mohit Sir', lines: ['IIT Kharagpur', 'UPSC CSE Mains 2026', 'UPSC CAPF AC interview'] },
+      { name: 'Pearl Khare', lines: ['IIT Gandhinagar', 'CAPF AC 2026: 162 marks in Paper 1', 'Cleared CDS multiple times (172 marks)'] },
+    ],
   },
 ];
 
+/** The upcoming batch. Fill in the details when it is announced; until then the site says it is coming. */
 export const arjuna = {
   name: 'Arjuna Batch',
-  target: 'CAPF AC 2027',
-  // ISO date the batch starts. The countdown on the page reads from this.
-  startsOn: '2027-01-15', // TODO
-  seats: 'Limited seats', // TODO, e.g. '300 seats'
-  price: 9999, // TODO
-  mrp: 14999, // TODO
-  classplusUrl: 'https://classplus.app', // TODO
-  pitch:
-    'A full-year batch for CAPF AC 2027. Six days of live classes a week, a test every Sunday, Paper II writing from week three, and the complete practice platform for the whole year.',
-  plan: [
-    { phase: 'Months 1 to 5', text: 'Paper I syllabus, subject by subject, with unit tests.' },
-    { phase: 'Months 3 to 9', text: 'Paper II writing every week, evaluated and returned.' },
-    { phase: 'Months 6 to 9', text: 'PYQ revision and sectional tests on weak areas.' },
-    { phase: 'Last 8 weeks', text: 'Full-length mocks with all-India rank and review classes.' },
-  ],
+  announced: false,
+  storeUrl: '' as string,
 };
 
-export type Testimonial = { quote: string; name: string; detail: string };
+/** Published student reviews from the Classplus store. */
+export const reviews = [
+  {
+    quote: 'This platform is excellent, genuinely think about students. Notes are comprehensive, classes are good. Overall, best platform for UPSC exams.',
+    name: 'Rishi Kumar',
+    detail: 'GS Genesis',
+  },
+  {
+    quote: 'I watched many videos in this channel. The way sir connects the PYQs and further MCQs is very helpful to our preparation.',
+    name: 'Chandu',
+    detail: 'CDS and CAPF AC',
+  },
+  {
+    quote: 'This platform is very good for new aspirants. Teaching ideas and logic are very good.',
+    name: 'Abhishek Kumar Srivastav',
+    detail: 'CAPF / CDS',
+  },
+  {
+    quote: 'I’m following this channel on YouTube and it provides great content.',
+    name: 'Muskan Bhamboo',
+    detail: 'CAPF AC 2025',
+  },
+];
 
-// TODO: replace with real student testimonials before going live. These are sample copy only.
-export const testimonials: Testimonial[] = [
-  {
-    quote:
-      'I had read Laxmikanth twice and still got polity questions wrong. The way Abhishek sir connects articles to how questions are framed is what fixed it.',
-    name: 'Student name',
-    detail: 'CAPF AC, written qualified',
-  },
-  {
-    quote:
-      'Paper II was my weak side. Getting every essay back with comments, week after week, is the only reason my writing improved.',
-    name: 'Student name',
-    detail: 'CAPF AC aspirant',
-  },
-  {
-    quote:
-      'The PYQ classes showed me which topics repeat. I stopped reading everything and started reading what gets asked.',
-    name: 'Student name',
-    detail: 'CAPF AC aspirant',
-  },
-  {
-    quote:
-      'Classes are recorded, so I could keep my job and still finish the syllabus. Doubts were answered the same day on Telegram.',
-    name: 'Student name',
-    detail: 'Working professional',
-  },
-  {
-    quote:
-      'Mock review classes were the best part. Seeing why I chose the wrong option taught me more than the right answers.',
-    name: 'Student name',
-    detail: 'CAPF AC, interview call',
-  },
+/** Free classes on YouTube. */
+export const videos = [
+  { id: 'YCGrEeFOt9c', title: 'We hit 10/10 direct questions in CAPF AC 2026' },
+  { id: 'adPMFGoMj2M', title: 'Constitutional Amendments made easy · Article 368' },
+  { id: 'zXGMsNpycTU', title: 'GS Genesis Geography Lecture 01 · Latitudes & Longitudes' },
+  { id: 'wiZ0lzQ0Mi4', title: 'CAPF AC 2027 booklist · Paper 1 + Paper 2' },
 ];
 
 export const faqs = [
   {
-    q: 'Where are the classes held?',
-    a: 'On the Classplus app, on Android, iOS and the web. Live classes are recorded and stay available for the course validity.',
+    q: 'Where do the classes happen?',
+    a: `On the Incredible Abhishek app on Android, and on the web. On iPhone, install the Classplus app and enter the organisation code ${site.orgCode}.`,
+  },
+  {
+    q: 'Can I see the teaching before I buy?',
+    a: 'Yes. Each course has free preview lectures on its store page, and full free classes are on the YouTube channel. Please watch them and check the sample notes first: fees are non-refundable and non-transferable under Classplus policy.',
+  },
+  {
+    q: 'Can I pay in instalments?',
+    a: 'Yes, instalments are available at checkout on Classplus.',
   },
   {
     q: 'What is the practice platform?',
-    a: 'A separate site with MCQs, PYQs, sectional and full-length tests, sorted by year, subject and chapter. Paid students get full access with their Classplus purchase. Anyone else can sign up and use it free for three days, and earn more free days by inviting friends.',
+    a: 'A separate site with MCQs, PYQs, sectional and full-length tests, sorted by year, subject and chapter. Students of the paid batches get full access. Anyone else can sign up and use it free for three days, and earn more free days by inviting friends.',
   },
   {
-    q: 'Which language are classes in?',
-    a: 'Mostly Hinglish. Paper II is taught in English and Hindi, since you can write it in either.',
-  },
-  {
-    q: 'I have a job. Can I keep up?',
-    a: 'Yes. Every class is recorded, notes are shared as PDF, and tests can be taken any time during their window.',
+    q: 'I have a question about a batch.',
+    a: 'Message the team on Telegram at @AceDefenceHelp. You can also ask for a call there.',
   },
 ];
 

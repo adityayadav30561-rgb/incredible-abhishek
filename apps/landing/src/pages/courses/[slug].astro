@@ -1,7 +1,6 @@
 ---
-import Base from '../../layouts/Base.astro';
 import { Image } from 'astro:assets';
-import LectureMock from '../../components/LectureMock.astro';
+import Base from '../../layouts/Base.astro';
 import { coverFor } from '../../data/covers';
 import { courses, faqs, site, inr, type Course } from '../../data/site';
 
@@ -11,62 +10,85 @@ export function getStaticPaths() {
 
 const { course } = Astro.props as { course: Course };
 const cover = coverFor(course.slug);
-const others = courses.filter((c) => c.slug !== course.slug).slice(0, 3);
+const other = courses.find((c) => c.slug !== course.slug);
+const otherCover = other ? coverFor(other.slug) : undefined;
 ---
-<Base title={course.title} description={course.summary}>
+<Base title={course.short} description={course.summary}>
   <section class="c-hero">
     <div class="wrap c-hero-grid">
-      <div>
-        <a class="back" href="/#courses">← All courses</a>
-        <h1 data-reveal>{course.title}</h1>
-        <p class="lead" data-reveal>{course.intro}</p>
+      <div class="c-intro">
+        <a class="back" href="/#courses">← All batches</a>
+        <h1 data-reveal>{course.short}</h1>
+        <p class="c-for" data-reveal>{course.paper} · {course.exam}</p>
+        <p class="lead" data-reveal>{course.summary}</p>
+        {cover && (
+          <div class="c-cover" data-reveal>
+            <Image src={cover} alt={`${course.title} cover`} widths={[720, 1100, 1448]} sizes="(max-width: 1000px) 100vw, 680px" loading="eager" />
+          </div>
+        )}
       </div>
-      <aside class:list={['buy', { 'has-cover': cover }]} data-reveal>
-        {cover && <Image class="buy-cover" src={cover} alt={`${course.title} cover`} widths={[480, 800]} sizes="420px" loading="eager" />}
-        <span class="price">
-          {inr(course.price)}
-          {course.mrp && <s>{inr(course.mrp)}</s>}
-        </span>
+      <aside class="buy" data-reveal>
+        <span class="price">{inr(course.price)} <s>{inr(course.mrp)}</s></span>
+        <p class="save">You save {inr(course.mrp - course.price)}. Instalments available.</p>
         <dl>
-          <div><dt>Validity</dt><dd>{course.validity}</dd></div>
-          <div><dt>Language</dt><dd>{course.language}</dd></div>
-          <div><dt>Platform</dt><dd>Classplus app and web</dd></div>
+          <div><dt>Access</dt><dd>{course.validity}</dd></div>
+          <div><dt>Video lectures</dt><dd>{course.lectures}</dd></div>
+          <div><dt>PDFs</dt><dd>{course.files}</dd></div>
+          <div><dt>Where</dt><dd>App and web</dd></div>
         </dl>
-        <a class="btn btn-primary" href={course.classplusUrl} target="_blank" rel="noopener">Buy on Classplus <span class="arrow">→</span></a>
-        <p class="note">Practice platform access unlocks with the same phone number.</p>
+        <a class="btn btn-navy" href={course.storeUrl} target="_blank" rel="noopener">Buy on Classplus <span class="arrow">→</span></a>
+        <div class="previews">
+          <p>Free preview lectures</p>
+          <ul>
+            {course.previews.map((p) => (
+              <li>
+                <a href={course.storeUrl} target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z" /></svg>
+                  <span>{p.name}</span>
+                  <span class="len">{p.length}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </aside>
     </div>
   </section>
 
-  <section class="wrap c-mock" data-reveal>
-    <LectureMock subject={course.lecture.subject} topic={course.lecture.topic} board={course.lecture.board} />
-  </section>
-
-  <section class="section">
-    <div class="wrap c-body">
-      <div>
-        <h2 data-reveal>What you’ll study</h2>
-        <ol class="modules">
-          {course.modules.map((m, i) => (
-            <li data-reveal>
-              <span class="m-n">{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                <h3>{m.name}</h3>
-                <p>{m.detail}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+  <section class="section c-body">
+    <div class="wrap">
+      <h2 data-reveal>What’s in the batch</h2>
+      <div class="c-sections">
+        {course.sections.map((s) => (
+          <div class="c-sec" data-reveal>
+            <h3>{s.title}</h3>
+            <ul>
+              {s.items.map((i) => <li>{i}</li>)}
+            </ul>
+          </div>
+        ))}
       </div>
-      <div class="includes" data-reveal>
-        <h3>Included</h3>
-        <ul>
-          {course.includes.map((x) => <li>{x}</li>)}
-        </ul>
-        <a class="btn btn-primary" href={course.classplusUrl} target="_blank" rel="noopener">Buy for {inr(course.price)}</a>
-      </div>
+      <ul class="c-notes" data-reveal>
+        {course.notes.map((n) => <li>{n}</li>)}
+      </ul>
     </div>
   </section>
+
+  {course.mentors && (
+    <section class="section c-mentors">
+      <div class="wrap">
+        <h2 data-reveal>Mentors</h2>
+        <ul class="mentor-list">
+          {course.mentors.map((m) => (
+            <li data-reveal>
+              <h3>{m.name}</h3>
+              {m.lines.map((l) => <p>{l}</p>)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 
   <section class="section c-faq">
     <div class="wrap faq-grid">
@@ -82,98 +104,104 @@ const others = courses.filter((c) => c.slug !== course.slug).slice(0, 3);
     </div>
   </section>
 
-  <section class="section c-more">
-    <div class="wrap">
-      <h2 data-reveal>Other courses</h2>
-      <div class="more-grid">
-        {others.map((c) => (
-          <a class="more" href={`/courses/${c.slug}/`} data-reveal>
-            <h3>{c.title}</h3>
-            <p>{c.summary}</p>
-            <span class="more-foot"><b>{inr(c.price)}</b><span class="arrow">→</span></span>
-          </a>
-        ))}
+  {other && (
+    <section class="section c-other">
+      <div class="wrap">
+        <a class="other" href={`/courses/${other.slug}/`} data-reveal>
+          {otherCover && <Image src={otherCover} alt="" widths={[480, 800]} sizes="(max-width: 760px) 100vw, 420px" />}
+          <span class="other-body">
+            <span class="other-for">Also for {other.exam.split(',')[0]}</span>
+            <span class="other-title">{other.short}</span>
+            <span class="other-sum">{other.summary}</span>
+            <span class="other-price">{inr(other.price)} <span class="arrow">→</span></span>
+          </span>
+        </a>
+        <p class="practice-note" data-reveal>
+          Not ready to buy? <a href={site.practiceUrl}>Try the practice platform free for 3 days</a>, or watch <a href={site.youtube}>full classes on YouTube</a>.
+        </p>
       </div>
-      <p class="more-practice" data-reveal>
-        Not ready to buy? <a href={site.practiceUrl}>Try the practice platform free for 3 days.</a>
-      </p>
-    </div>
-  </section>
+    </section>
+  )}
 </Base>
 
 <style>
-  .c-hero { padding: clamp(40px, 6vw, 80px) 0 clamp(40px, 5vw, 64px); }
-  .c-hero-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
-  .back { display: inline-block; margin-bottom: 28px; font-size: 15px; color: var(--ink-2); text-decoration: none; }
+  .c-hero { padding: clamp(36px, 5vw, 64px) 0 clamp(48px, 6vw, 80px); }
+  .c-hero-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(40px, 5vw, 72px); align-items: start; }
+  .c-hero-grid > * { min-width: 0; }
+  .back { display: inline-block; margin-bottom: 24px; font-size: 15px; color: var(--ink-2); text-decoration: none; }
   .back:hover { color: var(--ink); }
-  h1 { font-size: clamp(2.4rem, 5.4vw, 4.4rem); }
-  .c-hero .lead { margin-top: 24px; }
+  h1 { font-size: clamp(2.6rem, 5.6vw, 4.6rem); }
+  .c-for { margin-top: 12px; font-weight: 600; color: var(--blue); }
+  .c-intro .lead { margin-top: 16px; }
+  .c-cover { margin-top: 36px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
+  .c-cover :global(img) { width: 100%; }
   .buy {
     position: sticky;
-    top: 96px;
+    top: 94px;
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     padding: 28px;
     display: grid;
-    gap: 20px;
+    gap: 18px;
     box-shadow: var(--shadow);
   }
-  .buy-cover {
-    display: block;
-    width: calc(100% + 56px);
-    max-width: none;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    margin: -28px -28px 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-  .buy { overflow: hidden; }
-  .price { font-family: var(--display); font-stretch: 88%; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
-  .price s { font-family: var(--body); font-size: 16px; font-weight: 400; color: var(--ink-3); margin-left: 10px; letter-spacing: 0; }
-  dl { margin: 0; display: grid; gap: 10px; font-size: 15px; }
-  dl div { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .price { font-family: var(--display); font-stretch: 82%; font-size: 44px; font-weight: 800; line-height: 1; }
+  .price s { font-family: var(--body); font-size: 17px; font-weight: 400; color: var(--ink-3); margin-left: 8px; }
+  .save { font-size: 14px; color: var(--ink-2); margin-top: -8px; }
+  dl { margin: 0; display: grid; font-size: 15px; border-top: 1px solid var(--line); }
+  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   dt { color: var(--ink-3); }
-  dd { margin: 0; font-weight: 600; text-align: right; }
-  .note { font-size: 13px; color: var(--ink-3); }
+  dd { margin: 0; font-weight: 600; }
+  .previews p { font-size: 13px; font-weight: 600; color: var(--ink-3); margin-bottom: 8px; }
+  .previews ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .previews a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--paper); text-decoration: none; font-size: 14.5px; font-weight: 500; }
+  .previews a:hover { background: var(--blue-soft); }
+  .previews svg { width: 16px; height: 16px; fill: var(--blue); flex: none; }
+  .previews .len { margin-left: auto; color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 13px; }
 
-  .c-mock { max-width: 980px; }
+  .c-body { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .c-sections { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 48px; margin-top: 48px; }
+  .c-sec { border-top: 2px solid var(--navy-900); padding-top: 18px; }
+  .c-sec h3 { font-size: 1.3rem; }
+  .c-sec ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+  .c-sec li { position: relative; padding-left: 20px; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
+  .c-sec li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 7px; height: 7px; border-radius: 2px; background: var(--yellow); }
+  .c-notes { list-style: none; margin: 56px 0 0; padding: 20px 24px; background: var(--paper); border-radius: var(--radius); display: grid; gap: 8px; font-size: 15px; color: var(--ink-2); }
 
-  .c-body { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
-  .modules { list-style: none; margin: 40px 0 0; padding: 0; border-top: 1px solid var(--line-strong); }
-  .modules li { display: grid; grid-template-columns: 56px 1fr; padding: 22px 0; border-bottom: 1px solid var(--line); }
-  .m-n { font-family: var(--display); font-stretch: 88%; font-weight: 700; color: var(--brass); padding-top: 2px; }
-  .modules h3 { font-size: 1.25rem; }
-  .modules p { color: var(--ink-2); margin-top: 4px; }
-  .includes { background: var(--olive); color: #fff; border-radius: var(--radius-lg); padding: 32px; display: grid; gap: 20px; position: sticky; top: 96px; }
-  .includes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .includes li { padding-left: 26px; position: relative; color: rgba(255, 255, 255, 0.88); }
-  .includes li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 10px; height: 6px; border-left: 2px solid var(--brass-2); border-bottom: 2px solid var(--brass-2); transform: rotate(-45deg); }
-  .includes .btn { background: var(--brass-2); color: var(--olive-dark); }
-  .includes .btn:hover { background: #e6b95a; }
+  .mentor-list { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .mentor-list li { padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .mentor-list h3 { margin-bottom: 10px; }
+  .mentor-list p { color: var(--ink-2); font-size: 15px; }
 
   .c-faq { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .faq-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; }
   .faq-list { border-top: 1px solid var(--line-strong); }
   details { border-bottom: 1px solid var(--line); }
-  summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; font-weight: 600; font-size: 1.1rem; position: relative; }
+  summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; font-weight: 600; font-size: 1.08rem; position: relative; }
   summary::-webkit-details-marker { display: none; }
   summary::after { content: ''; position: absolute; right: 6px; top: 50%; width: 10px; height: 10px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: translateY(-70%) rotate(45deg); transition: transform 0.25s; }
   details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
   details p { padding: 0 40px 24px 0; color: var(--ink-2); }
 
-  .more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
-  .more { display: flex; flex-direction: column; gap: 10px; padding: 28px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); text-decoration: none; transition: border-color 0.25s, transform 0.25s; }
-  .more:hover { border-color: var(--line-strong); transform: translateY(-2px); }
-  .more p { color: var(--ink-2); font-size: 15px; }
-  .more-foot { margin-top: auto; padding-top: 16px; display: flex; justify-content: space-between; font-family: var(--display); font-stretch: 88%; font-size: 20px; }
-  .more-practice { margin-top: 40px; color: var(--ink-2); }
-  .more-practice a { color: var(--olive); font-weight: 600; }
+  .other { display: grid; grid-template-columns: 420px 1fr; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; text-decoration: none; transition: box-shadow 0.25s, transform 0.25s; }
+  .other:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .other :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .other-body { padding: clamp(24px, 3vw, 40px); display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+  .other-for { font-size: 14px; font-weight: 600; color: var(--blue); }
+  .other-title { font-family: var(--display); font-stretch: 82%; font-weight: 800; font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.05; }
+  .other-sum { color: var(--ink-2); }
+  .other-price { font-family: var(--display); font-stretch: 82%; font-weight: 800; font-size: 24px; margin-top: 8px; }
+  .practice-note { margin-top: 32px; color: var(--ink-2); }
+  .practice-note a { color: var(--blue); font-weight: 600; }
 
-  @media (max-width: 980px) {
-    .c-hero-grid, .c-body, .faq-grid { grid-template-columns: 1fr; }
-    .buy, .includes { position: static; }
-    .more-grid { grid-template-columns: 1fr; }
+  @media (max-width: 1000px) {
+    .c-hero-grid, .faq-grid { grid-template-columns: 1fr; }
+    .buy { position: static; }
+    .c-sections, .mentor-list { grid-template-columns: 1fr 1fr; }
+    .other { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .c-sections, .mentor-list { grid-template-columns: 1fr; }
   }
 </style>

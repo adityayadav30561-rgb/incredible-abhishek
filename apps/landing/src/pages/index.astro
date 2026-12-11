@@ -1,200 +1,177 @@
 ---
-import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
-import ScreenShare from '../components/ScreenShare.astro';
-import { coverFor } from '../data/covers';
+import Base from '../layouts/Base.astro';
+import ClassReplay from '../components/ClassReplay.astro';
 import PracticeMock from '../components/PracticeMock.astro';
-import { site, courses, arjuna, testimonials, faqs, inr } from '../data/site';
+import { coverFor } from '../data/covers';
+import { site, courses, arjuna, reviews, videos, faqs, inr } from '../data/site';
 
-const headline = ['Earn', 'the', 'three', 'stars', 'of', 'an', 'Assistant', 'Commandant.'];
+import abhishek from '../assets/abhishek.jpg';
+import recall from '../assets/material/recall-sheet.jpg';
+import discussion from '../assets/material/discussion-sheet.jpg';
+import polityNotes from '../assets/material/polity-research-notes.jpg';
+import precision from '../assets/material/precision-sheet.jpg';
+import biologyNotes from '../assets/material/biology-research-notes.jpg';
+import studentRecall from '../assets/material/student-recall-sheet.jpg';
+import pyqBook from '../assets/material/paper-2-pyq-book.jpg';
+import msg1 from '../assets/voices/message-1.jpg';
+import msg3 from '../assets/voices/message-3.jpg';
+import msg4 from '../assets/voices/message-4.jpg';
 
-const stages = [
-  {
-    n: '01',
-    name: 'Paper I',
-    marks: '250 marks · 2 hours',
-    text: 'General ability and intelligence. Polity, history, geography, economy, science, current affairs and reasoning, taught subject by subject with the PYQs of each.',
-  },
-  {
-    n: '02',
-    name: 'Paper II',
-    marks: '200 marks · 3 hours',
-    text: 'Essay, argument, report writing, comprehension and précis. You write every week and every answer comes back with comments.',
-  },
-  {
-    n: '03',
-    name: 'Physical & medical',
-    marks: 'Qualifying',
-    text: 'The 100 m, 800 m, long jump and shot put standards, with a training plan you can follow alongside your studies.',
-  },
-  {
-    n: '04',
-    name: 'Interview',
-    marks: '150 marks',
-    text: 'Personality test preparation once results are out: DAF analysis, current issues and mock interviews.',
-  },
+const material = [
+  { src: recall, course: 'Articul8', text: 'Recall sheet: Left Wing Extremism' },
+  { src: discussion, course: 'Articul8', text: 'Class discussion sheet: basics of internal security' },
+  { src: polityNotes, course: 'GS Genesis', text: 'Research notes: Amendment of the Constitution' },
+  { src: precision, course: 'GS Genesis', text: '5 AM Precision Sheet: the journey of an Amendment Bill' },
+  { src: biologyNotes, course: 'GS Genesis', text: 'Research notes: Biology' },
+  { src: studentRecall, course: 'Articul8', text: 'A batch student’s own recall sheet' },
+  { src: pyqBook, course: 'Book', text: 'Paper 2 Solved Papers 2014 to 2026, with topper answers including AIR 03' },
 ];
 
-const [featured, ...rest] = testimonials;
+const ytThumbs = import.meta.glob<{ default: ImageMetadata }>('../assets/youtube/*.jpg', { eager: true });
+const thumb = (id: string) => ytThumbs[`../assets/youtube/${id}.jpg`]?.default;
 ---
 <Base>
   <!-- Hero -->
   <section class="hero">
-    <div class="wrap">
-      <div class="hero-top">
-        <h1 class="hero-title" aria-label={headline.join(' ')}>
-          <span class="stars" aria-hidden="true">
-            {[0, 1, 2].map(() => (
-              <svg viewBox="0 0 24 24" data-star><path d="m12 1.8 2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.1l7.1-.7L12 1.8Z" /></svg>
-            ))}
-          </span>
-          {headline.map((w) => (
-            <span class="w" aria-hidden="true"><span data-word>{w}</span></span>
-          ))}
-        </h1>
-        <div class="hero-side" data-hero-side>
-          <p class="lead">
-            Live classes, every previous-year question and full-length tests for the UPSC CAPF AC exam, taught by Abhishek.
-          </p>
-          <div class="hero-ctas">
-            <a class="btn btn-primary" href="#courses">Explore courses <span class="arrow">→</span></a>
-            <a class="btn btn-ghost" href="#arjuna">Arjuna Batch 2027</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-stage" data-hero-stage>
-        <div class="hero-tilt" data-hero-tilt>
-          <ScreenShare />
-        </div>
-        <div class="float result" data-float>
-          <span class="result-label">Sunday mock 18</span>
-          <span class="result-score"><b>148</b>/250</span>
-          <span class="result-rank">All-India rank <b>112</b> of 4,860</span>
-          <span class="result-bars" aria-hidden="true">
-            <i style="--h:40%"></i><i style="--h:55%"></i><i style="--h:48%"></i><i style="--h:70%"></i><i style="--h:82%"></i>
-          </span>
-        </div>
-        <div class="float notes" data-float>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3Zm9 0v4h4" /></svg>
-          <span><b>Lecture 14 notes.pdf</b>Shared after class</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Exam stages -->
-  <section class="section stages">
-    <div class="wrap">
-      <div class="split-head">
-        <h2 data-reveal>One exam, four stages. Each one taught.</h2>
-        <p class="lead" data-reveal>
-          Most preparation stops at Paper I. The final merit list is decided by Paper II and the interview as well, so the courses cover all of it.
+    <div class="wrap hero-grid">
+      <div class="hero-copy" data-hero>
+        <h1 data-hero-line>CAPF AC, taught by someone who cleared it three times.</h1>
+        <p class="lead" data-hero-line>
+          GS Genesis for Paper 1 and Articul8 for Paper 2. Recorded lectures, live classes and research notes, on the Incredible Abhishek app.
         </p>
+        <div class="hero-ctas" data-hero-line>
+          <a class="btn btn-yellow" href="#courses">See the 2027 batches <span class="arrow">→</span></a>
+          <a class="btn btn-line on-dark" href={site.youtube}>Free classes on YouTube</a>
+        </div>
+        <dl class="proof" data-hero-line>
+          <div><dt>{site.students}</dt><dd>students on the app</dd></div>
+          <div><dt>10/10</dt><dd>Paper 2 questions hit in CAPF AC 2026</dd></div>
+          <div><dt>AIR 20</dt><dd>from the Paper 2 batch</dd></div>
+        </dl>
       </div>
-      <ol class="stage-list">
-        {stages.map((s) => (
-          <li data-reveal>
-            <span class="stage-n">{s.n}</span>
-            <h3>{s.name}</h3>
-            <span class="stage-marks">{s.marks}</span>
-            <p>{s.text}</p>
-          </li>
-        ))}
-      </ol>
+      <div class="hero-player" data-hero>
+        <ClassReplay />
+      </div>
     </div>
   </section>
 
   <!-- Courses -->
-  <section class="section courses" id="courses">
+  <section class="section" id="courses">
     <div class="wrap">
-      <div class="split-head">
-        <h2 data-reveal>Courses</h2>
+      <div class="head">
+        <h2 data-reveal>Batches for CAPF AC 2027</h2>
         <p class="lead" data-reveal>
-          Classes run on the Classplus app. Buy a course there and the practice platform unlocks with the same account.
+          Both run on the Incredible Abhishek app. Buy on Classplus and the practice platform unlocks with the same phone number.
         </p>
       </div>
       <div class="course-grid">
-        {courses.map((c, i) => {
+        {courses.map((c) => {
           const cover = coverFor(c.slug);
           return (
-          <article class:list={['course', { 'has-cover': cover }]} data-reveal>
-            <a class="course-link" href={`/courses/${c.slug}/`} aria-label={`View ${c.title}`}></a>
-            {cover ? (
-              <Image class="course-cover" src={cover} alt={`${c.title} cover`} widths={[480, 800, 1200]} sizes="(max-width: 720px) 100vw, 580px" />
-            ) : (
-              <span class="course-n">{String(i + 1).padStart(2, '0')}</span>
-            )}
-            <h3>{c.title}</h3>
-            <p class="muted">{c.summary}</p>
-            <p class="course-facts">
-              {c.validity}<span>·</span>{c.language}
-            </p>
-            <div class="course-foot">
-              <span class="price">
-                {inr(c.price)}
-                {c.mrp && <s>{inr(c.mrp)}</s>}
-              </span>
-              <span class="course-actions">
-                <a class="btn btn-ghost btn-sm" href={`/courses/${c.slug}/`}>View course</a>
-                <a class="btn btn-primary btn-sm" href={c.classplusUrl} target="_blank" rel="noopener">Buy</a>
-              </span>
-            </div>
-          </article>
+            <article class="course" data-reveal>
+              <a class="course-media" href={`/courses/${c.slug}/`} tabindex="-1" aria-hidden="true">
+                {cover && <Image src={cover} alt="" widths={[560, 840, 1120]} sizes="(max-width: 900px) 100vw, 560px" />}
+              </a>
+              <div class="course-body">
+                <h3><a href={`/courses/${c.slug}/`}>{c.short}</a></h3>
+                <p class="course-for">{c.paper} · {c.exam}</p>
+                <p class="course-sum">{c.summary}</p>
+                <ul class="course-facts">
+                  <li><b>{c.lectures}</b> lectures</li>
+                  <li><b>{c.files}</b> PDFs</li>
+                  <li><b>{c.validity}</b> access</li>
+                </ul>
+                <div class="course-foot">
+                  <span class="price">{inr(c.price)} <s>{inr(c.mrp)}</s></span>
+                  <span class="course-actions">
+                    <a class="btn btn-line btn-sm" href={`/courses/${c.slug}/`}>View course</a>
+                    <a class="btn btn-navy btn-sm" href={c.storeUrl} target="_blank" rel="noopener">Buy on Classplus</a>
+                  </span>
+                </div>
+              </div>
+            </article>
           );
         })}
       </div>
     </div>
   </section>
 
-  <!-- Arjuna batch -->
+  <!-- Arjuna -->
   <section class="arjuna" id="arjuna">
-    <div class="wrap arjuna-grid">
-      <div class="arjuna-main">
-        <h2 data-reveal>Arjuna Batch</h2>
-        <p class="arjuna-target" data-reveal>For {arjuna.target}. Starts {new Date(arjuna.startsOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
-        <p class="arjuna-pitch" data-reveal>{arjuna.pitch}</p>
-
-        <div class="countdown" data-countdown={arjuna.startsOn} data-reveal aria-label="Time until the batch starts">
-          <div><b data-cd="d">--</b><span>days</span></div>
-          <div><b data-cd="h">--</b><span>hours</span></div>
-          <div><b data-cd="m">--</b><span>minutes</span></div>
-          <div><b data-cd="s">--</b><span>seconds</span></div>
+    <div class="wrap">
+      <div class="arjuna-inner" data-reveal>
+        <div>
+          <h2>Arjuna Batch</h2>
+          <p>
+            {arjuna.announced
+              ? 'Admissions are open for the Arjuna Batch.'
+              : 'The next batch is in the works. Dates, fees and the plan will be announced on the Telegram channel first.'}
+          </p>
         </div>
-
-        <div class="arjuna-buy" data-reveal>
-          <span class="price light">
-            {inr(arjuna.price)}
-            {arjuna.mrp && <s>{inr(arjuna.mrp)}</s>}
-          </span>
-          <a class="btn btn-brass" href={arjuna.classplusUrl} target="_blank" rel="noopener">Reserve your seat <span class="arrow">→</span></a>
+        <div class="arjuna-ctas">
+          {arjuna.announced && arjuna.storeUrl ? (
+            <a class="btn btn-yellow" href={arjuna.storeUrl} target="_blank" rel="noopener">Reserve a seat <span class="arrow">→</span></a>
+          ) : (
+            <a class="btn btn-yellow" href={site.telegram}>Get updates on Telegram <span class="arrow">→</span></a>
+          )}
+          <a class="btn btn-line on-dark" href={site.help}>Ask a question</a>
         </div>
-        <p class="arjuna-seats" data-reveal>{arjuna.seats}. Full practice platform access included for the year.</p>
       </div>
-
-      <ol class="plan" data-plan>
-        <span class="plan-line" aria-hidden="true"><i data-plan-line></i></span>
-        {arjuna.plan.map((p) => (
-          <li data-plan-item>
-            <h3>{p.phase}</h3>
-            <p>{p.text}</p>
-          </li>
-        ))}
-      </ol>
     </div>
   </section>
 
-  <!-- Practice platform -->
+  <!-- Inside the classes -->
+  <section class="section classes" id="classes" data-gallery>
+    <div class="wrap head">
+      <h2 data-reveal>What the classes actually look like</h2>
+      <p class="lead" data-reveal>Sheets and notes from the batches, as they are shared with students.</p>
+    </div>
+    <div class="gallery" data-gallery-scroller>
+      <ul class="gallery-track" data-gallery-track>
+        {material.map((m) => (
+          <li>
+            <figure>
+              <Image src={m.src} alt={m.text} height={460} densities={[1, 2]} />
+              <figcaption><b>{m.course}</b>{m.text}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Mentor -->
+  <section class="section mentor" id="mentor">
+    <div class="wrap mentor-grid">
+      <div class="mentor-photo" data-reveal>
+        <Image src={abhishek} alt="Abhishek Kumar" widths={[400]} sizes="400px" />
+      </div>
+      <div class="mentor-copy">
+        <h2 data-reveal>Abhishek Kumar</h2>
+        <p class="lead" data-reveal>
+          Abhishek has cleared the CAPF AC exam three times, and CDS and AFCAT more than once. He teaches the way he prepared: from previous-year questions outward, with notes built around what UPSC actually asks.
+        </p>
+        <div class="result" data-reveal>
+          <b>AIR 20</b>
+          <p>Deore Rushiprasad Suhas, a Paper 2 batch student, ranked 20th in the CAPF AC final merit list, without an interview guidance programme.</p>
+        </div>
+        <h3 class="mentor-sub" data-reveal>Paper 2 mentors</h3>
+        <ul class="mentors" data-reveal>
+          <li><b>Mohit Sir</b>IIT Kharagpur. UPSC CSE Mains 2026 and a CAPF AC interview.</li>
+          <li><b>Pearl Khare</b>IIT Gandhinagar. 162 marks in CAPF AC 2026 Paper 1; cleared CDS multiple times.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Practice -->
   <section class="section practice" id="practice">
     <div class="wrap practice-grid">
-      <div class="practice-visual" data-reveal>
-        <div class="practice-backdrop" aria-hidden="true"></div>
-        <PracticeMock class="practice-phone" />
-      </div>
       <div class="practice-copy">
-        <h2 data-reveal>Practice that remembers what you’ve done.</h2>
+        <h2 data-reveal>Practice that remembers what you’ve done</h2>
         <p class="lead" data-reveal>
-          Thousands of MCQs and every PYQ, sorted by year, exam, subject and chapter. Answer a question once and it stays marked as attempted wherever it appears, so you never solve the same one twice without knowing it.
+          MCQs, every PYQ and full-length tests, sorted by year, exam, subject and chapter. Answer a question once and it stays marked as attempted everywhere it appears.
         </p>
         <ul class="ticks">
           <li data-reveal>Sectional and full-length tests, timed or untimed</li>
@@ -203,29 +180,65 @@ const [featured, ...rest] = testimonials;
           <li data-reveal>One-on-one duels against other aspirants</li>
         </ul>
         <div class="practice-cta" data-reveal>
-          <a class="btn btn-primary" href={site.practiceUrl}>Start free for 3 days <span class="arrow">→</span></a>
-          <p class="muted small">Invite a friend and get more free days. Bought a course on Classplus? Log in with the same number for full access.</p>
+          <a class="btn btn-navy" href={site.practiceUrl}>Start free for 3 days <span class="arrow">→</span></a>
+          <p class="small">Invite a friend and get more free days. Batch students log in with the number they used on Classplus.</p>
+        </div>
+      </div>
+      <div class="practice-visual" data-reveal>
+        <div class="practice-backdrop" aria-hidden="true"></div>
+        <PracticeMock class="practice-phone" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Students -->
+  <section class="section voices">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-reveal>What students say</h2>
+        <p class="lead" data-reveal>Reviews published on the Classplus store, and messages sent on Telegram.</p>
+      </div>
+      <div class="voice-grid">
+        <div class="reviews">
+          {reviews.map((r) => (
+            <figure class="review" data-reveal>
+              <blockquote>{r.quote}</blockquote>
+              <figcaption><b>{r.name}</b>{r.detail}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="messages">
+          {[msg3, msg4, msg1].map((m) => (
+            <Image src={m} alt="Message from a student on Telegram" widths={[400, 800]} sizes="(max-width: 900px) 100vw, 380px" data-reveal />
+          ))}
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Testimonials -->
-  <section class="section voices" id="students">
+  <!-- YouTube -->
+  <section class="section videos">
     <div class="wrap">
-      <h2 data-reveal>From the students</h2>
-      <div class="voice-grid">
-        <figure class="voice featured" data-reveal>
-          <blockquote>“{featured.quote}”</blockquote>
-          <figcaption><b>{featured.name}</b>{featured.detail}</figcaption>
-        </figure>
-        {rest.map((t) => (
-          <figure class="voice" data-reveal>
-            <blockquote>“{t.quote}”</blockquote>
-            <figcaption><b>{t.name}</b>{t.detail}</figcaption>
-          </figure>
-        ))}
+      <div class="head">
+        <h2 data-reveal>Start with a free class</h2>
+        <a class="btn btn-line" href={site.youtube} data-reveal>All videos on YouTube <span class="arrow">→</span></a>
       </div>
+      <ul class="video-grid">
+        {videos.map((v) => {
+          const t = thumb(v.id);
+          return (
+            <li data-reveal>
+              <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener">
+                <span class="video-thumb">
+                  {t && <Image src={t} alt="" widths={[320, 640]} sizes="(max-width: 700px) 100vw, 290px" />}
+                  <svg viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.7C55.2.3 34 .3 34 .3S12.8.3 7.5 1.7a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3Z" fill="#e0342b" /><path d="M27 34V14l18 10-18 10Z" fill="#fff" /></svg>
+                </span>
+                <span class="video-title">{v.title}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   </section>
 
@@ -246,11 +259,11 @@ const [featured, ...rest] = testimonials;
 
   <!-- Closing -->
   <section class="closing">
-    <div class="wrap closing-inner">
-      <h2 data-reveal>The 2027 exam is closer than it looks.</h2>
-      <div class="closing-ctas" data-reveal>
-        <a class="btn btn-brass" href="#arjuna">Join the Arjuna Batch</a>
-        <a class="btn btn-ghost light" href={site.practiceUrl}>Try the practice platform</a>
+    <div class="wrap closing-inner" data-reveal>
+      <h2>CAPF AC 2027 is on 4 July.</h2>
+      <div class="closing-ctas">
+        <a class="btn btn-yellow" href="#courses">See the batches</a>
+        <a class="btn btn-line on-dark" href={site.telegram}>Join the Telegram channel</a>
       </div>
     </div>
   </section>
@@ -259,246 +272,123 @@ const [featured, ...rest] = testimonials;
 <style>
   /* Hero */
   .hero {
-    padding: clamp(48px, 7vw, 96px) 0 0;
+    background:
+      radial-gradient(70% 60% at 85% 10%, rgba(42, 92, 240, 0.35), transparent 60%),
+      radial-gradient(50% 50% at 0% 100%, rgba(42, 92, 240, 0.18), transparent 60%),
+      var(--navy-900);
+    color: #fff;
+    padding: clamp(56px, 7vw, 96px) 0 clamp(64px, 8vw, 110px);
     overflow: hidden;
   }
-  .hero-top {
+  .hero-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: clamp(40px, 5vw, 72px); align-items: center; }
+  .hero-grid > *, .voice-grid > *, .mentor-grid > *, .practice-grid > * { min-width: 0; }
+  .hero h1 { font-size: clamp(2.7rem, 5.2vw, 4.6rem); }
+  .hero .lead { color: rgba(255, 255, 255, 0.74); margin-top: 22px; }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+  .proof {
     display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: clamp(32px, 5vw, 72px);
-    align-items: end;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 48px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
   }
-  .hero-title {
-    position: relative;
-    font-size: clamp(2.8rem, 6.4vw, 5.4rem);
-    line-height: 0.98;
-    letter-spacing: -0.03em;
-  }
-  .hero-title .w {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: top;
-    padding-bottom: 0.06em;
-    margin-right: 0.22em;
-  }
-  .hero-title .w > span { display: inline-block; }
-  .hero-title .w:nth-of-type(3) > span,
-  .hero-title .w:nth-of-type(4) > span { color: var(--olive); }
-  .stars {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 22px;
-  }
-  .stars svg { width: 26px; height: 26px; }
-  .stars path { fill: var(--brass-2); stroke: var(--brass); stroke-width: 1; stroke-linejoin: round; }
-  .hero-side { padding-bottom: 10px; }
-  .hero-ctas { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
-
-  .hero-stage {
-    position: relative;
-    margin-top: clamp(48px, 6vw, 80px);
-    padding-bottom: clamp(64px, 8vw, 110px);
-    perspective: 1600px;
-  }
-  .hero-tilt {
-    transform-origin: 50% 0%;
-    will-change: transform;
-  }
-  .float {
-    position: absolute;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: var(--shadow-lg);
-  }
-  .result {
-    left: calc(-1 * clamp(0px, 2vw, 28px));
-    bottom: 0;
-    width: 220px;
-    padding: 16px 18px;
-    display: grid;
-    gap: 2px;
-  }
-  .result-label { font-size: 12px; color: var(--ink-3); font-weight: 600; }
-  .result-score { font-family: var(--display); font-stretch: 88%; font-size: 15px; color: var(--ink-2); }
-  .result-score b { font-size: 34px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
-  .result-rank { font-size: 13px; color: var(--ink-2); }
-  .result-rank b { color: var(--olive); }
-  .result-bars { display: flex; align-items: flex-end; gap: 5px; height: 36px; margin-top: 10px; }
-  .result-bars i { flex: 1; height: var(--h); background: var(--paper-2); border-radius: 3px; }
-  .result-bars i:last-child { background: var(--olive); }
-  .notes {
-    right: calc(-1 * clamp(0px, 2vw, 28px));
-    bottom: clamp(20px, 3vw, 40px);
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    padding: 12px 18px 12px 14px;
-    font-size: 13px;
-    color: var(--ink-3);
-  }
-  .notes svg { width: 34px; height: 34px; padding: 7px; background: #f3e6c8; border-radius: 8px; }
-  .notes svg path { fill: none; stroke: var(--brass); stroke-width: 1.8; stroke-linejoin: round; }
-  .notes b { display: block; color: var(--ink); font-weight: 600; font-size: 14px; }
-
-  /* Shared section head */
-  .split-head {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px 64px;
-    align-items: end;
-    margin-bottom: clamp(40px, 5vw, 64px);
-  }
-
-  /* Stages */
-  .stages { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .stage-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid var(--line-strong);
-  }
-  .stage-list li {
-    padding: 28px 28px 8px 0;
-    display: grid;
-    gap: 8px;
-    align-content: start;
-  }
-  .stage-list li + li { padding-left: 28px; border-left: 1px solid var(--line); }
-  .stage-n { font-family: var(--display); font-stretch: 88%; font-weight: 700; color: var(--brass); font-size: 15px; }
-  .stage-marks { font-size: 14px; font-weight: 600; color: var(--olive); }
-  .stage-list p { color: var(--ink-2); font-size: 15.5px; margin-top: 6px; }
+  .proof div { padding: 18px 16px 0 0; }
+  .proof div + div { padding-left: 16px; border-left: 1px solid rgba(255, 255, 255, 0.14); }
+  .proof dt { font-family: var(--display); font-stretch: 82%; font-weight: 800; font-size: 30px; line-height: 1; color: var(--yellow); }
+  .proof dd { margin: 8px 0 0; font-size: 13.5px; line-height: 1.4; color: rgba(255, 255, 255, 0.65); }
+  .hero-player { max-width: 560px; justify-self: end; width: 100%; }
 
   /* Courses */
-  .course-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .course-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
   .course {
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    --pad: clamp(24px, 3vw, 36px);
-    padding: var(--pad);
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+    overflow: hidden;
+    transition: box-shadow 0.25s, transform 0.25s;
   }
-  .course:hover { border-color: var(--line-strong); box-shadow: var(--shadow); transform: translateY(-2px); }
-  .course-cover {
-    display: block;
-    width: calc(100% + 2 * var(--pad));
-    max-width: none;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 8px;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .course-link { position: absolute; inset: 0; border-radius: inherit; z-index: 0; }
-  .course-n { font-family: var(--display); font-stretch: 88%; font-weight: 700; color: var(--brass); font-size: 15px; }
-  .course h3 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); }
-  .course-facts { font-size: 14px; color: var(--ink-3); }
-  .course-facts span { margin: 0 8px; }
-  .course-foot {
-    margin-top: auto;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
+  .course:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+  .course-media { display: block; aspect-ratio: 1448 / 1086; background: var(--navy-900); overflow: hidden; }
+  .course-media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+  .course:hover .course-media :global(img) { transform: scale(1.02); }
+  .course-body { padding: clamp(22px, 2.6vw, 32px); display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .course h3 { font-size: clamp(1.6rem, 2.4vw, 2rem); }
+  .course h3 a { text-decoration: none; }
+  .course-for { font-size: 14px; font-weight: 600; color: var(--blue); }
+  .course-sum { color: var(--ink-2); }
+  .course-facts { display: flex; gap: 20px; list-style: none; margin: 6px 0 14px; padding: 0; font-size: 14px; color: var(--ink-3); }
+  .course-facts b { color: var(--ink); font-weight: 600; }
+  .course-foot { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .course-actions { display: flex; gap: 8px; }
+  .price { font-family: var(--display); font-stretch: 82%; font-size: 30px; font-weight: 800; }
+  .price s { font-family: var(--body); font-size: 15px; font-weight: 400; color: var(--ink-3); margin-left: 6px; }
+
+  /* Arjuna */
+  .arjuna { padding: 0 0 clamp(80px, 10vw, 128px); }
+  .arjuna-inner {
+    background:
+      radial-gradient(60% 120% at 100% 0%, rgba(255, 197, 49, 0.16), transparent 60%),
+      var(--navy-900);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    padding: clamp(32px, 5vw, 56px);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
+    gap: 32px;
     flex-wrap: wrap;
   }
-  .course-actions { display: flex; gap: 8px; position: relative; z-index: 1; }
-  .price { font-family: var(--display); font-stretch: 88%; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
-  .price s { font-family: var(--body); font-size: 15px; font-weight: 400; color: var(--ink-3); margin-left: 8px; }
-  .price.light s { color: rgba(255, 255, 255, 0.5); }
+  .arjuna h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
+  .arjuna p { margin-top: 12px; color: rgba(255, 255, 255, 0.72); max-width: 34em; }
+  .arjuna-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
 
-  /* Arjuna */
-  .arjuna {
-    background: var(--olive-dark);
-    color: #fff;
-    padding: clamp(80px, 11vw, 140px) 0;
-    position: relative;
-    overflow: hidden;
+  /* Gallery */
+  .classes { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; }
+  .gallery { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .gallery::-webkit-scrollbar { display: none; }
+  .gallery-track {
+    display: flex;
+    gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--gutter);
+    padding-left: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+    width: max-content;
   }
-  .arjuna::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(60% 80% at 100% 0%, rgba(217, 169, 72, 0.14), transparent 60%),
-      repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 14px);
-    pointer-events: none;
-  }
-  .arjuna-grid {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: clamp(48px, 7vw, 110px);
-    align-items: center;
-  }
-  .arjuna h2 { font-size: clamp(2.6rem, 6vw, 5rem); }
-  .arjuna-target { margin-top: 14px; color: var(--brass-2); font-weight: 600; }
-  .arjuna-pitch { margin-top: 20px; color: rgba(255, 255, 255, 0.75); font-size: 1.1rem; max-width: 32em; }
-  .countdown {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    margin-top: 40px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: var(--radius-lg);
-    max-width: 460px;
-  }
-  .countdown div { padding: 16px 0; text-align: center; }
-  .countdown div + div { border-left: 1px solid rgba(255, 255, 255, 0.14); }
-  .countdown b {
-    display: block;
-    font-family: var(--display);
-    font-stretch: 88%;
-    font-size: clamp(28px, 3.4vw, 40px);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.1;
-  }
-  .countdown span { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
-  .arjuna-buy { display: flex; align-items: center; gap: 24px; margin-top: 36px; flex-wrap: wrap; }
-  .arjuna-seats { margin-top: 16px; font-size: 14px; color: rgba(255, 255, 255, 0.55); }
+  .gallery-track li { scroll-snap-align: start; }
+  .gallery figure { margin: 0; }
+  .gallery :global(img) { height: min(460px, 62vh); width: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); background: #fff; }
+  .gallery figcaption { margin-top: 14px; font-size: 14px; color: var(--ink-2); max-width: 300px; }
+  .gallery figcaption b { display: block; color: var(--blue); font-weight: 600; font-size: 13px; margin-bottom: 2px; }
 
-  .plan { position: relative; list-style: none; margin: 0; padding: 0 0 0 40px; display: grid; gap: 40px; }
-  .plan-line { position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: rgba(255, 255, 255, 0.12); }
-  .plan-line i { position: absolute; inset: 0; background: var(--brass-2); transform-origin: top; }
-  .plan li { position: relative; }
-  .plan li::before {
-    content: '';
-    position: absolute;
-    left: -40px;
-    top: 6px;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--olive-dark);
-    border: 2px solid var(--brass-2);
-  }
-  .plan h3 { font-size: 1.15rem; color: var(--brass-2); }
-  .plan p { margin-top: 6px; color: rgba(255, 255, 255, 0.78); font-size: 1.05rem; }
+  /* Mentor */
+  .mentor-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(40px, 6vw, 96px); align-items: center; }
+  .mentor-photo { border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 4 / 5; background: var(--navy-900); }
+  .mentor-photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+  .mentor-copy .lead { margin-top: 18px; }
+  .result { display: flex; gap: 20px; align-items: center; margin-top: 32px; padding: 20px 22px; background: var(--blue-soft); border-radius: var(--radius); }
+  .result b { font-family: var(--display); font-stretch: 82%; font-weight: 800; font-size: 34px; line-height: 1; color: var(--navy-900); flex: none; }
+  .result p { color: var(--ink-2); font-size: 15px; }
+  .mentor-sub { font-size: 1.1rem; margin-top: 36px; }
+  .mentors { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .mentors li { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 15.5px; }
+  .mentors b { color: var(--ink); margin-right: 10px; }
 
   /* Practice */
+  .practice { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .practice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 7vw, 110px); align-items: center; }
+  .practice-copy .lead { margin-top: 18px; }
   .practice-visual { position: relative; display: grid; place-items: center; padding: 40px 0; }
   .practice-backdrop {
     position: absolute;
     inset: 12% 0;
-    background: var(--olive);
     border-radius: 24px;
-    background-image:
-      radial-gradient(70% 60% at 80% 10%, rgba(217, 169, 72, 0.22), transparent 70%),
-      repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 14px);
+    background:
+      radial-gradient(70% 60% at 80% 10%, rgba(42, 92, 240, 0.45), transparent 70%),
+      var(--navy-900);
   }
   .practice-visual :global(.practice-phone) { position: relative; }
-  .practice-copy .lead { margin-top: 20px; }
   .ticks { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; }
   .ticks li { position: relative; padding-left: 30px; font-weight: 500; }
   .ticks li::before {
@@ -509,91 +399,64 @@ const [featured, ...rest] = testimonials;
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: var(--olive) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4L18 8.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+    background: var(--navy-900) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4L18 8.5' fill='none' stroke='%23ffc531' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
   }
-  .practice-cta { margin-top: 36px; display: grid; gap: 14px; justify-items: start; }
-  .small { font-size: 14px; max-width: 30em; }
+  .practice-cta { margin-top: 32px; display: grid; gap: 14px; justify-items: start; }
+  .small { font-size: 14px; color: var(--ink-3); max-width: 30em; }
 
-  /* Testimonials */
-  .voices { background: var(--paper-2); }
-  .voices h2 { margin-bottom: clamp(40px, 5vw, 64px); }
-  .voice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .voice {
-    margin: 0;
-    padding: 28px;
-    background: var(--card);
-    border-radius: var(--radius-lg);
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    justify-content: space-between;
-  }
-  .voice blockquote { margin: 0; font-size: 16.5px; line-height: 1.55; }
-  .voice figcaption { font-size: 14px; color: var(--ink-3); }
-  .voice figcaption b { display: block; color: var(--ink); font-weight: 600; }
-  .voice.featured { grid-row: span 2; background: var(--olive); color: #fff; padding: clamp(28px, 4vw, 44px); }
-  .voice.featured blockquote {
-    font-family: var(--display);
-    font-stretch: 88%;
-    font-size: clamp(1.5rem, 2.4vw, 2.1rem);
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-  }
-  .voice.featured figcaption { color: rgba(255, 255, 255, 0.65); }
-  .voice.featured figcaption b { color: #fff; }
+  /* Students */
+  .voice-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+  .reviews { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .review { margin: 0; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .review blockquote { margin: 0; font-size: 16px; line-height: 1.55; }
+  .review blockquote::before { content: '“'; display: block; font-family: var(--display); font-size: 44px; line-height: 0.6; color: var(--yellow); margin-bottom: 8px; }
+  .review figcaption { font-size: 14px; color: var(--ink-3); }
+  .review figcaption b { display: block; color: var(--ink); font-weight: 600; }
+  .messages { display: grid; gap: 12px; }
+  .messages :global(img) { width: 100%; border-radius: 14px; }
+
+  /* Videos */
+  .videos { background: var(--card); border-top: 1px solid var(--line); }
+  .video-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .video-grid a { text-decoration: none; display: grid; gap: 12px; }
+  .video-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--navy-900); }
+  .video-thumb :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+  .video-thumb svg { position: absolute; left: 50%; top: 50%; width: 52px; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.25s; }
+  .video-grid a:hover .video-thumb :global(img) { transform: scale(1.04); }
+  .video-grid a:hover .video-thumb svg { opacity: 1; }
+  .video-title { font-weight: 600; font-size: 15.5px; line-height: 1.4; }
 
   /* FAQ */
   .faq-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; }
   .faq-list { border-top: 1px solid var(--line-strong); }
   details { border-bottom: 1px solid var(--line); }
-  summary {
-    list-style: none;
-    cursor: pointer;
-    padding: 22px 40px 22px 0;
-    font-weight: 600;
-    font-size: 1.1rem;
-    position: relative;
-  }
+  summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; font-weight: 600; font-size: 1.08rem; position: relative; }
   summary::-webkit-details-marker { display: none; }
-  summary::after {
-    content: '';
-    position: absolute;
-    right: 6px;
-    top: 50%;
-    width: 10px;
-    height: 10px;
-    border-right: 2px solid var(--ink-2);
-    border-bottom: 2px solid var(--ink-2);
-    transform: translateY(-70%) rotate(45deg);
-    transition: transform 0.25s;
-  }
+  summary::after { content: ''; position: absolute; right: 6px; top: 50%; width: 10px; height: 10px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: translateY(-70%) rotate(45deg); transition: transform 0.25s; }
   details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
   details p { padding: 0 40px 24px 0; color: var(--ink-2); }
 
   /* Closing */
-  .closing { background: var(--olive); color: #fff; padding: clamp(72px, 9vw, 120px) 0; }
-  .closing-inner { display: flex; justify-content: space-between; align-items: end; gap: 40px; flex-wrap: wrap; }
-  .closing h2 { max-width: 12em; }
+  .closing { background: var(--navy-900); color: #fff; padding: clamp(72px, 9vw, 112px) 0; }
+  .closing-inner { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; }
   .closing-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn-ghost.light { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
-  .btn-ghost.light:hover { border-color: #fff; }
 
-  @media (max-width: 980px) {
-    .hero-top, .split-head, .arjuna-grid, .practice-grid, .faq-grid { grid-template-columns: 1fr; }
-    .stage-list { grid-template-columns: 1fr 1fr; }
-    .stage-list li:nth-child(3) { padding-left: 0; border-left: 0; }
-    .stage-list li:nth-child(n + 3) { border-top: 1px solid var(--line); }
-    .voice-grid { grid-template-columns: 1fr 1fr; }
-    .voice.featured { grid-column: 1 / -1; grid-row: auto; }
-    .practice-visual { order: 2; }
+  @media (max-width: 1000px) {
+    .hero-grid, .mentor-grid, .practice-grid, .faq-grid, .voice-grid { grid-template-columns: 1fr; }
+    .hero-player { justify-self: stretch; max-width: 620px; }
+    .video-grid { grid-template-columns: 1fr 1fr; }
+    .mentor-photo { max-width: 380px; }
   }
-  @media (max-width: 720px) {
-    .float.notes { display: none; }
-    .result { position: relative; left: auto; bottom: auto; margin: 64px auto 0; }
-    .course-grid, .voice-grid { grid-template-columns: 1fr; }
-    .stage-list { grid-template-columns: 1fr; }
-    .stage-list li, .stage-list li + li { padding: 24px 0; border-left: 0; }
-    .stage-list li + li { border-top: 1px solid var(--line); }
+  @media (max-width: 760px) {
+    .course-grid, .reviews { grid-template-columns: 1fr; }
+    .proof { grid-template-columns: 1fr; }
+    .proof div, .proof div + div { padding: 14px 0; border-left: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: baseline; gap: 14px; }
+    .proof dd { margin: 0; }
+    .proof dt { font-size: 26px; min-width: 88px; }
+  }
+  @media (max-width: 520px) {
+    .video-grid { grid-template-columns: 1fr; }
+    .course-actions { width: 100%; }
+    .course-actions .btn { flex: 1; }
   }
 </style>

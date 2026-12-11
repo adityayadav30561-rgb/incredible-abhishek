@@ -1,0 +1,85 @@
+---
+/**
+ * Hero player: pages from real Articul8 live answer-writing classes (Frameworks 02 and 03),
+ * replayed the way they were written. Each page is uncovered line by line with the pen
+ * following, the view scrolls down as the page fills, then the next page follows. On a loop.
+ */
+import { Image } from 'astro:assets';
+import f21 from '../assets/class/f2-1.jpg';
+import f22 from '../assets/class/f2-2.jpg';
+import f23 from '../assets/class/f2-3.jpg';
+import f31 from '../assets/class/f3-1.jpg';
+import f32 from '../assets/class/f3-2.jpg';
+import f33 from '../assets/class/f3-3.jpg';
+
+const pages = [
+  { src: f21, title: 'Framework 02 · The Stakeholder Approach' },
+  { src: f22, title: 'Framework 02 · The Stakeholder Approach' },
+  { src: f23, title: 'Framework 02 · The Stakeholder Approach' },
+  { src: f31, title: 'Framework 03 · Evolution Method' },
+  { src: f32, title: 'Framework 03 · Evolution Method' },
+  { src: f33, title: 'Framework 03 · Evolution Method' },
+];
+---
+<figure class="replay" data-replay>
+  <div class="bar">
+    <span class="live"><i></i>Live</span>
+    <span class="title">
+      <b>Articul8</b><span class="sep">·</span><span data-replay-title>{pages[0].title}</span>
+    </span>
+    <span class="clock" data-clock>42:18</span>
+  </div>
+  <div class="screen">
+    {pages.map((p, i) => (
+      <div class="page" data-page data-title={p.title} style={i ? 'opacity:0' : undefined}>
+        <Image src={p.src} alt={i === 0 ? `Page from an Articul8 class: ${p.title}` : ''} widths={[620]} sizes="620px" loading={i < 2 ? 'eager' : 'lazy'} />
+      </div>
+    ))}
+    <svg class="pen" data-pen viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M3 29l2.5-8L22 4.5a3 3 0 0 1 4.2 0l1.3 1.3a3 3 0 0 1 0 4.2L11 26.5 3 29Z" fill="#0a1530" />
+      <path d="M5.5 21l5.5 5.5" stroke="#fff" stroke-width="1.2" />
+      <circle cx="3.6" cy="28.4" r="1.4" fill="#2a5cf0" />
+    </svg>
+  </div>
+  <div class="foot">
+    <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7L7 5Z" /></svg>
+    <span class="progress"><i data-progress></i></span>
+    <span class="page-no" data-page-no>1 / {pages.length}</span>
+  </div>
+  <figcaption class="sr-only">Pages from Articul8 live answer writing classes.</figcaption>
+</figure>
+
+<style>
+  .replay {
+    margin: 0;
+    background: var(--navy-950);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #cdd3e4;
+    font-size: 13px;
+    user-select: none;
+  }
+  .bar, .foot { display: flex; align-items: center; gap: 12px; padding: 11px 14px; }
+  .bar { border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+  .foot { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+  .live {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--red); color: #fff; font-weight: 700; font-size: 11px;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; flex: none;
+  }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+  .title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #9aa3bd; }
+  .title b { color: #fff; font-weight: 600; }
+  .sep { margin: 0 7px; opacity: 0.5; }
+  .clock, .page-no { color: #9aa3bd; font-variant-numeric: tabular-nums; flex: none; }
+  .screen { position: relative; aspect-ratio: 4 / 3.3; overflow: hidden; background: #f4f4f1; }
+  .page { position: absolute; inset: 0 0 auto; will-change: transform; }
+  .page :global(img) { width: 100%; height: auto; }
+  .pen { position: absolute; left: 0; top: 0; width: 26px; height: 26px; opacity: 0; pointer-events: none; z-index: 2; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)); }
+  .play { width: 15px; height: 15px; fill: #fff; flex: none; }
+  .progress { flex: 1; height: 3px; background: rgba(255, 255, 255, 0.14); border-radius: 2px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--yellow); }
+</style>

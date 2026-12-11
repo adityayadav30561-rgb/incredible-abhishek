@@ -2,32 +2,33 @@
 @import '@fontsource-variable/inter/index.css';
 
 :root {
-  --paper: #f4f1e8;
-  --paper-2: #ebe6d7;
-  --card: #fbfaf5;
-  --ink: #191c14;
-  --ink-2: #4b5043;
-  --ink-3: #7a7e70;
-  --line: rgba(25, 28, 20, 0.12);
-  --line-strong: rgba(25, 28, 20, 0.22);
+  --navy-950: #070f24;
+  --navy-900: #0a1530;
+  --navy-800: #10204a;
+  --navy-700: #1a2f66;
+  --blue: #2a5cf0;
+  --blue-soft: #e8eefe;
+  --yellow: #ffc531;
+  --yellow-2: #ffd666;
+  --red: #e0342b;
 
-  --olive: #3a4a29;
-  --olive-2: #4f6238;
-  --olive-dark: #1d2616;
-  --khaki: #cdbd8f;
-  --brass: #b5862b;
-  --brass-2: #d9a948;
-  --red: #a3352b;
+  --paper: #f6f7fb;
+  --card: #ffffff;
+  --ink: #0b1228;
+  --ink-2: #4a5470;
+  --ink-3: #7c849b;
+  --line: rgba(11, 18, 40, 0.1);
+  --line-strong: rgba(11, 18, 40, 0.18);
 
   --display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
   --body: 'Inter Variable', 'Inter', system-ui, sans-serif;
 
   --radius: 10px;
-  --radius-lg: 16px;
+  --radius-lg: 18px;
   --wrap: 1200px;
   --gutter: clamp(20px, 4vw, 40px);
-  --shadow: 0 1px 2px rgba(25, 28, 20, 0.06), 0 8px 24px rgba(25, 28, 20, 0.06);
-  --shadow-lg: 0 2px 4px rgba(25, 28, 20, 0.06), 0 24px 60px rgba(25, 28, 20, 0.16);
+  --shadow: 0 1px 2px rgba(11, 18, 40, 0.05), 0 6px 20px rgba(11, 18, 40, 0.06);
+  --shadow-lg: 0 2px 6px rgba(7, 15, 36, 0.2), 0 30px 70px rgba(7, 15, 36, 0.35);
 }
 
 *,
@@ -56,9 +57,11 @@ body {
 }
 
 img,
-svg {
+svg,
+video {
   display: block;
   max-width: 100%;
+  height: auto;
 }
 
 a {
@@ -70,25 +73,25 @@ h2,
 h3,
 h4 {
   font-family: var(--display);
-  font-stretch: 88%;
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-stretch: 82%;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
   margin: 0;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.6rem, 6.2vw, 5.2rem);
+  font-size: clamp(2.7rem, 5.6vw, 4.9rem);
 }
 
 h2 {
-  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  font-size: clamp(2.1rem, 4vw, 3.3rem);
 }
 
 h3 {
-  font-size: 1.35rem;
-  letter-spacing: -0.01em;
+  font-size: 1.4rem;
+  letter-spacing: -0.005em;
 }
 
 p {
@@ -104,17 +107,26 @@ p {
 }
 
 .section {
-  padding: clamp(80px, 11vw, 140px) 0;
+  padding: clamp(80px, 10vw, 128px) 0;
 }
 
 .lead {
-  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  font-size: clamp(1.05rem, 1.35vw, 1.18rem);
   color: var(--ink-2);
-  max-width: 34em;
+  max-width: 36em;
 }
 
-.muted {
-  color: var(--ink-2);
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px 48px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(36px, 5vw, 56px);
+}
+
+.head .lead {
+  max-width: 30em;
 }
 
 /* Buttons */
@@ -123,10 +135,10 @@ p {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: 52px;
-  padding: 0 24px;
+  height: 50px;
+  padding: 0 22px;
   border-radius: var(--radius);
-  font: 600 16px/1 var(--body);
+  font: 600 15.5px/1 var(--body);
   text-decoration: none;
   border: 1px solid transparent;
   cursor: pointer;
@@ -138,38 +150,47 @@ p {
   transform: translateY(1px);
 }
 
-.btn-primary {
-  background: var(--olive);
+.btn-yellow {
+  background: var(--yellow);
+  color: var(--navy-950);
+}
+
+.btn-yellow:hover {
+  background: var(--yellow-2);
+}
+
+.btn-navy {
+  background: var(--navy-900);
   color: #fff;
 }
 
-.btn-primary:hover {
-  background: var(--olive-dark);
+.btn-navy:hover {
+  background: var(--navy-700);
 }
 
-.btn-brass {
-  background: var(--brass-2);
-  color: var(--olive-dark);
-}
-
-.btn-brass:hover {
-  background: #e6b95a;
-}
-
-.btn-ghost {
+.btn-line {
   border-color: var(--line-strong);
   color: var(--ink);
   background: transparent;
 }
 
-.btn-ghost:hover {
+.btn-line:hover {
   border-color: var(--ink);
+}
+
+.btn-line.on-dark {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.btn-line.on-dark:hover {
+  border-color: #fff;
 }
 
 .btn-sm {
   height: 42px;
-  padding: 0 18px;
-  font-size: 15px;
+  padding: 0 16px;
+  font-size: 14.5px;
 }
 
 .btn .arrow {
@@ -181,7 +202,7 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--blue);
   outline-offset: 3px;
 }
 
@@ -199,10 +220,7 @@ p {
   opacity: 0;
 }
 
-.js-motion .hero-title,
-.js-motion [data-hero-side],
-.js-motion [data-hero-stage],
-.js-motion [data-float] {
+.js-motion [data-hero] {
   visibility: hidden;
 }
 

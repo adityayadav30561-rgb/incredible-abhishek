@@ -1,11 +1,10 @@
 ---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
 const { light = false } = Astro.props as { light?: boolean };
 ---
 <a href="/" class:list={['logo', { light }]} aria-label="Incredible Abhishek, home">
-  <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true">
-    <path d="M15 1.5 28 6v11.2c0 7.6-5.4 12.6-13 15.3C7.4 29.8 2 24.8 2 17.2V6L15 1.5Z" fill="currentColor" />
-    <path d="m15 9 2.1 4.6 5 .5-3.8 3.4 1.1 4.9L15 19.9l-4.4 2.5 1.1-4.9-3.8-3.4 5-.5L15 9Z" fill="var(--logo-star, #d9a948)" />
-  </svg>
+  <Image src={logo} alt="" width={44} height={39} densities={[1, 2]} loading="eager" />
   <span>Incredible <b>Abhishek</b></span>
 </a>
 <style>
@@ -14,15 +13,14 @@ const { light = false } = Astro.props as { light?: boolean };
     align-items: center;
     gap: 10px;
     text-decoration: none;
-    color: var(--olive);
+    color: var(--ink);
     font-family: var(--display);
-    font-stretch: 88%;
-    font-size: 19px;
+    font-stretch: 82%;
+    font-size: 20px;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
   }
-  .logo span { color: var(--ink); }
+  .logo img { width: 44px; height: auto; }
   .logo b { font-weight: 800; }
   .logo.light { color: #fff; }
-  .logo.light span { color: #fff; }
 </style>

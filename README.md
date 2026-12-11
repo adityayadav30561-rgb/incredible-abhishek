@@ -17,13 +17,16 @@ npm run dev      # http://localhost:4321
 npm run build    # static output in dist/, deploy anywhere (Vercel, Netlify, Cloudflare Pages)
 ```
 
-All content lives in `apps/landing/src/data/site.ts`: Classplus links, course details and prices,
-the Arjuna batch date and price, testimonials and FAQs. Every placeholder is marked `TODO`.
+All content lives in `apps/landing/src/data/site.ts`: Classplus store links, course details and prices,
+reviews, YouTube videos and FAQs. Everything there is taken from Incredible Abhishek's own channels:
+the Classplus store (fvbkdj.courses.store), the Ace Defence Telegram channel and the YouTube channel.
+The Arjuna batch is `announced: false` until its name, date, price and store link are known.
 
 - `src/pages/index.astro`: the landing page
 - `src/pages/courses/[slug].astro`: one page per course, generated from `site.ts`
-- `src/components/ScreenShare.astro` + `src/scripts/screenshare.ts`: the hero recording of shared class notes filling up.
-  To use a real screen recording instead, put the file in `public/video/` and set `heroVideo` in `site.ts`.
-- `src/components/LectureMock.astro`, `PracticeMock.astro`: the course-page board and the practice phone screen
-- Course covers: put `<course-slug>.jpg` (or .png/.webp) in `src/assets/courses/`. It is resized and converted to WebP at build time.
+- `src/components/ClassReplay.astro` + `src/scripts/replay.ts`: the hero, real Articul8 class pages
+  written out band by band, as they appear on the shared screen. Pages are in `src/assets/class/`.
+- `src/components/PracticeMock.astro`: the practice-platform phone screen
+- `src/assets/courses/<course-slug>.png`: the Classplus course covers, converted to WebP at build time
+- `src/assets/material/`, `voices/`, `youtube/`: class material, student messages and video thumbnails
 - `src/scripts/motion.ts`: all GSAP animation; skipped for visitors with reduced motion turned on
