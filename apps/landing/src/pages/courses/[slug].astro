@@ -1,4 +1,5 @@
 ---
+import { examChips } from '../../data/chips';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { coverFor } from '../../data/covers';
@@ -19,7 +20,7 @@ const otherCover = other ? coverFor(other.slug) : undefined;
       <div class="c-intro">
         <a class="back" href="/#courses">← All batches</a>
         <h1 data-reveal>{course.short}</h1>
-        <p class="c-for" data-reveal>{course.paper} · {course.exam}</p>
+        <p class="chips c-for" data-reveal><span class="chip olive">{course.paper}</span>{examChips(course.exam).map((e) => <span class="chip">{e}</span>)}</p>
         <p class="lead" data-reveal>{course.summary}</p>
         {cover && (
           <div class="c-cover" data-reveal>
@@ -110,7 +111,7 @@ const otherCover = other ? coverFor(other.slug) : undefined;
         <a class="other" href={`/courses/${other.slug}/`} data-reveal>
           {otherCover && <Image src={otherCover} alt="" widths={[480, 800]} sizes="(max-width: 760px) 100vw, 420px" />}
           <span class="other-body">
-            <span class="other-for">Also for {other.exam.split(',')[0]}</span>
+            <span class="other-for"><span class="chip olive">{other.paper}</span><span class="chip">{examChips(other.exam)[0]}</span></span>
             <span class="other-title">{other.short}</span>
             <span class="other-sum">{other.summary}</span>
             <span class="other-price"><span class="rs">₹</span>{other.price.toLocaleString("en-IN")} <span class="arrow">→</span></span>
@@ -131,7 +132,7 @@ const otherCover = other ? coverFor(other.slug) : undefined;
   .back { display: inline-block; margin-bottom: 24px; font-size: 15px; color: var(--ink-2); text-decoration: none; }
   .back:hover { color: var(--ink); }
   h1 { font-size: clamp(2.6rem, 5.6vw, 4.6rem); }
-  .c-for { margin-top: 12px; font-weight: 600; color: var(--blue); }
+  .c-for { margin-top: 14px; }
   .c-intro .lead { margin-top: 16px; }
   .c-cover { margin-top: 36px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
   .c-cover :global(img) { width: 100%; }
@@ -189,7 +190,7 @@ const otherCover = other ? coverFor(other.slug) : undefined;
   .other:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
   .other :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .other-body { padding: clamp(24px, 3vw, 40px); display: flex; flex-direction: column; gap: 10px; justify-content: center; }
-  .other-for { font-size: 14px; font-weight: 600; color: var(--blue); }
+  .other-for { display: flex; flex-wrap: wrap; gap: 6px; }
   .other-title { font-family: var(--display); font-stretch: 82%; font-weight: 800; font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.05; }
   .other-sum { color: var(--ink-2); }
   .other-price { font-family: var(--display); font-stretch: 82%; font-weight: 800; font-size: 24px; margin-top: 8px; }

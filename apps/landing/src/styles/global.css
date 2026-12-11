@@ -125,3 +125,9 @@ p { margin: 0; text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Chips: quiet, square-ish tags for meta (exam, paper, year, course). */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); font: 500 12px/1.5 var(--body); color: var(--ink-2); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.chip.olive { background: var(--blue-soft); border-color: transparent; color: var(--blue); }
+.chip.on-dark { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.82); }

@@ -62,6 +62,7 @@ const ranks = [
 
 const ytThumbs = import.meta.glob<{ default: ImageMetadata }>('../assets/youtube/*.jpg', { eager: true });
 const thumb = (id: string) => ytThumbs[`../assets/youtube/${id}.jpg`]?.default;
+import { examChips } from '../data/chips';
 const scored = exam.filter((s) => typeof s.marks === 'number');
 const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
 ---
@@ -116,7 +117,8 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
               <p class="stage-what">{s.what}</p>
               <div class="stage-marks">
                 <b class="stencil">{typeof s.marks === 'number' ? s.marks : 'Q'}</b>
-                <span>{typeof s.marks === 'number' ? 'marks' : 'qualifying'}{s.time ? ` · ${s.time}` : ''}</span>
+                <span>{typeof s.marks === 'number' ? 'marks' : 'qualifying'}</span>
+                {s.time && <span class="chip">{s.time}</span>}
               </div>
               <ul>{s.points.map((p) => <li>{p}</li>)}</ul>
             </li>
@@ -148,7 +150,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
             <b class="stencil">{f.abbr}</b>
             <span class="force-name">{f.name}</span>
             <p>{f.guards}</p>
-            <span class="force-year mono">Raised {f.raised}</span>
+            <span class="force-year"><span class="chip on-dark">Raised {f.raised}</span></span>
           </li>
         ))}
       </ul>
@@ -174,7 +176,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
                 </a>
                 <div class="d-copy">
                   <h3><a href={`/courses/${c.slug}/`}>{c.short}</a></h3>
-                  <p class="d-for mono">{c.exam}</p>
+                  <p class="chips d-for">{examChips(c.exam).map((e, j) => <span class={j ? 'chip' : 'chip olive'}>{e}</span>)}</p>
                   <p class="d-sum">{c.summary}</p>
                   <dl class="d-facts">
                     <div><dt>Lectures</dt><dd class="stencil">{c.lectures}</dd></div>
@@ -245,7 +247,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
           <li>
             <figure>
               <Image src={m.src} alt={m.text} height={460} densities={[1, 2]} />
-              <figcaption><span class="mono">{String(i + 1).padStart(2, '0')} · {m.course}</span>{m.text}</figcaption>
+              <figcaption><span class="chip olive">{m.course}</span>{m.text}</figcaption>
             </figure>
           </li>
         ))}
@@ -258,7 +260,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
     <div class="wrap mentor-grid">
       <div class="mentor-photo brackets" data-reveal>
         <Image src={abhishek} alt="Abhishek Kumar" widths={[420, 640]} sizes="(max-width: 1000px) 380px, 440px" />
-        <span class="tag mono">Abhishek Kumar · Ace Defence</span>
+        <span class="tag">Abhishek Kumar · Ace Defence</span>
       </div>
       <div class="mentor-copy">
         <h2 data-reveal>Abhishek Kumar</h2>
@@ -349,7 +351,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
           {reviews.map((r) => (
             <figure class="review" data-reveal>
               <blockquote>{r.quote}</blockquote>
-              <figcaption><b>{r.name}</b><span class="mono">{r.detail}</span></figcaption>
+              <figcaption><b>{r.name}</b><span class="chip">{r.detail}</span></figcaption>
             </figure>
           ))}
         </div>
@@ -455,7 +457,8 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .stage-what { font-size: 14.5px; color: var(--ink-2); min-height: 3em; }
   .stage-marks { display: flex; align-items: baseline; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .stage-marks b { font-size: 40px; line-height: 0.9; }
-  .stage-marks span { font: 500 11.5px var(--mono-f); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+  .stage-marks > span:not(.chip) { font: 500 11.5px var(--mono-f); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+  .stage-marks .chip { margin-left: auto; align-self: center; }
   .stage ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
   .stage ul li { padding-left: 14px; position: relative; }
   .stage ul li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 6px; height: 2px; background: var(--brass); }
@@ -480,7 +483,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .force b { font-size: 46px; line-height: 0.9; }
   .force-name { font-weight: 600; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
   .force p { font-size: 14px; color: rgba(255, 255, 255, 0.6); }
-  .force-year { margin-top: auto; padding-top: 14px; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass-300); }
+  .force-year { margin-top: auto; padding-top: 14px; }
 
   /* Courses as files */
   .course-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
@@ -494,7 +497,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .d-copy { padding: clamp(22px, 2.6vw, 30px); display: flex; flex-direction: column; gap: 10px; flex: 1; }
   .d-copy h3 { font-size: clamp(2rem, 3vw, 2.6rem); text-transform: uppercase; }
   .d-copy h3 a { text-decoration: none; }
-  .d-for { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--olive-700); }
+  .d-for { margin: 2px 0 4px; }
   .d-sum { color: var(--ink-2); }
   .d-facts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 10px 0 6px; border: 1px solid var(--line); border-radius: var(--radius); }
   .d-facts div { padding: 10px 12px; }
@@ -547,13 +550,13 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .gallery figure { margin: 0; }
   .gallery :global(img) { height: min(460px, 62vh); width: auto; border-radius: 4px; border: 1px solid var(--line); box-shadow: var(--shadow); background: #fff; }
   .gallery figcaption { margin-top: 14px; font-size: 14px; color: var(--ink-2); max-width: 300px; }
-  .gallery figcaption .mono { display: block; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--olive-700); margin-bottom: 4px; }
+  .gallery figcaption .chip { display: flex; width: fit-content; margin-bottom: 8px; }
 
   /* Mentor */
   .mentor-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(40px, 6vw, 96px); align-items: center; }
   .mentor-photo { position: relative; padding: 14px; color: var(--olive-700); }
   .mentor-photo :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; border-radius: 4px; }
-  .mentor-photo .tag { position: absolute; left: 28px; bottom: 28px; padding: 6px 10px; background: var(--ink-900); color: #fff; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 3px; }
+  .mentor-photo .tag { position: absolute; left: 28px; bottom: 28px; padding: 6px 10px; background: var(--ink-900); color: #fff; font: 500 12.5px var(--body); border-radius: 4px; }
   .mentor-copy .lead { margin-top: 18px; }
   .m-stats { display: grid; grid-template-columns: 0.7fr 1fr 1fr; margin: 32px 0 0; border-top: 2px solid var(--ink); }
   .m-stats div { padding: 16px 16px 0 0; }
@@ -610,9 +613,8 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .review { margin: 0; padding: 26px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
   .review blockquote { margin: 0; font-size: 16px; line-height: 1.6; }
   .review blockquote::before { content: '“'; display: block; font: 800 64px/0.6 var(--display); color: var(--brass); margin: 10px 0 6px; }
-  .review figcaption { display: grid; gap: 2px; padding-top: 14px; border-top: 1px dashed var(--line-strong); font-size: 14px; }
+  .review figcaption { display: grid; justify-items: start; gap: 6px; padding-top: 14px; border-top: 1px dashed var(--line-strong); font-size: 14px; }
   .review figcaption b { font-weight: 600; }
-  .review figcaption .mono { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
   .messages { display: grid; gap: 12px; }
   .messages :global(img) { width: 100%; border-radius: var(--radius-lg); }
 
