@@ -169,7 +169,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
           const cover = coverFor(c.slug);
           return (
             <article class="dossier" data-reveal>
-              <span class="tab mono">File {String(i + 1).padStart(2, '0')} · {c.paper}</span>
+              <span class="tab"><span class="chip">File {String(i + 1).padStart(2, '0')}</span><span class="chip olive">{c.paper}</span></span>
               <div class="dossier-body">
                 <a class="cover" href={`/courses/${c.slug}/`} tabindex="-1" aria-hidden="true">
                   {cover && <Image src={cover} alt="" widths={[560, 840, 1120]} sizes="(max-width: 900px) 100vw, 580px" />}
@@ -204,7 +204,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   <section class="arjuna" id="arjuna">
     <div class="wrap">
       <div class="folder" data-reveal data-folder>
-        <span class="folder-tab mono">Ace Defence · Batch file</span>
+        <span class="folder-tab"><span class="chip on-brass">Ace Defence</span><span class="chip on-brass">Batch file</span></span>
         <div class="folder-body">
           <div>
             <h2>Arjuna Batch</h2>
@@ -488,7 +488,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   /* Courses as files */
   .course-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
   .dossier { position: relative; display: flex; flex-direction: column; padding-top: 31px; }
-  .tab { position: absolute; top: 0; left: 0; height: 32px; padding: 9px 18px 0; background: var(--card); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--olive-700); z-index: 1; }
+  .tab { position: absolute; top: 0; left: 0; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: var(--card); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; z-index: 1; }
   .dossier-body { flex: 1; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 0 var(--radius-lg) var(--radius-lg) var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); transition: transform 0.3s, box-shadow 0.3s; }
   .dossier:hover .dossier-body { transform: translateY(-4px); box-shadow: 0 2px 6px rgba(11, 21, 48, 0.08), 0 22px 50px rgba(11, 21, 48, 0.14); }
   .cover { display: block; aspect-ratio: 1448 / 1086; background: var(--ink-900); overflow: hidden; border-bottom: 1px solid var(--line); }
@@ -513,7 +513,8 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   /* Arjuna folder */
   .arjuna { padding: 0 0 clamp(80px, 10vw, 128px); }
   .folder { position: relative; padding-top: 34px; }
-  .folder-tab { position: absolute; top: 0; left: 28px; height: 36px; padding: 11px 22px 0; background: #cdb98a; border-radius: 8px 8px 0 0; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #4a3d1e; }
+  .folder-tab { position: absolute; top: 0; left: 28px; height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #cdb98a; border-radius: 8px 8px 0 0; }
+  .chip.on-brass { background: rgba(255, 255, 255, 0.35); border-color: rgba(74, 61, 30, 0.2); color: #4a3d1e; }
   .folder-body {
     position: relative; overflow: hidden;
     display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center;
