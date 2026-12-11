@@ -83,7 +83,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
       <div className="crumbs" style={{ marginBottom: 10 }}>
         {bookmarks ? <span>Practice</span> : <Link to="/bank">Question bank</Link>}
         {scoped.length === 1 && <><span>/</span><Link to={`/bank/s/${scoped[0].id}`}>{scoped[0].name}</Link></>}
-        <span>/</span><span>{scoped.length === 1 && !f.chapter?.length && !f.search ? 'All questions' : set.title}</span>
+        <span>/</span><span>{(scoped.length === 1 && !f.chapter?.length && !f.search) || set.title === 'Question bank' ? 'All questions' : set.title}</span>
       </div>
       <div className="page-head" style={{ marginBottom: 18 }}>
         <div>
