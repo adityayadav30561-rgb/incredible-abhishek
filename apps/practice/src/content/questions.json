@@ -1,0 +1,706 @@
+[
+ {
+  "id": "sample-001",
+  "exam": "capf-ac",
+  "subject": "polity",
+  "chapter": "rights-duties",
+  "source": "sample",
+  "text": "The Fundamental Rights are contained in which Part of the Constitution of India?",
+  "options": [
+   "Part II",
+   "Part III",
+   "Part IV",
+   "Part IV-A"
+  ],
+  "answer": 1,
+  "explanation": "Part III, Articles 12 to 35. Part IV holds the Directive Principles and Part IV-A the Fundamental Duties."
+ },
+ {
+  "id": "sample-002",
+  "exam": "capf-ac",
+  "subject": "polity",
+  "chapter": "rights-duties",
+  "source": "sample",
+  "text": "Which Article did Dr B.R. Ambedkar call the 'heart and soul' of the Constitution?",
+  "options": [
+   "Article 14",
+   "Article 19",
+   "Article 21",
+   "Article 32"
+  ],
+  "answer": 3,
+  "explanation": "Article 32, the right to move the Supreme Court for the enforcement of Fundamental Rights."
+ },
+ {
+  "id": "sample-003",
+  "exam": "capf-ac",
+  "subject": "polity",
+  "chapter": "rights-duties",
+  "source": "sample",
+  "text": "The Fundamental Duties were added to the Constitution by which amendment?",
+  "options": [
+   "24th Amendment",
+   "42nd Amendment",
+   "44th Amendment",
+   "73rd Amendment"
+  ],
+  "answer": 1,
+  "explanation": "The 42nd Amendment (1976), on the recommendation of the Swaran Singh Committee."
+ },
+ {
+  "id": "sample-004",
+  "exam": "capf-ac",
+  "subject": "polity",
+  "chapter": "constitution",
+  "source": "sample",
+  "text": "The Directive Principles of State Policy were borrowed from the constitution of which country?",
+  "options": [
+   "United States",
+   "Canada",
+   "Ireland",
+   "Australia"
+  ],
+  "answer": 2,
+  "explanation": "They were modelled on the Directive Principles of Social Policy in the Irish Constitution."
+ },
+ {
+  "id": "sample-005",
+  "exam": "capf-ac",
+  "subject": "polity",
+  "chapter": "parliament",
+  "source": "sample",
+  "text": "Which Article of the Constitution defines a Money Bill?",
+  "options": [
+   "Article 108",
+   "Article 110",
+   "Article 112",
+   "Article 117"
+  ],
+  "answer": 1,
+  "explanation": "Article 110. Article 112 deals with the Annual Financial Statement and Article 108 with joint sittings."
+ },
+ {
+  "id": "sample-006",
+  "exam": "capf-ac",
+  "subject": "polity",
+  "chapter": "parliament",
+  "source": "sample",
+  "text": "Who decides whether a Bill is a Money Bill?",
+  "options": [
+   "The President",
+   "The Speaker of the Lok Sabha",
+   "The Chairman of the Rajya Sabha",
+   "The Union Finance Minister"
+  ],
+  "answer": 1,
+  "explanation": "Under Article 110(3), the decision of the Speaker of the Lok Sabha is final."
+ },
+ {
+  "id": "sample-007",
+  "exam": "capf-ac",
+  "subject": "polity",
+  "chapter": "parliament",
+  "source": "sample",
+  "text": "What is the minimum age to become a member of the Rajya Sabha?",
+  "options": [
+   "21 years",
+   "25 years",
+   "30 years",
+   "35 years"
+  ],
+  "answer": 2,
+  "explanation": "30 years for the Rajya Sabha (Article 84). It is 25 years for the Lok Sabha."
+ },
+ {
+  "id": "sample-008",
+  "exam": "capf-ac",
+  "subject": "polity",
+  "chapter": "parliament",
+  "source": "sample",
+  "text": "What is the maximum gap allowed between two sessions of Parliament?",
+  "options": [
+   "Three months",
+   "Four months",
+   "Six months",
+   "Nine months"
+  ],
+  "answer": 2,
+  "explanation": "Article 85 requires that six months must not pass between the last sitting of one session and the first of the next."
+ },
+ {
+  "id": "sample-009",
+  "exam": "capf-ac",
+  "subject": "polity",
+  "chapter": "executive",
+  "source": "sample",
+  "text": "Under which Article can the President promulgate ordinances?",
+  "options": [
+   "Article 72",
+   "Article 123",
+   "Article 213",
+   "Article 352"
+  ],
+  "answer": 1,
+  "explanation": "Article 123. Governors have the matching power under Article 213."
+ },
+ {
+  "id": "sample-010",
+  "exam": "capf-ac",
+  "subject": "polity",
+  "chapter": "judiciary",
+  "source": "sample",
+  "text": "Which writ is issued to a public official to perform a public duty they have refused to perform?",
+  "options": [
+   "Habeas corpus",
+   "Mandamus",
+   "Certiorari",
+   "Quo warranto"
+  ],
+  "answer": 1,
+  "explanation": "Mandamus, literally 'we command'."
+ },
+ {
+  "id": "sample-011",
+  "exam": "capf-ac",
+  "subject": "economy",
+  "chapter": "money-banking",
+  "source": "sample",
+  "text": "In India, who decides the repo rate?",
+  "options": [
+   "The Union Finance Ministry",
+   "The Monetary Policy Committee",
+   "The NITI Aayog",
+   "The Finance Commission"
+  ],
+  "answer": 1,
+  "explanation": "The six-member Monetary Policy Committee of the RBI, set up under the amended RBI Act, 1934."
+ },
+ {
+  "id": "sample-012",
+  "exam": "capf-ac",
+  "subject": "economy",
+  "chapter": "public-finance",
+  "source": "sample",
+  "text": "GST was introduced through which Constitutional Amendment?",
+  "options": [
+   "99th",
+   "100th",
+   "101st",
+   "103rd"
+  ],
+  "answer": 2,
+  "explanation": "The Constitution (101st Amendment) Act, 2016."
+ },
+ {
+  "id": "sample-013",
+  "exam": "capf-ac",
+  "subject": "economy",
+  "chapter": "planning",
+  "source": "sample",
+  "text": "The NITI Aayog replaced which body in 2015?",
+  "options": [
+   "The National Development Council",
+   "The Planning Commission",
+   "The Finance Commission",
+   "The Inter-State Council"
+  ],
+  "answer": 1,
+  "explanation": "The NITI Aayog replaced the Planning Commission on 1 January 2015."
+ },
+ {
+  "id": "sample-014",
+  "exam": "capf-ac",
+  "subject": "economy",
+  "chapter": "public-finance",
+  "source": "sample",
+  "text": "Fiscal deficit is total expenditure minus:",
+  "options": [
+   "Revenue receipts",
+   "Revenue receipts and all capital receipts",
+   "Revenue receipts and non-debt capital receipts",
+   "Tax revenue"
+  ],
+  "answer": 2,
+  "explanation": "Fiscal deficit = total expenditure − (revenue receipts + non-debt capital receipts). It equals the government's borrowing requirement."
+ },
+ {
+  "id": "sample-015",
+  "exam": "capf-ac",
+  "subject": "history",
+  "chapter": "modern",
+  "source": "sample",
+  "text": "The Battle of Plassey was fought in:",
+  "options": [
+   "1757",
+   "1764",
+   "1857",
+   "1765"
+  ],
+  "answer": 0,
+  "explanation": "1757, between Siraj-ud-Daulah and the East India Company under Robert Clive. Buxar was 1764."
+ },
+ {
+  "id": "sample-016",
+  "exam": "capf-ac",
+  "subject": "history",
+  "chapter": "modern",
+  "source": "sample",
+  "text": "Who organised the first session of the Indian National Congress in 1885?",
+  "options": [
+   "Dadabhai Naoroji",
+   "W.C. Bonnerjee",
+   "A.O. Hume",
+   "Surendranath Banerjee"
+  ],
+  "answer": 2,
+  "explanation": "A.O. Hume, a retired civil servant. W.C. Bonnerjee presided over the session."
+ },
+ {
+  "id": "sample-017",
+  "exam": "capf-ac",
+  "subject": "history",
+  "chapter": "modern",
+  "source": "sample",
+  "text": "The Non-Cooperation Movement was called off after which incident?",
+  "options": [
+   "The Jallianwala Bagh massacre",
+   "The Chauri Chaura incident",
+   "The arrest of Gandhi",
+   "The Simon Commission protests"
+  ],
+  "answer": 1,
+  "explanation": "Gandhi withdrew the movement in February 1922 after the violence at Chauri Chaura."
+ },
+ {
+  "id": "sample-018",
+  "exam": "capf-ac",
+  "subject": "history",
+  "chapter": "modern",
+  "source": "sample",
+  "text": "Gandhi began the Dandi March in 1930 from:",
+  "options": [
+   "Sevagram",
+   "Sabarmati Ashram",
+   "Champaran",
+   "Wardha"
+  ],
+  "answer": 1,
+  "explanation": "From Sabarmati Ashram on 12 March 1930, reaching Dandi on 6 April."
+ },
+ {
+  "id": "sample-019",
+  "exam": "capf-ac",
+  "subject": "history",
+  "chapter": "modern",
+  "source": "sample",
+  "text": "The Quit India Movement was launched in:",
+  "options": [
+   "1930",
+   "1940",
+   "1942",
+   "1945"
+  ],
+  "answer": 2,
+  "explanation": "In August 1942, at the Bombay session of the AICC."
+ },
+ {
+  "id": "sample-020",
+  "exam": "capf-ac",
+  "subject": "history",
+  "chapter": "modern",
+  "source": "sample",
+  "text": "Who introduced the Permanent Settlement in Bengal?",
+  "options": [
+   "Lord Wellesley",
+   "Lord Cornwallis",
+   "Lord Dalhousie",
+   "Warren Hastings"
+  ],
+  "answer": 1,
+  "explanation": "Lord Cornwallis, in 1793."
+ },
+ {
+  "id": "sample-021",
+  "exam": "capf-ac",
+  "subject": "history",
+  "chapter": "modern",
+  "source": "sample",
+  "text": "Who wrote 'Gita Rahasya'?",
+  "options": [
+   "Aurobindo Ghosh",
+   "Bal Gangadhar Tilak",
+   "Swami Vivekananda",
+   "Lala Lajpat Rai"
+  ],
+  "answer": 1,
+  "explanation": "Bal Gangadhar Tilak, while imprisoned at Mandalay."
+ },
+ {
+  "id": "sample-022",
+  "exam": "capf-ac",
+  "subject": "history",
+  "chapter": "ancient",
+  "source": "sample",
+  "text": "Which Harappan site has a dockyard?",
+  "options": [
+   "Harappa",
+   "Mohenjo-daro",
+   "Lothal",
+   "Kalibangan"
+  ],
+  "answer": 2,
+  "explanation": "Lothal, in Gujarat."
+ },
+ {
+  "id": "sample-023",
+  "exam": "capf-ac",
+  "subject": "history",
+  "chapter": "ancient",
+  "source": "sample",
+  "text": "Which of Ashoka's edicts describes the Kalinga war?",
+  "options": [
+   "Major Rock Edict XIII",
+   "Minor Rock Edict I",
+   "Pillar Edict VII",
+   "The Bhabru edict"
+  ],
+  "answer": 0,
+  "explanation": "Major Rock Edict XIII describes the war and Ashoka's remorse."
+ },
+ {
+  "id": "sample-024",
+  "exam": "capf-ac",
+  "subject": "history",
+  "chapter": "medieval",
+  "source": "sample",
+  "text": "Din-i-Ilahi was started by:",
+  "options": [
+   "Babur",
+   "Akbar",
+   "Jahangir",
+   "Shah Jahan"
+  ],
+  "answer": 1,
+  "explanation": "Akbar, in 1582."
+ },
+ {
+  "id": "sample-025",
+  "exam": "capf-ac",
+  "subject": "geography",
+  "chapter": "india-physical",
+  "source": "sample",
+  "text": "The Tropic of Cancer does NOT pass through which state?",
+  "options": [
+   "Gujarat",
+   "Rajasthan",
+   "Odisha",
+   "Tripura"
+  ],
+  "answer": 2,
+  "explanation": "It passes through Gujarat, Rajasthan, Madhya Pradesh, Chhattisgarh, Jharkhand, West Bengal, Tripura and Mizoram, not Odisha."
+ },
+ {
+  "id": "sample-026",
+  "exam": "capf-ac",
+  "subject": "geography",
+  "chapter": "india-physical",
+  "source": "sample",
+  "text": "The Palk Strait separates India from:",
+  "options": [
+   "Maldives",
+   "Sri Lanka",
+   "Myanmar",
+   "Indonesia"
+  ],
+  "answer": 1,
+  "explanation": "Sri Lanka."
+ },
+ {
+  "id": "sample-027",
+  "exam": "capf-ac",
+  "subject": "geography",
+  "chapter": "india-physical",
+  "source": "sample",
+  "text": "Which is the highest peak in peninsular India?",
+  "options": [
+   "Doddabetta",
+   "Anamudi",
+   "Mahendragiri",
+   "Guru Shikhar"
+  ],
+  "answer": 1,
+  "explanation": "Anamudi (2,695 m), in the Anaimalai Hills of Kerala."
+ },
+ {
+  "id": "sample-028",
+  "exam": "capf-ac",
+  "subject": "geography",
+  "chapter": "india-physical",
+  "source": "sample",
+  "text": "Which river flows west through a rift valley into the Arabian Sea?",
+  "options": [
+   "Godavari",
+   "Krishna",
+   "Narmada",
+   "Mahanadi"
+  ],
+  "answer": 2,
+  "explanation": "The Narmada flows west through a rift valley between the Vindhyas and the Satpuras. The Tapi does too."
+ },
+ {
+  "id": "sample-029",
+  "exam": "capf-ac",
+  "subject": "geography",
+  "chapter": "india-physical",
+  "source": "sample",
+  "text": "India's Standard Time is based on which meridian?",
+  "options": [
+   "75° E",
+   "80° E",
+   "82.5° E",
+   "85.5° E"
+  ],
+  "answer": 2,
+  "explanation": "82°30′ E, which passes near Mirzapur."
+ },
+ {
+  "id": "sample-030",
+  "exam": "capf-ac",
+  "subject": "geography",
+  "chapter": "resources",
+  "source": "sample",
+  "text": "Black soil is also called:",
+  "options": [
+   "Laterite",
+   "Regur",
+   "Bhabar",
+   "Khadar"
+  ],
+  "answer": 1,
+  "explanation": "Regur. It suits cotton, hence 'black cotton soil'."
+ },
+ {
+  "id": "sample-031",
+  "exam": "capf-ac",
+  "subject": "geography",
+  "chapter": "resources",
+  "source": "sample",
+  "text": "Which is often cited as India's largest freshwater lake?",
+  "options": [
+   "Dal Lake",
+   "Wular Lake",
+   "Chilika Lake",
+   "Loktak Lake"
+  ],
+  "answer": 1,
+  "explanation": "Wular Lake in Jammu and Kashmir. Chilika is a brackish-water lagoon."
+ },
+ {
+  "id": "sample-032",
+  "exam": "capf-ac",
+  "subject": "geography",
+  "chapter": "world",
+  "source": "sample",
+  "text": "The Strait of Gibraltar connects the Mediterranean Sea with:",
+  "options": [
+   "The Red Sea",
+   "The Black Sea",
+   "The Atlantic Ocean",
+   "The Arabian Sea"
+  ],
+  "answer": 2,
+  "explanation": "The Atlantic Ocean."
+ },
+ {
+  "id": "sample-033",
+  "exam": "capf-ac",
+  "subject": "science",
+  "chapter": "biology",
+  "source": "sample",
+  "text": "Scurvy is caused by a deficiency of:",
+  "options": [
+   "Vitamin A",
+   "Vitamin B12",
+   "Vitamin C",
+   "Vitamin D"
+  ],
+  "answer": 2,
+  "explanation": "Vitamin C (ascorbic acid)."
+ },
+ {
+  "id": "sample-034",
+  "exam": "capf-ac",
+  "subject": "science",
+  "chapter": "biology",
+  "source": "sample",
+  "text": "Which blood group is called the universal donor?",
+  "options": [
+   "AB positive",
+   "O negative",
+   "A positive",
+   "B negative"
+  ],
+  "answer": 1,
+  "explanation": "O negative red cells carry no A, B or Rh(D) antigens."
+ },
+ {
+  "id": "sample-035",
+  "exam": "capf-ac",
+  "subject": "science",
+  "chapter": "biology",
+  "source": "sample",
+  "text": "Which part of the eye controls how much light enters it?",
+  "options": [
+   "Cornea",
+   "Lens",
+   "Iris",
+   "Retina"
+  ],
+  "answer": 2,
+  "explanation": "The iris changes the size of the pupil."
+ },
+ {
+  "id": "sample-036",
+  "exam": "capf-ac",
+  "subject": "science",
+  "chapter": "physics",
+  "source": "sample",
+  "text": "The SI unit of electrical resistance is:",
+  "options": [
+   "Volt",
+   "Ampere",
+   "Ohm",
+   "Watt"
+  ],
+  "answer": 2,
+  "explanation": "The ohm."
+ },
+ {
+  "id": "sample-037",
+  "exam": "capf-ac",
+  "subject": "science",
+  "chapter": "physics",
+  "source": "sample",
+  "text": "The SI unit of force is:",
+  "options": [
+   "Joule",
+   "Newton",
+   "Pascal",
+   "Dyne"
+  ],
+  "answer": 1,
+  "explanation": "The newton. The dyne is the CGS unit."
+ },
+ {
+  "id": "sample-038",
+  "exam": "capf-ac",
+  "subject": "science",
+  "chapter": "physics",
+  "source": "sample",
+  "text": "Sound travels fastest through:",
+  "options": [
+   "Air",
+   "Water",
+   "Steel",
+   "A vacuum"
+  ],
+  "answer": 2,
+  "explanation": "Solids: about 5,900 m/s in steel against 1,480 m/s in water and 343 m/s in air. It cannot travel through a vacuum."
+ },
+ {
+  "id": "sample-039",
+  "exam": "capf-ac",
+  "subject": "science",
+  "chapter": "chemistry",
+  "source": "sample",
+  "text": "The main constituent of natural gas is:",
+  "options": [
+   "Ethane",
+   "Methane",
+   "Propane",
+   "Butane"
+  ],
+  "answer": 1,
+  "explanation": "Methane, usually 70 to 90 percent."
+ },
+ {
+  "id": "sample-040",
+  "exam": "capf-ac",
+  "subject": "mental-ability",
+  "chapter": "series",
+  "source": "sample",
+  "text": "What comes next: 2, 6, 12, 20, 30, ?",
+  "options": [
+   "40",
+   "42",
+   "44",
+   "48"
+  ],
+  "answer": 1,
+  "explanation": "The differences are 4, 6, 8, 10, so the next is 12: 30 + 12 = 42. Each term is n(n+1)."
+ },
+ {
+  "id": "sample-041",
+  "exam": "capf-ac",
+  "subject": "mental-ability",
+  "chapter": "arithmetic",
+  "source": "sample",
+  "text": "If A is 20% more than B, by what percentage is B less than A?",
+  "options": [
+   "20%",
+   "16.67%",
+   "25%",
+   "15%"
+  ],
+  "answer": 1,
+  "explanation": "If B = 100, A = 120. B is 20 less than 120, which is 1/6, or 16.67%."
+ },
+ {
+  "id": "sample-042",
+  "exam": "capf-ac",
+  "subject": "mental-ability",
+  "chapter": "arithmetic",
+  "source": "sample",
+  "text": "A train 200 m long runs at 72 km/h. How long does it take to pass a pole?",
+  "options": [
+   "8 seconds",
+   "10 seconds",
+   "12 seconds",
+   "15 seconds"
+  ],
+  "answer": 1,
+  "explanation": "72 km/h = 20 m/s, and 200 / 20 = 10 seconds."
+ },
+ {
+  "id": "sample-043",
+  "exam": "capf-ac",
+  "subject": "mental-ability",
+  "chapter": "arithmetic",
+  "source": "sample",
+  "text": "What is the average of the first ten natural numbers?",
+  "options": [
+   "5",
+   "5.5",
+   "6",
+   "10"
+  ],
+  "answer": 1,
+  "explanation": "(1 + 10) / 2 = 5.5."
+ },
+ {
+  "id": "sample-044",
+  "exam": "capf-ac",
+  "subject": "mental-ability",
+  "chapter": "clocks",
+  "source": "sample",
+  "text": "What is the angle between the hands of a clock at 3:30?",
+  "options": [
+   "60°",
+   "75°",
+   "90°",
+   "105°"
+  ],
+  "answer": 1,
+  "explanation": "Hour hand: 3 × 30 + 30 × 0.5 = 105°. Minute hand: 180°. The difference is 75°."
+ }
+]

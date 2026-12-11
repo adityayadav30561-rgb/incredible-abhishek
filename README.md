@@ -5,7 +5,7 @@ Website for Incredible Abhishek, CAPF Assistant Commandant preparation.
 ```
 apps/
   landing/    Phase 1: marketing site (Astro + GSAP), incredibleabhishek.com
-  practice/   Phase 2: practice platform, practice.incredibleabhishek.com (not started)
+  practice/   Phase 2: practice platform (Vite + React), practice.incredibleabhishek.com
 ```
 
 ## Landing site
@@ -30,3 +30,13 @@ The Arjuna batch is `announced: false` until its name, date, price and store lin
 - `src/assets/courses/<course-slug>.png`: the Classplus course covers, converted to WebP at build time
 - `src/assets/material/`, `voices/`, `youtube/`: class material, student messages and video thumbnails
 - `src/scripts/motion.ts`: all GSAP animation; skipped for visitors with reduced motion turned on
+
+## Practice platform
+
+```bash
+cd apps/practice
+npm install
+npm run dev      # http://localhost:5174
+```
+
+See `apps/practice/README.md` for what is built and how to add questions.
