@@ -136,7 +136,8 @@ export function filterQuestions(f: SetFilter): Question[] {
       (!f.subject?.length || f.subject.includes(q.subject)) &&
       (!f.chapter?.length || f.chapter.includes(q.chapter)) &&
       (!f.year?.length || (q.year !== undefined && f.year.includes(q.year))) &&
-      (!f.source || q.source === f.source) &&
+      // 'mcq' means practice questions: everything that is not a past paper, samples included.
+      (!f.source || (f.source === 'mcq' ? q.source !== 'pyq' : q.source === f.source)) &&
       (!f.format?.length || f.format.includes(formatOf(q))) &&
       (!f.difficulty?.length || (q.difficulty !== undefined && f.difficulty.includes(q.difficulty))) &&
       (!f.search || matchesSearch(q, f.search)),

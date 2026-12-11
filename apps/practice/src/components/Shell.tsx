@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import logo from '../assets/logo.png';
 import { useStore, dueReviews, actions } from '../lib/store';
+import { ignoreShortcut } from '../lib/keys';
 import { useAccount } from '../lib/account';
 import { fmt, rankProgress } from '../lib/ranks';
 import { useToast } from '../lib/toast';
@@ -30,7 +31,7 @@ export function Shell() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearching(true); }
-      if (e.key === '/' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) { e.preventDefault(); setSearching(true); }
+      if (e.key === '/' && !ignoreShortcut(e)) { e.preventDefault(); setSearching(true); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

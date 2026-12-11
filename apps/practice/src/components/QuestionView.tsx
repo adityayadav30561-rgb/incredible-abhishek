@@ -68,7 +68,7 @@ export function Options({ q, picked, reveal, struck = [], onPick, onStrike, note
           <div key={i} className="opt-wrap">
             <div className={cls} role="radio" aria-checked={i === picked} aria-disabled={!onPick || reveal || undefined} tabIndex={onPick && !reveal ? 0 : -1}
               onClick={() => onPick && !reveal && onPick(i)}
-              onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && onPick && !reveal) { e.preventDefault(); onPick(i); } }}>
+              onKeyDown={(e) => { if (e.key === ' ' && onPick && !reveal) { e.preventDefault(); onPick(i); } }}>
               <span className="key">{KEYS[i]}</span>
               <span className="txt">{o}</span>
               {reveal

@@ -5,6 +5,7 @@ import { Icon, Pips } from '../components/Icon';
 import { KEYS, Options, Stem } from '../components/QuestionView';
 import { clock } from '../lib/format';
 import { actions, getState, useStore, type Confidence } from '../lib/store';
+import { ignoreShortcut } from '../lib/keys';
 
 const CONF: [Confidence, string][] = [['sure', 'Sure'], ['likely', 'Fairly sure'], ['guess', 'Guessing']];
 
@@ -68,8 +69,7 @@ export function TestRun() {
   // Keyboard.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement;
-      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey || confirm) return;
+      if (ignoreShortcut(e) || confirm) return;
       const live = getState().tests[id];
       if (!live || live.submittedAt) return;
       const q = byId.get(live.questionIds[live.current]);

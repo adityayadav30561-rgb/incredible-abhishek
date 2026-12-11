@@ -5,6 +5,7 @@ import { subjects } from '../content/taxonomy';
 import { Icon } from '../components/Icon';
 import { Explanation, KEYS, Options, Stem } from '../components/QuestionView';
 import { actions, useStore } from '../lib/store';
+import { ignoreShortcut } from '../lib/keys';
 import { toast } from '../lib/toast';
 
 const PER_Q = 30;
@@ -164,6 +165,7 @@ function DuelRun({ ids, player, onDone }: { ids: string[]; player: Player; onDon
   useEffect(() => { if (left <= 0) advance(picked); }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (ignoreShortcut(e)) return;
       const k = KEYS.indexOf(e.key.toUpperCase());
       if (k >= 0 && k < q.options.length) setPicked(k);
       else if (e.key === 'Enter' && picked !== null) advance(picked);

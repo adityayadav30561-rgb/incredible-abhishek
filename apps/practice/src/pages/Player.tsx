@@ -8,6 +8,7 @@ import { Explanation, KEYS, Options, Stem } from '../components/QuestionView';
 import { day } from '../lib/format';
 import { resolveSet } from '../lib/sets';
 import { actions, lastAttempt, statusOf, today, useStore, type Confidence } from '../lib/store';
+import { ignoreShortcut } from '../lib/keys';
 import { toast } from '../lib/toast';
 
 const HELP = 'https://t.me/AceDefenceHelp';
@@ -74,7 +75,7 @@ export function Player() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (ignoreShortcut(e)) return;
       if (!q) return;
       const k = e.key.toUpperCase();
       const n = KEYS.indexOf(k);
