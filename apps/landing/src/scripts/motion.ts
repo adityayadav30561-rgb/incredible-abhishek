@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { playScreenShare } from './screenshare';
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
@@ -56,6 +57,8 @@ if (!reduce) {
   gsap.defaults({ ease: 'power3.out', duration: 0.9 });
 
   heroIntro();
+  const screen = document.querySelector<HTMLElement>('[data-screen] .ss-app')?.closest<HTMLElement>('[data-screen]');
+  if (screen) playScreenShare(screen);
   heroScroll();
   reveals();
   lectures();
@@ -115,16 +118,12 @@ function lectures() {
     const lines = $$('[data-chalk]', lec);
     const scribble = $<SVGPathElement>('[data-draw]', lec);
     const pointer = $('[data-pointer]', lec);
-    const bars = $$('.poll-bar', lec);
-    const chat = $$('[data-chat] li', lec);
 
     gsap.set(lines, { clipPath: 'inset(0 100% 0 0)' });
     if (scribble) {
       const len = scribble.getTotalLength();
       gsap.set(scribble, { strokeDasharray: len, strokeDashoffset: len });
     }
-    gsap.set(bars, { width: 0 });
-    gsap.set(chat, { opacity: 0, y: 10 });
 
     const tl = gsap.timeline({
       scrollTrigger: { trigger: lec, start: 'top 75%', once: true },
@@ -142,8 +141,6 @@ function lectures() {
         0.3,
       );
     }
-    tl.to(bars, { width: (_i, el: HTMLElement) => `${el.dataset.pct}%`, duration: 1.2, stagger: 0.08, ease: 'power2.out' }, 0.6);
-    tl.to(chat, { opacity: 1, y: 0, duration: 0.4, stagger: 0.45 }, 0.8);
   }
 }
 

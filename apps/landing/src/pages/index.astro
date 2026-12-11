@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import LectureMock from '../components/LectureMock.astro';
+import { Image } from 'astro:assets';
+import ScreenShare from '../components/ScreenShare.astro';
+import { coverFor } from '../data/covers';
 import PracticeMock from '../components/PracticeMock.astro';
 import { site, courses, arjuna, testimonials, faqs, inr } from '../data/site';
 
@@ -63,20 +65,7 @@ const [featured, ...rest] = testimonials;
 
       <div class="hero-stage" data-hero-stage>
         <div class="hero-tilt" data-hero-tilt>
-          <LectureMock
-            subject={courses[0].lecture.subject}
-            topic={courses[0].lecture.topic}
-            board={courses[0].lecture.board}
-            poll={{
-              q: 'Which Article abolishes untouchability?',
-              options: [
-                { label: 'Art. 14', pct: 9 },
-                { label: 'Art. 15', pct: 18 },
-                { label: 'Art. 17', pct: 68, correct: true },
-                { label: 'Art. 19', pct: 5 },
-              ],
-            }}
-          />
+          <ScreenShare />
         </div>
         <div class="float result" data-float>
           <span class="result-label">Sunday mock 18</span>
@@ -126,10 +115,16 @@ const [featured, ...rest] = testimonials;
         </p>
       </div>
       <div class="course-grid">
-        {courses.map((c, i) => (
-          <article class="course" data-reveal>
+        {courses.map((c, i) => {
+          const cover = coverFor(c.slug);
+          return (
+          <article class:list={['course', { 'has-cover': cover }]} data-reveal>
             <a class="course-link" href={`/courses/${c.slug}/`} aria-label={`View ${c.title}`}></a>
-            <span class="course-n">{String(i + 1).padStart(2, '0')}</span>
+            {cover ? (
+              <Image class="course-cover" src={cover} alt={`${c.title} cover`} widths={[480, 800, 1200]} sizes="(max-width: 720px) 100vw, 580px" />
+            ) : (
+              <span class="course-n">{String(i + 1).padStart(2, '0')}</span>
+            )}
             <h3>{c.title}</h3>
             <p class="muted">{c.summary}</p>
             <p class="course-facts">
@@ -146,7 +141,8 @@ const [featured, ...rest] = testimonials;
               </span>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
     </div>
   </section>
@@ -317,7 +313,7 @@ const [featured, ...rest] = testimonials;
   }
   .result {
     left: calc(-1 * clamp(0px, 2vw, 28px));
-    bottom: clamp(24px, 4vw, 56px);
+    bottom: 0;
     width: 220px;
     padding: 16px 18px;
     display: grid;
@@ -333,7 +329,7 @@ const [featured, ...rest] = testimonials;
   .result-bars i:last-child { background: var(--olive); }
   .notes {
     right: calc(-1 * clamp(0px, 2vw, 28px));
-    top: -28px;
+    bottom: clamp(20px, 3vw, 40px);
     display: flex;
     gap: 12px;
     align-items: center;
@@ -382,13 +378,25 @@ const [featured, ...rest] = testimonials;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: clamp(24px, 3vw, 36px);
+    --pad: clamp(24px, 3vw, 36px);
+    padding: var(--pad);
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
   }
   .course:hover { border-color: var(--line-strong); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .course-cover {
+    display: block;
+    width: calc(100% + 2 * var(--pad));
+    max-width: none;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 8px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 1px solid var(--line);
+  }
   .course-link { position: absolute; inset: 0; border-radius: inherit; z-index: 0; }
   .course-n { font-family: var(--display); font-stretch: 88%; font-weight: 700; color: var(--brass); font-size: 15px; }
   .course h3 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); }
@@ -582,7 +590,7 @@ const [featured, ...rest] = testimonials;
   }
   @media (max-width: 720px) {
     .float.notes { display: none; }
-    .result { position: relative; left: auto; bottom: auto; margin: -40px auto 0; }
+    .result { position: relative; left: auto; bottom: auto; margin: 64px auto 0; }
     .course-grid, .voice-grid { grid-template-columns: 1fr; }
     .stage-list { grid-template-columns: 1fr; }
     .stage-list li, .stage-list li + li { padding: 24px 0; border-left: 0; }

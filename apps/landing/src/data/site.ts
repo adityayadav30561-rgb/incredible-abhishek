@@ -19,6 +19,9 @@ export const site = {
     instagram: 'https://instagram.com/incredibleabhishek', // TODO
   },
   email: 'hello@incredibleabhishek.com', // TODO
+  // Optional real screen recording for the hero, e.g. '/video/hero.mp4' (put the file in public/video/).
+  // Leave null to show the built-in animated notes screen.
+  heroVideo: null as string | null,
 };
 
 export type Course = {

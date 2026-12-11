@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { Image } from 'astro:assets';
 import LectureMock from '../../components/LectureMock.astro';
+import { coverFor } from '../../data/covers';
 import { courses, faqs, site, inr, type Course } from '../../data/site';
 
 export function getStaticPaths() {
@@ -8,6 +10,7 @@ export function getStaticPaths() {
 }
 
 const { course } = Astro.props as { course: Course };
+const cover = coverFor(course.slug);
 const others = courses.filter((c) => c.slug !== course.slug).slice(0, 3);
 ---
 <Base title={course.title} description={course.summary}>
@@ -18,7 +21,8 @@ const others = courses.filter((c) => c.slug !== course.slug).slice(0, 3);
         <h1 data-reveal>{course.title}</h1>
         <p class="lead" data-reveal>{course.intro}</p>
       </div>
-      <aside class="buy" data-reveal>
+      <aside class:list={['buy', { 'has-cover': cover }]} data-reveal>
+        {cover && <Image class="buy-cover" src={cover} alt={`${course.title} cover`} widths={[480, 800]} sizes="420px" loading="eager" />}
         <span class="price">
           {inr(course.price)}
           {course.mrp && <s>{inr(course.mrp)}</s>}
@@ -35,7 +39,7 @@ const others = courses.filter((c) => c.slug !== course.slug).slice(0, 3);
   </section>
 
   <section class="wrap c-mock" data-reveal>
-    <LectureMock subject={course.lecture.subject} topic={course.lecture.topic} board={course.lecture.board} compact />
+    <LectureMock subject={course.lecture.subject} topic={course.lecture.topic} board={course.lecture.board} />
   </section>
 
   <section class="section">
@@ -115,6 +119,17 @@ const others = courses.filter((c) => c.slug !== course.slug).slice(0, 3);
     gap: 20px;
     box-shadow: var(--shadow);
   }
+  .buy-cover {
+    display: block;
+    width: calc(100% + 56px);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    margin: -28px -28px 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .buy { overflow: hidden; }
   .price { font-family: var(--display); font-stretch: 88%; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
   .price s { font-family: var(--body); font-size: 16px; font-weight: 400; color: var(--ink-3); margin-left: 10px; letter-spacing: 0; }
   dl { margin: 0; display: grid; gap: 10px; font-size: 15px; }

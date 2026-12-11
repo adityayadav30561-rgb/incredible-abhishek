@@ -1,7 +1,6 @@
 ---
 /**
- * A mock of a live class as students see it in the app: chalkboard, the teacher's camera,
- * chat and a live poll. Pure HTML/SVG, so it stays sharp and weighs almost nothing.
+ * A mock of a live class board as students see it in the app. Pure HTML/SVG, so it stays sharp and weighs almost nothing.
  */
 import '@fontsource/caveat/600.css';
 
@@ -11,9 +10,6 @@ interface Props {
   board: string[];
   lecture?: number;
   watching?: string;
-  poll?: { q: string; options: { label: string; pct: number; correct?: boolean }[] };
-  chat?: { name: string; text: string }[];
-  compact?: boolean;
   class?: string;
 }
 
@@ -23,18 +19,10 @@ const {
   board,
   lecture = 14,
   watching = '1,284',
-  poll,
-  chat = [
-    { name: 'Rohit', text: 'Sir Art. 17 is absolute right?' },
-    { name: 'Neha', text: 'Asked in 2019 also' },
-    { name: 'Vikram', text: 'Notes PDF milega?' },
-    { name: 'Aarti', text: 'Got it sir, thank you' },
-  ],
-  compact = false,
   class: cls,
 } = Astro.props;
 ---
-<div class:list={['lecture', { compact }, cls]} data-lecture aria-label={`Preview of a live class: ${subject}, ${topic}`} role="img">
+<div class:list={['lecture', cls]} data-lecture aria-label={`Preview of a live class: ${subject}, ${topic}`} role="img">
   <div class="bar">
     <span class="live"><i></i>Live</span>
     <span class="title"><b>{subject}</b><span class="sep">·</span>Lecture {lecture}</span>
@@ -65,61 +53,6 @@ const {
       <div class="pointer" data-pointer aria-hidden="true"></div>
     </div>
 
-    {!compact && (
-      <aside class="side">
-        <div class="cam">
-          <svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="240" height="150" fill="#d9cfb6" />
-            <rect x="0" y="0" width="240" height="18" fill="#cfc4a7" />
-            <g opacity=".9">
-              <rect x="14" y="30" width="62" height="6" fill="#8b7a55" />
-              <rect x="16" y="12" width="7" height="18" fill="#3a4a29" />
-              <rect x="24" y="15" width="6" height="15" fill="#a3352b" />
-              <rect x="31" y="10" width="8" height="20" fill="#5b4a2e" />
-              <rect x="40" y="14" width="6" height="16" fill="#b5862b" />
-              <rect x="47" y="11" width="7" height="19" fill="#4f6238" />
-              <rect x="14" y="64" width="62" height="6" fill="#8b7a55" />
-              <rect x="18" y="46" width="8" height="18" fill="#6b5a3a" />
-              <rect x="27" y="49" width="6" height="15" fill="#3a4a29" />
-              <rect x="34" y="44" width="7" height="20" fill="#a3352b" />
-            </g>
-            <rect x="176" y="26" width="44" height="30" rx="2" fill="#efe9d8" stroke="#8b7a55" stroke-width="2" />
-            <path d="M184 48l8-10 6 7 5-4 9 7" stroke="#4f6238" stroke-width="2" fill="none" />
-            <path d="M74 150c4-34 22-50 46-50s42 16 46 50Z" fill="#3a4a29" />
-            <path d="M108 100l12 16 12-16" fill="#ebe6d7" />
-            <rect x="111" y="82" width="18" height="22" rx="6" fill="#b8835a" />
-            <ellipse cx="120" cy="66" rx="21" ry="24" fill="#c48d62" />
-            <path d="M99 62c0-17 9-26 21-26s22 8 22 24c-5-8-12-10-21-10s-15 3-22 12Z" fill="#2a2119" />
-            <path d="M112 79c5 3 11 3 16 0" stroke="#7a4b30" stroke-width="2" fill="none" stroke-linecap="round" />
-          </svg>
-          <span class="cam-name">Abhishek</span>
-        </div>
-
-        {poll && (
-          <div class="poll">
-            <p class="poll-q">{poll.q}</p>
-            <ul>
-              {poll.options.map((o) => (
-                <li class:list={{ correct: o.correct }}>
-                  <span class="poll-bar" data-pct={o.pct} style={`--pct:${o.pct}%`}></span>
-                  <span class="poll-label">{o.label}</span>
-                  <span class="poll-pct">{o.pct}%</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <div class="chat">
-          <ul data-chat>
-            {chat.map((m) => (
-              <li><b>{m.name}</b> {m.text}</li>
-            ))}
-          </ul>
-          <div class="chat-input">Ask a doubt…</div>
-        </div>
-      </aside>
-    )}
   </div>
 
   <div class="controls">
@@ -179,12 +112,6 @@ const {
   .meta { display: flex; gap: 14px; color: #9d9a8c; font-variant-numeric: tabular-nums; }
   .watch { display: inline-flex; align-items: center; gap: 6px; }
 
-  .body {
-    display: grid;
-    grid-template-columns: 1fr 34%;
-    min-height: 0;
-  }
-  .compact .body { grid-template-columns: 1fr; }
 
   .board {
     position: relative;
@@ -252,62 +179,6 @@ const {
     opacity: 0;
   }
 
-  .side {
-    display: grid;
-    grid-template-rows: auto auto 1fr;
-    background: #161c11;
-    border-left: 1px solid rgba(255, 255, 255, 0.06);
-    min-width: 0;
-  }
-  .cam { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
-  .cam svg { width: 100%; height: 100%; }
-  .cam-name {
-    position: absolute;
-    left: 8px;
-    bottom: 8px;
-    background: rgba(13, 17, 10, 0.7);
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 11px;
-    color: #fff;
-  }
-  .poll {
-    padding: 12px 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  }
-  .poll-q { font-size: 12px; color: #fff; font-weight: 600; line-height: 1.35; margin-bottom: 8px; }
-  .poll ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
-  .poll li {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    padding: 4px 8px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.05);
-    overflow: hidden;
-    font-size: 12px;
-  }
-  .poll-bar {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: var(--pct);
-    background: rgba(255, 255, 255, 0.08);
-  }
-  .poll li.correct .poll-bar { background: rgba(217, 169, 72, 0.35); }
-  .poll li.correct { color: #fff; font-weight: 600; }
-  .poll-label, .poll-pct { position: relative; }
-  .poll-pct { font-variant-numeric: tabular-nums; color: #b9b6a8; }
-
-  .chat { display: flex; flex-direction: column; justify-content: flex-end; padding: 10px 14px 12px; gap: 10px; min-height: 0; overflow: hidden; }
-  .chat ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12px; line-height: 1.35; color: #c9c6b8; }
-  .chat b { color: var(--brass-2); font-weight: 600; margin-right: 4px; }
-  .chat-input {
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 6px;
-    padding: 6px 10px;
-    color: #77745f;
-    font-size: 12px;
-  }
 
   .controls {
     display: flex;
@@ -323,8 +194,6 @@ const {
   .ctrl-icons svg { width: 18px; height: 18px; }
 
   @media (max-width: 720px) {
-    .body { grid-template-columns: 1fr; }
-    .side { display: none; }
     .meta .watch { display: none; }
     .board { min-height: 220px; }
     .chalk li { white-space: normal; }

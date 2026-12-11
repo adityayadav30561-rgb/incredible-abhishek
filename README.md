@@ -22,5 +22,8 @@ the Arjuna batch date and price, testimonials and FAQs. Every placeholder is mar
 
 - `src/pages/index.astro`: the landing page
 - `src/pages/courses/[slug].astro`: one page per course, generated from `site.ts`
-- `src/components/LectureMock.astro`, `PracticeMock.astro`: the mock lecture and practice screens (HTML/SVG, no images)
+- `src/components/ScreenShare.astro` + `src/scripts/screenshare.ts`: the hero recording of shared class notes filling up.
+  To use a real screen recording instead, put the file in `public/video/` and set `heroVideo` in `site.ts`.
+- `src/components/LectureMock.astro`, `PracticeMock.astro`: the course-page board and the practice phone screen
+- Course covers: put `<course-slug>.jpg` (or .png/.webp) in `src/assets/courses/`. It is resized and converted to WebP at build time.
 - `src/scripts/motion.ts`: all GSAP animation; skipped for visitors with reduced motion turned on
