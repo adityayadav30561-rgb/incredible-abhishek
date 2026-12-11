@@ -1,0 +1,591 @@
+---
+import Base from '../layouts/Base.astro';
+import LectureMock from '../components/LectureMock.astro';
+import PracticeMock from '../components/PracticeMock.astro';
+import { site, courses, arjuna, testimonials, faqs, inr } from '../data/site';
+
+const headline = ['Earn', 'the', 'three', 'stars', 'of', 'an', 'Assistant', 'Commandant.'];
+
+const stages = [
+  {
+    n: '01',
+    name: 'Paper I',
+    marks: '250 marks · 2 hours',
+    text: 'General ability and intelligence. Polity, history, geography, economy, science, current affairs and reasoning, taught subject by subject with the PYQs of each.',
+  },
+  {
+    n: '02',
+    name: 'Paper II',
+    marks: '200 marks · 3 hours',
+    text: 'Essay, argument, report writing, comprehension and précis. You write every week and every answer comes back with comments.',
+  },
+  {
+    n: '03',
+    name: 'Physical & medical',
+    marks: 'Qualifying',
+    text: 'The 100 m, 800 m, long jump and shot put standards, with a training plan you can follow alongside your studies.',
+  },
+  {
+    n: '04',
+    name: 'Interview',
+    marks: '150 marks',
+    text: 'Personality test preparation once results are out: DAF analysis, current issues and mock interviews.',
+  },
+];
+
+const [featured, ...rest] = testimonials;
+---
+<Base>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <h1 class="hero-title" aria-label={headline.join(' ')}>
+          <span class="stars" aria-hidden="true">
+            {[0, 1, 2].map(() => (
+              <svg viewBox="0 0 24 24" data-star><path d="m12 1.8 2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.1l7.1-.7L12 1.8Z" /></svg>
+            ))}
+          </span>
+          {headline.map((w) => (
+            <span class="w" aria-hidden="true"><span data-word>{w}</span></span>
+          ))}
+        </h1>
+        <div class="hero-side" data-hero-side>
+          <p class="lead">
+            Live classes, every previous-year question and full-length tests for the UPSC CAPF AC exam, taught by Abhishek.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#courses">Explore courses <span class="arrow">→</span></a>
+            <a class="btn btn-ghost" href="#arjuna">Arjuna Batch 2027</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-stage" data-hero-stage>
+        <div class="hero-tilt" data-hero-tilt>
+          <LectureMock
+            subject={courses[0].lecture.subject}
+            topic={courses[0].lecture.topic}
+            board={courses[0].lecture.board}
+            poll={{
+              q: 'Which Article abolishes untouchability?',
+              options: [
+                { label: 'Art. 14', pct: 9 },
+                { label: 'Art. 15', pct: 18 },
+                { label: 'Art. 17', pct: 68, correct: true },
+                { label: 'Art. 19', pct: 5 },
+              ],
+            }}
+          />
+        </div>
+        <div class="float result" data-float>
+          <span class="result-label">Sunday mock 18</span>
+          <span class="result-score"><b>148</b>/250</span>
+          <span class="result-rank">All-India rank <b>112</b> of 4,860</span>
+          <span class="result-bars" aria-hidden="true">
+            <i style="--h:40%"></i><i style="--h:55%"></i><i style="--h:48%"></i><i style="--h:70%"></i><i style="--h:82%"></i>
+          </span>
+        </div>
+        <div class="float notes" data-float>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3Zm9 0v4h4" /></svg>
+          <span><b>Lecture 14 notes.pdf</b>Shared after class</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Exam stages -->
+  <section class="section stages">
+    <div class="wrap">
+      <div class="split-head">
+        <h2 data-reveal>One exam, four stages. Each one taught.</h2>
+        <p class="lead" data-reveal>
+          Most preparation stops at Paper I. The final merit list is decided by Paper II and the interview as well, so the courses cover all of it.
+        </p>
+      </div>
+      <ol class="stage-list">
+        {stages.map((s) => (
+          <li data-reveal>
+            <span class="stage-n">{s.n}</span>
+            <h3>{s.name}</h3>
+            <span class="stage-marks">{s.marks}</span>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Courses -->
+  <section class="section courses" id="courses">
+    <div class="wrap">
+      <div class="split-head">
+        <h2 data-reveal>Courses</h2>
+        <p class="lead" data-reveal>
+          Classes run on the Classplus app. Buy a course there and the practice platform unlocks with the same account.
+        </p>
+      </div>
+      <div class="course-grid">
+        {courses.map((c, i) => (
+          <article class="course" data-reveal>
+            <a class="course-link" href={`/courses/${c.slug}/`} aria-label={`View ${c.title}`}></a>
+            <span class="course-n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{c.title}</h3>
+            <p class="muted">{c.summary}</p>
+            <p class="course-facts">
+              {c.validity}<span>·</span>{c.language}
+            </p>
+            <div class="course-foot">
+              <span class="price">
+                {inr(c.price)}
+                {c.mrp && <s>{inr(c.mrp)}</s>}
+              </span>
+              <span class="course-actions">
+                <a class="btn btn-ghost btn-sm" href={`/courses/${c.slug}/`}>View course</a>
+                <a class="btn btn-primary btn-sm" href={c.classplusUrl} target="_blank" rel="noopener">Buy</a>
+              </span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Arjuna batch -->
+  <section class="arjuna" id="arjuna">
+    <div class="wrap arjuna-grid">
+      <div class="arjuna-main">
+        <h2 data-reveal>Arjuna Batch</h2>
+        <p class="arjuna-target" data-reveal>For {arjuna.target}. Starts {new Date(arjuna.startsOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+        <p class="arjuna-pitch" data-reveal>{arjuna.pitch}</p>
+
+        <div class="countdown" data-countdown={arjuna.startsOn} data-reveal aria-label="Time until the batch starts">
+          <div><b data-cd="d">--</b><span>days</span></div>
+          <div><b data-cd="h">--</b><span>hours</span></div>
+          <div><b data-cd="m">--</b><span>minutes</span></div>
+          <div><b data-cd="s">--</b><span>seconds</span></div>
+        </div>
+
+        <div class="arjuna-buy" data-reveal>
+          <span class="price light">
+            {inr(arjuna.price)}
+            {arjuna.mrp && <s>{inr(arjuna.mrp)}</s>}
+          </span>
+          <a class="btn btn-brass" href={arjuna.classplusUrl} target="_blank" rel="noopener">Reserve your seat <span class="arrow">→</span></a>
+        </div>
+        <p class="arjuna-seats" data-reveal>{arjuna.seats}. Full practice platform access included for the year.</p>
+      </div>
+
+      <ol class="plan" data-plan>
+        <span class="plan-line" aria-hidden="true"><i data-plan-line></i></span>
+        {arjuna.plan.map((p) => (
+          <li data-plan-item>
+            <h3>{p.phase}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Practice platform -->
+  <section class="section practice" id="practice">
+    <div class="wrap practice-grid">
+      <div class="practice-visual" data-reveal>
+        <div class="practice-backdrop" aria-hidden="true"></div>
+        <PracticeMock class="practice-phone" />
+      </div>
+      <div class="practice-copy">
+        <h2 data-reveal>Practice that remembers what you’ve done.</h2>
+        <p class="lead" data-reveal>
+          Thousands of MCQs and every PYQ, sorted by year, exam, subject and chapter. Answer a question once and it stays marked as attempted wherever it appears, so you never solve the same one twice without knowing it.
+        </p>
+        <ul class="ticks">
+          <li data-reveal>Sectional and full-length tests, timed or untimed</li>
+          <li data-reveal>Bookmarks and a list of every question you got wrong</li>
+          <li data-reveal>All-India and state rankings after every test</li>
+          <li data-reveal>One-on-one duels against other aspirants</li>
+        </ul>
+        <div class="practice-cta" data-reveal>
+          <a class="btn btn-primary" href={site.practiceUrl}>Start free for 3 days <span class="arrow">→</span></a>
+          <p class="muted small">Invite a friend and get more free days. Bought a course on Classplus? Log in with the same number for full access.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section voices" id="students">
+    <div class="wrap">
+      <h2 data-reveal>From the students</h2>
+      <div class="voice-grid">
+        <figure class="voice featured" data-reveal>
+          <blockquote>“{featured.quote}”</blockquote>
+          <figcaption><b>{featured.name}</b>{featured.detail}</figcaption>
+        </figure>
+        {rest.map((t) => (
+          <figure class="voice" data-reveal>
+            <blockquote>“{t.quote}”</blockquote>
+            <figcaption><b>{t.name}</b>{t.detail}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq">
+    <div class="wrap faq-grid">
+      <h2 data-reveal>Questions</h2>
+      <div class="faq-list">
+        {faqs.map((f) => (
+          <details data-reveal>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="closing">
+    <div class="wrap closing-inner">
+      <h2 data-reveal>The 2027 exam is closer than it looks.</h2>
+      <div class="closing-ctas" data-reveal>
+        <a class="btn btn-brass" href="#arjuna">Join the Arjuna Batch</a>
+        <a class="btn btn-ghost light" href={site.practiceUrl}>Try the practice platform</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    padding: clamp(48px, 7vw, 96px) 0 0;
+    overflow: hidden;
+  }
+  .hero-top {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: end;
+  }
+  .hero-title {
+    position: relative;
+    font-size: clamp(2.8rem, 6.4vw, 5.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+  }
+  .hero-title .w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.06em;
+    margin-right: 0.22em;
+  }
+  .hero-title .w > span { display: inline-block; }
+  .hero-title .w:nth-of-type(3) > span,
+  .hero-title .w:nth-of-type(4) > span { color: var(--olive); }
+  .stars {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 22px;
+  }
+  .stars svg { width: 26px; height: 26px; }
+  .stars path { fill: var(--brass-2); stroke: var(--brass); stroke-width: 1; stroke-linejoin: round; }
+  .hero-side { padding-bottom: 10px; }
+  .hero-ctas { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+
+  .hero-stage {
+    position: relative;
+    margin-top: clamp(48px, 6vw, 80px);
+    padding-bottom: clamp(64px, 8vw, 110px);
+    perspective: 1600px;
+  }
+  .hero-tilt {
+    transform-origin: 50% 0%;
+    will-change: transform;
+  }
+  .float {
+    position: absolute;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+  }
+  .result {
+    left: calc(-1 * clamp(0px, 2vw, 28px));
+    bottom: clamp(24px, 4vw, 56px);
+    width: 220px;
+    padding: 16px 18px;
+    display: grid;
+    gap: 2px;
+  }
+  .result-label { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+  .result-score { font-family: var(--display); font-stretch: 88%; font-size: 15px; color: var(--ink-2); }
+  .result-score b { font-size: 34px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+  .result-rank { font-size: 13px; color: var(--ink-2); }
+  .result-rank b { color: var(--olive); }
+  .result-bars { display: flex; align-items: flex-end; gap: 5px; height: 36px; margin-top: 10px; }
+  .result-bars i { flex: 1; height: var(--h); background: var(--paper-2); border-radius: 3px; }
+  .result-bars i:last-child { background: var(--olive); }
+  .notes {
+    right: calc(-1 * clamp(0px, 2vw, 28px));
+    top: -28px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 18px 12px 14px;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .notes svg { width: 34px; height: 34px; padding: 7px; background: #f3e6c8; border-radius: 8px; }
+  .notes svg path { fill: none; stroke: var(--brass); stroke-width: 1.8; stroke-linejoin: round; }
+  .notes b { display: block; color: var(--ink); font-weight: 600; font-size: 14px; }
+
+  /* Shared section head */
+  .split-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 64px;
+    align-items: end;
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
+
+  /* Stages */
+  .stages { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .stage-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line-strong);
+  }
+  .stage-list li {
+    padding: 28px 28px 8px 0;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .stage-list li + li { padding-left: 28px; border-left: 1px solid var(--line); }
+  .stage-n { font-family: var(--display); font-stretch: 88%; font-weight: 700; color: var(--brass); font-size: 15px; }
+  .stage-marks { font-size: 14px; font-weight: 600; color: var(--olive); }
+  .stage-list p { color: var(--ink-2); font-size: 15.5px; margin-top: 6px; }
+
+  /* Courses */
+  .course-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .course {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: clamp(24px, 3vw, 36px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+  }
+  .course:hover { border-color: var(--line-strong); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .course-link { position: absolute; inset: 0; border-radius: inherit; z-index: 0; }
+  .course-n { font-family: var(--display); font-stretch: 88%; font-weight: 700; color: var(--brass); font-size: 15px; }
+  .course h3 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); }
+  .course-facts { font-size: 14px; color: var(--ink-3); }
+  .course-facts span { margin: 0 8px; }
+  .course-foot {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .course-actions { display: flex; gap: 8px; position: relative; z-index: 1; }
+  .price { font-family: var(--display); font-stretch: 88%; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+  .price s { font-family: var(--body); font-size: 15px; font-weight: 400; color: var(--ink-3); margin-left: 8px; }
+  .price.light s { color: rgba(255, 255, 255, 0.5); }
+
+  /* Arjuna */
+  .arjuna {
+    background: var(--olive-dark);
+    color: #fff;
+    padding: clamp(80px, 11vw, 140px) 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .arjuna::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 80% at 100% 0%, rgba(217, 169, 72, 0.14), transparent 60%),
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 14px);
+    pointer-events: none;
+  }
+  .arjuna-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(48px, 7vw, 110px);
+    align-items: center;
+  }
+  .arjuna h2 { font-size: clamp(2.6rem, 6vw, 5rem); }
+  .arjuna-target { margin-top: 14px; color: var(--brass-2); font-weight: 600; }
+  .arjuna-pitch { margin-top: 20px; color: rgba(255, 255, 255, 0.75); font-size: 1.1rem; max-width: 32em; }
+  .countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-lg);
+    max-width: 460px;
+  }
+  .countdown div { padding: 16px 0; text-align: center; }
+  .countdown div + div { border-left: 1px solid rgba(255, 255, 255, 0.14); }
+  .countdown b {
+    display: block;
+    font-family: var(--display);
+    font-stretch: 88%;
+    font-size: clamp(28px, 3.4vw, 40px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .countdown span { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+  .arjuna-buy { display: flex; align-items: center; gap: 24px; margin-top: 36px; flex-wrap: wrap; }
+  .arjuna-seats { margin-top: 16px; font-size: 14px; color: rgba(255, 255, 255, 0.55); }
+
+  .plan { position: relative; list-style: none; margin: 0; padding: 0 0 0 40px; display: grid; gap: 40px; }
+  .plan-line { position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: rgba(255, 255, 255, 0.12); }
+  .plan-line i { position: absolute; inset: 0; background: var(--brass-2); transform-origin: top; }
+  .plan li { position: relative; }
+  .plan li::before {
+    content: '';
+    position: absolute;
+    left: -40px;
+    top: 6px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--olive-dark);
+    border: 2px solid var(--brass-2);
+  }
+  .plan h3 { font-size: 1.15rem; color: var(--brass-2); }
+  .plan p { margin-top: 6px; color: rgba(255, 255, 255, 0.78); font-size: 1.05rem; }
+
+  /* Practice */
+  .practice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 7vw, 110px); align-items: center; }
+  .practice-visual { position: relative; display: grid; place-items: center; padding: 40px 0; }
+  .practice-backdrop {
+    position: absolute;
+    inset: 12% 0;
+    background: var(--olive);
+    border-radius: 24px;
+    background-image:
+      radial-gradient(70% 60% at 80% 10%, rgba(217, 169, 72, 0.22), transparent 70%),
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 14px);
+  }
+  .practice-visual :global(.practice-phone) { position: relative; }
+  .practice-copy .lead { margin-top: 20px; }
+  .ticks { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; }
+  .ticks li { position: relative; padding-left: 30px; font-weight: 500; }
+  .ticks li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--olive) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4L18 8.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+  }
+  .practice-cta { margin-top: 36px; display: grid; gap: 14px; justify-items: start; }
+  .small { font-size: 14px; max-width: 30em; }
+
+  /* Testimonials */
+  .voices { background: var(--paper-2); }
+  .voices h2 { margin-bottom: clamp(40px, 5vw, 64px); }
+  .voice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .voice {
+    margin: 0;
+    padding: 28px;
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    justify-content: space-between;
+  }
+  .voice blockquote { margin: 0; font-size: 16.5px; line-height: 1.55; }
+  .voice figcaption { font-size: 14px; color: var(--ink-3); }
+  .voice figcaption b { display: block; color: var(--ink); font-weight: 600; }
+  .voice.featured { grid-row: span 2; background: var(--olive); color: #fff; padding: clamp(28px, 4vw, 44px); }
+  .voice.featured blockquote {
+    font-family: var(--display);
+    font-stretch: 88%;
+    font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .voice.featured figcaption { color: rgba(255, 255, 255, 0.65); }
+  .voice.featured figcaption b { color: #fff; }
+
+  /* FAQ */
+  .faq-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; }
+  .faq-list { border-top: 1px solid var(--line-strong); }
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 22px 40px 22px 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+    position: relative;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: '';
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-right: 2px solid var(--ink-2);
+    border-bottom: 2px solid var(--ink-2);
+    transform: translateY(-70%) rotate(45deg);
+    transition: transform 0.25s;
+  }
+  details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+  details p { padding: 0 40px 24px 0; color: var(--ink-2); }
+
+  /* Closing */
+  .closing { background: var(--olive); color: #fff; padding: clamp(72px, 9vw, 120px) 0; }
+  .closing-inner { display: flex; justify-content: space-between; align-items: end; gap: 40px; flex-wrap: wrap; }
+  .closing h2 { max-width: 12em; }
+  .closing-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-ghost.light { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+  .btn-ghost.light:hover { border-color: #fff; }
+
+  @media (max-width: 980px) {
+    .hero-top, .split-head, .arjuna-grid, .practice-grid, .faq-grid { grid-template-columns: 1fr; }
+    .stage-list { grid-template-columns: 1fr 1fr; }
+    .stage-list li:nth-child(3) { padding-left: 0; border-left: 0; }
+    .stage-list li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .voice-grid { grid-template-columns: 1fr 1fr; }
+    .voice.featured { grid-column: 1 / -1; grid-row: auto; }
+    .practice-visual { order: 2; }
+  }
+  @media (max-width: 720px) {
+    .float.notes { display: none; }
+    .result { position: relative; left: auto; bottom: auto; margin: -40px auto 0; }
+    .course-grid, .voice-grid { grid-template-columns: 1fr; }
+    .stage-list { grid-template-columns: 1fr; }
+    .stage-list li, .stage-list li + li { padding: 24px 0; border-left: 0; }
+    .stage-list li + li { border-top: 1px solid var(--line); }
+  }
+</style>

@@ -1,0 +1,132 @@
+---
+import Logo from './Logo.astro';
+import { site } from '../data/site';
+const links = [
+  { href: '/#courses', label: 'Courses' },
+  { href: '/#arjuna', label: 'Arjuna Batch' },
+  { href: '/#students', label: 'Students' },
+  { href: site.practiceUrl, label: 'Practice' },
+];
+---
+<header class="nav" data-nav>
+  <div class="wrap nav-inner">
+    <Logo />
+    <nav aria-label="Main">
+      <ul class="links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="actions">
+      <a class="btn btn-primary btn-sm" href="/#arjuna">Join Arjuna</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
+        <span class="sr-only">Menu</span>
+        <i></i><i></i>
+      </button>
+    </div>
+  </div>
+  <div class="mobile" id="mobile-menu" hidden data-menu>
+    <ul class="wrap">
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      <li><a class="btn btn-primary" href="/#arjuna">Join the Arjuna Batch</a></li>
+    </ul>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(244, 241, 232, 0.82);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s;
+  }
+  .nav.scrolled { border-bottom-color: var(--line); }
+  .nav-inner {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .links a {
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: color 0.2s;
+  }
+  .links a:hover { color: var(--ink); }
+  .actions { display: flex; align-items: center; gap: 12px; }
+  .menu-btn {
+    display: none;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+    position: relative;
+  }
+  .menu-btn i {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    height: 1.5px;
+    background: var(--ink);
+    transition: transform 0.25s;
+  }
+  .menu-btn i:first-of-type { top: 16px; }
+  .menu-btn i:last-of-type { top: 24px; }
+  .menu-btn[aria-expanded='true'] i:first-of-type { transform: translateY(4px) rotate(45deg); }
+  .menu-btn[aria-expanded='true'] i:last-of-type { transform: translateY(-4px) rotate(-45deg); }
+  .mobile ul {
+    list-style: none;
+    margin: 0;
+    padding-top: 8px;
+    padding-bottom: 24px;
+    display: grid;
+    gap: 4px;
+  }
+  .mobile a:not(.btn) {
+    display: block;
+    padding: 12px 0;
+    font-family: var(--display);
+    font-stretch: 88%;
+    font-size: 26px;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile .btn { margin-top: 16px; width: 100%; }
+  @media (max-width: 860px) {
+    nav, .actions > .btn { display: none; }
+    .menu-btn { display: block; }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]')!;
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]')!;
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  const setOpen = (open: boolean) => {
+    btn.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+  };
+  btn.addEventListener('click', () => setOpen(menu.hidden));
+  menu.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setOpen(false);
+  });
+</script>

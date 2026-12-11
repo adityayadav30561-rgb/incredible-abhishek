@@ -1,0 +1,80 @@
+---
+import Logo from './Logo.astro';
+import { site, courses } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="wrap grid">
+    <div class="brand">
+      <Logo light />
+      <p>{site.description}</p>
+    </div>
+    <div>
+      <h4>Courses</h4>
+      <ul>
+        {courses.map((c) => <li><a href={`/courses/${c.slug}/`}>{c.title}</a></li>)}
+        <li><a href="/#arjuna">Arjuna Batch</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Platform</h4>
+      <ul>
+        <li><a href={site.practiceUrl}>Practice</a></li>
+        <li><a href={site.classplusStore}>Classplus app</a></li>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Follow</h4>
+      <ul>
+        <li><a href={site.social.youtube}>YouTube</a></li>
+        <li><a href={site.social.telegram}>Telegram</a></li>
+        <li><a href={site.social.instagram}>Instagram</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap base">
+    <span>© {year} {site.name}</span>
+    <span>Not affiliated with UPSC or any Central Armed Police Force.</span>
+  </div>
+</footer>
+<style>
+  .footer {
+    background: var(--olive-dark);
+    color: rgba(255, 255, 255, 0.72);
+    padding: 80px 0 32px;
+    font-size: 15px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1.2fr 1fr 1fr;
+    gap: 48px;
+  }
+  .brand p { margin-top: 18px; max-width: 30em; }
+  h4 {
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  a { text-decoration: none; }
+  a:hover { color: #fff; }
+  .base {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.5);
+  }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .brand { grid-column: 1 / -1; }
+  }
+</style>
