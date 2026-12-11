@@ -3,7 +3,7 @@ import Logo from './Logo.astro';
 import { site, courses } from '../data/site';
 const year = new Date().getFullYear();
 ---
-<footer class="footer">
+<footer class="footer topo">
   <div class="wrap grid">
     <div class="brand">
       <Logo light />
@@ -41,14 +41,14 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 <style>
-  .footer { background: var(--navy-950); color: rgba(255, 255, 255, 0.7); padding: 80px 0 32px; font-size: 15px; }
+  .footer { position: relative; background: var(--ink-950); color: rgba(255, 255, 255, 0.68); padding: 84px 0 32px; font-size: 15px; --topo: var(--topo-band); --topo-color: var(--brass); --topo-opacity: 0.07; overflow: hidden; }
   .grid { display: grid; grid-template-columns: 1.6fr 1.2fr 1fr 1fr; gap: 48px; }
   .brand p { margin-top: 18px; max-width: 28em; }
-  h4 { font-family: var(--body); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #fff; margin-bottom: 16px; }
+  h4 { font: 500 12px var(--mono-f); letter-spacing: 0.1em; text-transform: uppercase; color: var(--brass); margin-bottom: 16px; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   a { text-decoration: none; }
   a:hover { color: #fff; }
-  .base { margin-top: 64px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.1); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: rgba(255, 255, 255, 0.45); }
+  .base { margin-top: 64px; padding-top: 24px; border-top: 1px dashed rgba(255, 255, 255, 0.16); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 400 12px var(--mono-f); letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.42); }
   @media (max-width: 860px) {
     .grid { grid-template-columns: 1fr 1fr; }
     .brand { grid-column: 1 / -1; }

@@ -2,9 +2,9 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ClassReplay from '../components/ClassReplay.astro';
-import PracticeMock from '../components/PracticeMock.astro';
+import ForceGlyph from '../components/ForceGlyph.astro';
 import { coverFor } from '../data/covers';
-import { site, courses, arjuna, reviews, videos, faqs, inr } from '../data/site';
+import { site, courses, arjuna, reviews, videos, faqs, inr, exam, forces, EXAM_DATE } from '../data/site';
 
 import abhishek from '../assets/abhishek.jpg';
 import recall from '../assets/material/recall-sheet.jpg';
@@ -17,6 +17,12 @@ import pyqBook from '../assets/material/paper-2-pyq-book.jpg';
 import msg1 from '../assets/voices/message-1.jpg';
 import msg3 from '../assets/voices/message-3.jpg';
 import msg4 from '../assets/voices/message-4.jpg';
+import shotDashboard from '../assets/platform/dashboard.png';
+import shotBank from '../assets/platform/bank.png';
+import shotHall from '../assets/platform/hall.png';
+import shotResult from '../assets/platform/result.png';
+import shotPlayer from '../assets/platform/player.png';
+import shotPhone from '../assets/platform/phone.png';
 
 const material = [
   { src: recall, course: 'Articul8', text: 'Recall sheet: Left Wing Extremism' },
@@ -28,31 +34,124 @@ const material = [
   { src: pyqBook, course: 'Book', text: 'Paper 2 Solved Papers 2014 to 2026, with topper answers including AIR 03' },
 ];
 
+const screens = [
+  { id: 'dashboard', label: 'Command centre', img: shotDashboard, text: 'Countdown to the exam, today’s target, streak, the revision queue and your weakest chapters, on one screen.' },
+  { id: 'bank', label: 'Question bank', img: shotBank, text: 'Every question filed by subject and chapter, by year from 2013, and by how often UPSC returns to a topic.' },
+  { id: 'player', label: 'Practice', img: shotPlayer, text: 'Strike out options, tag how sure you are, keep a note on any question, and see what you answered last time.' },
+  { id: 'hall', label: 'Exam hall', img: shotHall, text: 'Full papers under the real clock and marking, answered on screen or on an OMR sheet like the one in the hall.' },
+  { id: 'result', label: 'Results', img: shotResult, text: 'Marks lost to negatives, time on every question, whether your guesses paid, and a retake of the ones you missed.' },
+];
+
+const features = [
+  ['Year, subject and chapter', 'PYQs from 2013 onward, filed three ways, with a heatmap of what UPSC asks most.'],
+  ['Attempted everywhere', 'Answer a question once and it shows as done in every list, test and search.'],
+  ['Spaced revision', 'Wrong answers come back after 1, 3, 7, 14 and 30 days until they stick.'],
+  ['Paper 2 writing lab', 'Essays, reports and précis against the clock, with word count and the examiner’s checklist.'],
+  ['Daily challenge', 'Ten questions, the same for everyone, every day.'],
+  ['Duels', 'Play ten questions and send the link; your friend gets the same ten and your score to beat.'],
+  ['Ranks and medals', 'Thirteen ranks from Constable to Director General, earned by covering the bank.'],
+  ['Works offline', 'Install it on your phone and keep practising without a signal.'],
+];
+
+const insignia = import.meta.glob<{ default: ImageMetadata }>('../../../../packages/brand/insignia/*.svg', { eager: true });
+const ranks = [
+  ['ct', 'Constable'], ['sct', 'Senior Constable'], ['hc', 'Head Constable'], ['asi', 'Asst Sub Inspector'], ['si', 'Sub Inspector'],
+  ['insp', 'Inspector'], ['ac', 'Assistant Commandant'], ['dc', 'Deputy Commandant'], ['tic', 'Second-in-Command'], ['comdt', 'Commandant'],
+  ['dig', 'DIG'], ['ig', 'Inspector General'], ['dg', 'Director General'],
+].map(([id, name]) => ({ id, name, src: insignia[`../../../../packages/brand/insignia/${id}.svg`]?.default.src }));
+
 const ytThumbs = import.meta.glob<{ default: ImageMetadata }>('../assets/youtube/*.jpg', { eager: true });
 const thumb = (id: string) => ytThumbs[`../assets/youtube/${id}.jpg`]?.default;
+const scored = exam.filter((s) => typeof s.marks === 'number');
+const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
 ---
 <Base>
   <!-- Hero -->
-  <section class="hero">
+  <section class="hero topo">
     <div class="wrap hero-grid">
       <div class="hero-copy" data-hero>
-        <h1 data-hero-line>CAPF AC, taught by someone who cleared it three times.</h1>
+        <h1 data-hero-line>CAPF AC, taught by someone who cleared it <span class="hl">three times.</span></h1>
         <p class="lead" data-hero-line>
-          GS Genesis for Paper 1 and Articul8 for Paper 2. Recorded lectures, live classes and research notes, on the Incredible Abhishek app.
+          GS Genesis for Paper 1 and Articul8 for Paper 2. Recorded lectures, live classes and research notes on the Incredible Abhishek app, and a free practice platform that tracks every question you answer.
         </p>
         <div class="hero-ctas" data-hero-line>
           <a class="btn btn-yellow" href="#courses">See the 2027 batches <span class="arrow">→</span></a>
-          <a class="btn btn-line on-dark" href={site.youtube}>Free classes on YouTube</a>
+          <a class="btn btn-line on-dark" href={site.practiceUrl}>Practise free</a>
         </div>
-        <dl class="proof" data-hero-line>
-          <div><dt>{site.students}</dt><dd>students on the app</dd></div>
-          <div><dt>10/10</dt><dd>Paper 2 questions hit in CAPF AC 2026</dd></div>
-          <div><dt>AIR 20</dt><dd>from the Paper 2 batch</dd></div>
-        </dl>
       </div>
       <div class="hero-player" data-hero>
-        <ClassReplay />
+        <div class="frame brackets">
+          <ClassReplay />
+        </div>
+        <p class="frame-cap">Pages from a live Articul8 answer-writing class, replayed as they were written.</p>
       </div>
+    </div>
+    <div class="wrap">
+      <dl class="brief" data-hero-line>
+        <div class="cd" data-countdown={EXAM_DATE}>
+          <dt><span class="stencil" data-cd="d">—</span><span class="unit">days</span></dt>
+          <dd>to CAPF AC 2027, on 4 July</dd>
+        </div>
+        <div><dt><span class="stencil">{site.students}</span></dt><dd>students on the app</dd></div>
+        <div><dt><span class="stencil">10/10</span></dt><dd>Paper 2 questions hit in CAPF AC 2026</dd></div>
+        <div><dt><span class="stencil">AIR 20</span></dt><dd>from the Paper 2 batch</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- The exam -->
+  <section class="section exam" id="exam">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-reveal>The exam in one view</h2>
+        <p class="lead" data-reveal>Two written papers, two qualifying tests and an interview. Every stage has to be cleared to make the final list for the post of Assistant Commandant.</p>
+      </div>
+      <div class="stages-wrap" data-stages>
+        <span class="stage-line" aria-hidden="true"><i data-stage-line></i></span>
+        <ol class="stages">
+          {exam.map((s, i) => (
+            <li class="stage" data-reveal>
+              <span class="stage-n stencil">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.name}</h3>
+              <p class="stage-what">{s.what}</p>
+              <div class="stage-marks">
+                <b class="stencil">{typeof s.marks === 'number' ? s.marks : 'Q'}</b>
+                <span>{typeof s.marks === 'number' ? 'marks' : 'qualifying'}{s.time ? ` · ${s.time}` : ''}</span>
+              </div>
+              <ul>{s.points.map((p) => <li>{p}</li>)}</ul>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <figure class="merit" data-reveal>
+        <figcaption>The final merit list is drawn on {meritTotal} marks</figcaption>
+        <div class="merit-bar" role="img" aria-label={scored.map((s) => `${s.name} ${s.marks}`).join(', ')}>
+          {scored.map((s, i) => (
+            <span class={`seg s${i}`} style={`flex:${s.marks}`}><b>{s.marks}</b>{s.name}</span>
+          ))}
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- The forces -->
+  <section class="section forces topo" id="forces">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-reveal>Five forces, one exam</h2>
+        <p class="lead" data-reveal>Assistant Commandants join as Group A gazetted officers and lead a company in one of the five Central Armed Police Forces. You list them in order of preference when you apply.</p>
+      </div>
+      <ul class="force-grid">
+        {forces.map((f) => (
+          <li class="force" data-reveal>
+            <ForceGlyph force={f.id} />
+            <b class="stencil">{f.abbr}</b>
+            <span class="force-name">{f.name}</span>
+            <p>{f.guards}</p>
+            <span class="force-year mono">Raised {f.raised}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
@@ -61,33 +160,35 @@ const thumb = (id: string) => ytThumbs[`../assets/youtube/${id}.jpg`]?.default;
     <div class="wrap">
       <div class="head">
         <h2 data-reveal>Batches for CAPF AC 2027</h2>
-        <p class="lead" data-reveal>
-          Both run on the Incredible Abhishek app. Buy on Classplus and the practice platform unlocks with the same phone number.
-        </p>
+        <p class="lead" data-reveal>Both run on the Incredible Abhishek app. Buy on Classplus; the practice platform unlocks with the same phone number.</p>
       </div>
       <div class="course-grid">
-        {courses.map((c) => {
+        {courses.map((c, i) => {
           const cover = coverFor(c.slug);
           return (
-            <article class="course" data-reveal>
-              <a class="course-media" href={`/courses/${c.slug}/`} tabindex="-1" aria-hidden="true">
-                {cover && <Image src={cover} alt="" widths={[560, 840, 1120]} sizes="(max-width: 900px) 100vw, 560px" />}
-              </a>
-              <div class="course-body">
-                <h3><a href={`/courses/${c.slug}/`}>{c.short}</a></h3>
-                <p class="course-for">{c.paper} · {c.exam}</p>
-                <p class="course-sum">{c.summary}</p>
-                <ul class="course-facts">
-                  <li><b>{c.lectures}</b> lectures</li>
-                  <li><b>{c.files}</b> PDFs</li>
-                  <li><b>{c.validity}</b> access</li>
-                </ul>
-                <div class="course-foot">
-                  <span class="price">{inr(c.price)} <s>{inr(c.mrp)}</s></span>
-                  <span class="course-actions">
-                    <a class="btn btn-line btn-sm" href={`/courses/${c.slug}/`}>View course</a>
-                    <a class="btn btn-navy btn-sm" href={c.storeUrl} target="_blank" rel="noopener">Buy on Classplus</a>
-                  </span>
+            <article class="dossier" data-reveal>
+              <span class="tab mono">File {String(i + 1).padStart(2, '0')} · {c.paper}</span>
+              <div class="dossier-body">
+                <a class="cover" href={`/courses/${c.slug}/`} tabindex="-1" aria-hidden="true">
+                  {cover && <Image src={cover} alt="" widths={[560, 840, 1120]} sizes="(max-width: 900px) 100vw, 580px" />}
+                </a>
+                <div class="d-copy">
+                  <h3><a href={`/courses/${c.slug}/`}>{c.short}</a></h3>
+                  <p class="d-for mono">{c.exam}</p>
+                  <p class="d-sum">{c.summary}</p>
+                  <dl class="d-facts">
+                    <div><dt>Lectures</dt><dd class="stencil">{c.lectures}</dd></div>
+                    <div><dt>PDFs</dt><dd class="stencil">{c.files}</dd></div>
+                    <div><dt>Access</dt><dd class="stencil">{c.validity}</dd></div>
+                    <div><dt>Enrolled</dt><dd class="stencil">{c.enrolled}</dd></div>
+                  </dl>
+                  <div class="d-foot">
+                    <span class="price"><b class="stencil"><span class="rs">₹</span>{c.price.toLocaleString('en-IN')}</b> <s>{inr(c.mrp)}</s></span>
+                    <span class="d-actions">
+                      <a class="btn btn-line btn-sm" href={`/courses/${c.slug}/`}>Course details</a>
+                      <a class="btn btn-navy btn-sm" href={c.storeUrl} target="_blank" rel="noopener">Buy on Classplus</a>
+                    </span>
+                  </div>
                 </div>
               </div>
             </article>
@@ -100,22 +201,33 @@ const thumb = (id: string) => ytThumbs[`../assets/youtube/${id}.jpg`]?.default;
   <!-- Arjuna -->
   <section class="arjuna" id="arjuna">
     <div class="wrap">
-      <div class="arjuna-inner" data-reveal>
-        <div>
-          <h2>Arjuna Batch</h2>
-          <p>
-            {arjuna.announced
-              ? 'Admissions are open for the Arjuna Batch.'
-              : 'The next batch is in the works. Dates, fees and the plan will be announced on the Telegram channel first.'}
-          </p>
-        </div>
-        <div class="arjuna-ctas">
-          {arjuna.announced && arjuna.storeUrl ? (
-            <a class="btn btn-yellow" href={arjuna.storeUrl} target="_blank" rel="noopener">Reserve a seat <span class="arrow">→</span></a>
-          ) : (
-            <a class="btn btn-yellow" href={site.telegram}>Get updates on Telegram <span class="arrow">→</span></a>
-          )}
-          <a class="btn btn-line on-dark" href={site.help}>Ask a question</a>
+      <div class="folder" data-reveal data-folder>
+        <span class="folder-tab mono">Ace Defence · Batch file</span>
+        <div class="folder-body">
+          <div>
+            <h2>Arjuna Batch</h2>
+            {arjuna.announced ? (
+              <p class="f-lead">Admissions are open.</p>
+            ) : (
+              <>
+                <p class="f-lead">The next batch is being planned. The details go to the Telegram channel first.</p>
+                <dl class="redact">
+                  <div><dt>Starts</dt><dd><i style="width:7.5em"></i></dd></div>
+                  <div><dt>Fee</dt><dd><i style="width:5em"></i></dd></div>
+                  <div><dt>Covers</dt><dd><i style="width:11em"></i></dd></div>
+                </dl>
+              </>
+            )}
+            <div class="f-ctas">
+              {arjuna.announced && arjuna.storeUrl ? (
+                <a class="btn btn-navy" href={arjuna.storeUrl} target="_blank" rel="noopener">Reserve a seat <span class="arrow">→</span></a>
+              ) : (
+                <a class="btn btn-navy" href={site.telegram}>Get it first on Telegram <span class="arrow">→</span></a>
+              )}
+              <a class="btn btn-line" href={site.help}>Ask the team</a>
+            </div>
+          </div>
+          {!arjuna.announced && <span class="stamp" data-stamp aria-hidden="true">Classified<small>Announcing soon</small></span>}
         </div>
       </div>
     </div>
@@ -125,15 +237,15 @@ const thumb = (id: string) => ytThumbs[`../assets/youtube/${id}.jpg`]?.default;
   <section class="section classes" id="classes" data-gallery>
     <div class="wrap head">
       <h2 data-reveal>What the classes actually look like</h2>
-      <p class="lead" data-reveal>Sheets and notes from the batches, as they are shared with students.</p>
+      <p class="lead" data-reveal>Sheets and notes from the batches, exactly as they are shared with students.</p>
     </div>
     <div class="gallery" data-gallery-scroller>
       <ul class="gallery-track" data-gallery-track>
-        {material.map((m) => (
+        {material.map((m, i) => (
           <li>
             <figure>
               <Image src={m.src} alt={m.text} height={460} densities={[1, 2]} />
-              <figcaption><b>{m.course}</b>{m.text}</figcaption>
+              <figcaption><span class="mono">{String(i + 1).padStart(2, '0')} · {m.course}</span>{m.text}</figcaption>
             </figure>
           </li>
         ))}
@@ -144,49 +256,83 @@ const thumb = (id: string) => ytThumbs[`../assets/youtube/${id}.jpg`]?.default;
   <!-- Mentor -->
   <section class="section mentor" id="mentor">
     <div class="wrap mentor-grid">
-      <div class="mentor-photo" data-reveal>
-        <Image src={abhishek} alt="Abhishek Kumar" widths={[400]} sizes="400px" />
+      <div class="mentor-photo brackets" data-reveal>
+        <Image src={abhishek} alt="Abhishek Kumar" widths={[420, 640]} sizes="(max-width: 1000px) 380px, 440px" />
+        <span class="tag mono">Abhishek Kumar · Ace Defence</span>
       </div>
       <div class="mentor-copy">
         <h2 data-reveal>Abhishek Kumar</h2>
         <p class="lead" data-reveal>
           Abhishek has cleared the CAPF AC exam three times, and CDS and AFCAT more than once. He teaches the way he prepared: from previous-year questions outward, with notes built around what UPSC actually asks.
         </p>
-        <div class="result" data-reveal>
-          <b>AIR 20</b>
-          <p>Deore Rushiprasad Suhas, a Paper 2 batch student, ranked 20th in the CAPF AC final merit list, without an interview guidance programme.</p>
-        </div>
+        <dl class="m-stats" data-reveal>
+          <div><dt class="stencil">3×</dt><dd>cleared CAPF AC</dd></div>
+          <div><dt class="stencil">AIR 20</dt><dd>Deore Rushiprasad Suhas, Paper 2 batch, CAPF AC final merit list</dd></div>
+          <div><dt class="stencil">10/10</dt><dd>Paper 2 questions covered in class before CAPF AC 2026</dd></div>
+        </dl>
         <h3 class="mentor-sub" data-reveal>Paper 2 mentors</h3>
         <ul class="mentors" data-reveal>
-          <li><b>Mohit Sir</b>IIT Kharagpur. UPSC CSE Mains 2026 and a CAPF AC interview.</li>
-          <li><b>Pearl Khare</b>IIT Gandhinagar. 162 marks in CAPF AC 2026 Paper 1; cleared CDS multiple times.</li>
+          <li><b>Mohit Sir</b><span>IIT Kharagpur. UPSC CSE Mains 2026 and a CAPF AC interview.</span></li>
+          <li><b>Pearl Khare</b><span>IIT Gandhinagar. 162 marks in CAPF AC 2026 Paper 1; cleared CDS multiple times.</span></li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- Practice -->
-  <section class="section practice" id="practice">
-    <div class="wrap practice-grid">
-      <div class="practice-copy">
+  <!-- Practice platform -->
+  <section class="section practice topo" id="practice">
+    <div class="wrap">
+      <div class="head">
         <h2 data-reveal>Practice that remembers what you’ve done</h2>
-        <p class="lead" data-reveal>
-          MCQs, every PYQ and full-length tests, sorted by year, exam, subject and chapter. Answer a question once and it stays marked as attempted everywhere it appears.
-        </p>
-        <ul class="ticks">
-          <li data-reveal>Sectional and full-length tests, timed or untimed</li>
-          <li data-reveal>Bookmarks and a list of every question you got wrong</li>
-          <li data-reveal>All-India and state rankings after every test</li>
-          <li data-reveal>One-on-one duels against other aspirants</li>
-        </ul>
-        <div class="practice-cta" data-reveal>
-          <a class="btn btn-navy" href={site.practiceUrl}>Start free for 3 days <span class="arrow">→</span></a>
-          <p class="small">Invite a friend and get more free days. Batch students log in with the number they used on Classplus.</p>
+        <div class="p-head-cta" data-reveal>
+          <p class="lead">Free for everyone while it is being built. Batch students keep full access when sign-in arrives.</p>
+          <a class="btn btn-yellow" href={site.practiceUrl}>Open the platform <span class="arrow">→</span></a>
         </div>
       </div>
-      <div class="practice-visual" data-reveal>
-        <div class="practice-backdrop" aria-hidden="true"></div>
-        <PracticeMock class="practice-phone" />
+
+      <div class="showcase" data-showcase>
+        <div class="sc-tabs" role="tablist" aria-label="Platform screens">
+          {screens.map((s, i) => (
+            <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`sc-${s.id}`} data-sc-tab={s.id}>
+              <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+              <b>{s.label}</b>
+              <span class="sc-text">{s.text}</span>
+            </button>
+          ))}
+        </div>
+        <div class="sc-stage" data-reveal>
+          <div class="browser">
+            <div class="browser-bar"><i></i><i></i><i></i><span class="mono">incredibleabhishek.com/practice</span></div>
+            <div class="browser-screen">
+              {screens.map((s, i) => (
+                <div class="sc-shot" id={`sc-${s.id}`} role="tabpanel" data-sc-shot={s.id} hidden={i !== 0}>
+                  <Image src={s.img} alt={`${s.label} screen of the practice platform`} widths={[700, 1100, 1600]} sizes="(max-width: 1000px) 100vw, 780px" loading={i === 0 ? 'eager' : 'lazy'} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="phone" data-phone>
+            <Image src={shotPhone} alt="The command centre on a phone" widths={[240, 480]} sizes="220px" />
+          </div>
+        </div>
+      </div>
+
+      <ul class="feat-grid">
+        {features.map(([t, d]) => (
+          <li data-reveal><b>{t}</b><span>{d}</span></li>
+        ))}
+      </ul>
+
+      <div class="ladder" data-ladder>
+        <p class="ladder-cap"><b>Thirteen ranks.</b> Every question you cover earns XP, from Constable to Director General.</p>
+        <ol>
+          {ranks.map((r) => (
+            <li class={r.id === 'ac' ? 'gz' : ''}>
+              {r.src && <img src={r.src} alt="" width="44" height="44" loading="lazy" />}
+              <span>{r.name}</span>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   </section>
@@ -203,7 +349,7 @@ const thumb = (id: string) => ytThumbs[`../assets/youtube/${id}.jpg`]?.default;
           {reviews.map((r) => (
             <figure class="review" data-reveal>
               <blockquote>{r.quote}</blockquote>
-              <figcaption><b>{r.name}</b>{r.detail}</figcaption>
+              <figcaption><b>{r.name}</b><span class="mono">{r.detail}</span></figcaption>
             </figure>
           ))}
         </div>
@@ -230,8 +376,8 @@ const thumb = (id: string) => ytThumbs[`../assets/youtube/${id}.jpg`]?.default;
             <li data-reveal>
               <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener">
                 <span class="video-thumb">
-                  {t && <Image src={t} alt="" widths={[320, 640]} sizes="(max-width: 700px) 100vw, 290px" />}
-                  <svg viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.7C55.2.3 34 .3 34 .3S12.8.3 7.5 1.7a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3Z" fill="#e0342b" /><path d="M27 34V14l18 10-18 10Z" fill="#fff" /></svg>
+                  {t && <Image src={t} alt="" widths={[320, 640]} sizes="(max-width: 700px) 100vw, 300px" />}
+                  <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>
                 </span>
                 <span class="video-title">{v.title}</span>
               </a>
@@ -258,11 +404,19 @@ const thumb = (id: string) => ytThumbs[`../assets/youtube/${id}.jpg`]?.default;
   </section>
 
   <!-- Closing -->
-  <section class="closing">
+  <section class="closing topo">
     <div class="wrap closing-inner" data-reveal>
-      <h2>CAPF AC 2027 is on 4 July.</h2>
+      <div>
+        <h2>CAPF AC 2027 is on 4 July.</h2>
+        <div class="clock" data-countdown={EXAM_DATE} aria-label="Time left to the exam">
+          <div><b class="stencil" data-cd="d">—</b><span>days</span></div>
+          <div><b class="stencil" data-cd="h">—</b><span>hours</span></div>
+          <div><b class="stencil" data-cd="m">—</b><span>minutes</span></div>
+          <div><b class="stencil" data-cd="s">—</b><span>seconds</span></div>
+        </div>
+      </div>
       <div class="closing-ctas">
-        <a class="btn btn-yellow" href="#courses">See the batches</a>
+        <a class="btn btn-yellow" href="#courses">See the batches <span class="arrow">→</span></a>
         <a class="btn btn-line on-dark" href={site.telegram}>Join the Telegram channel</a>
       </div>
     </div>
@@ -271,192 +425,279 @@ const thumb = (id: string) => ytThumbs[`../assets/youtube/${id}.jpg`]?.default;
 
 <style>
   /* Hero */
-  .hero {
-    background:
-      radial-gradient(70% 60% at 85% 10%, rgba(42, 92, 240, 0.35), transparent 60%),
-      radial-gradient(50% 50% at 0% 100%, rgba(42, 92, 240, 0.18), transparent 60%),
-      var(--navy-900);
-    color: #fff;
-    padding: clamp(56px, 7vw, 96px) 0 clamp(64px, 8vw, 110px);
-    overflow: hidden;
-  }
-  .hero-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: clamp(40px, 5vw, 72px); align-items: center; }
-  .hero-grid > *, .voice-grid > *, .mentor-grid > *, .practice-grid > * { min-width: 0; }
-  .hero h1 { font-size: clamp(2.7rem, 5.2vw, 4.6rem); }
-  .hero .lead { color: rgba(255, 255, 255, 0.74); margin-top: 22px; }
-  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
-  .proof {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin: 48px 0 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .proof div { padding: 18px 16px 0 0; }
-  .proof div + div { padding-left: 16px; border-left: 1px solid rgba(255, 255, 255, 0.14); }
-  .proof dt { font-family: var(--display); font-stretch: 82%; font-weight: 800; font-size: 30px; line-height: 1; color: var(--yellow); }
-  .proof dd { margin: 8px 0 0; font-size: 13.5px; line-height: 1.4; color: rgba(255, 255, 255, 0.65); }
-  .hero-player { max-width: 560px; justify-self: end; width: 100%; }
+  .hero { position: relative; background: var(--ink-900); color: #fff; padding: clamp(56px, 7vw, 96px) 0 0; overflow: hidden; --topo: var(--topo-hero); --topo-color: var(--brass); --topo-opacity: 0.18; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(40px, 5vw, 80px); align-items: center; }
+  .hero-grid > *, .voice-grid > *, .mentor-grid > *, .showcase > * { min-width: 0; }
+  .hero h1 { font-size: clamp(3.1rem, 6.4vw, 6.1rem); }
+  .hero .hl { color: var(--brass); }
+  .hero .lead { color: rgba(255, 255, 255, 0.74); margin-top: 24px; }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
+  .hero-player { max-width: 580px; justify-self: end; width: 100%; }
+  .frame { padding: 14px; color: var(--brass); }
+  .frame-cap { margin-top: 10px; padding-left: 14px; font: 400 12px var(--mono-f); letter-spacing: 0.03em; color: rgba(255, 255, 255, 0.5); }
+  .brief { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; margin: clamp(48px, 6vw, 80px) 0 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+  .brief > div { padding: 24px 20px 34px 0; }
+  .brief > div + div { padding-left: 22px; border-left: 1px solid rgba(255, 255, 255, 0.12); }
+  .brief dt { display: flex; align-items: baseline; gap: 10px; }
+  .brief .stencil { font-size: clamp(36px, 4vw, 52px); line-height: 0.9; color: #fff; }
+  .brief .cd .stencil { color: var(--brass); font-size: clamp(48px, 5.5vw, 72px); }
+  .brief .unit { font: 500 13px var(--mono-f); text-transform: uppercase; letter-spacing: 0.08em; color: var(--brass-300); }
+  .brief dd { margin: 10px 0 0; font-size: 14px; line-height: 1.4; color: rgba(255, 255, 255, 0.62); max-width: 20em; }
 
-  /* Courses */
-  .course-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-  .course {
-    display: flex;
-    flex-direction: column;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    transition: box-shadow 0.25s, transform 0.25s;
-  }
-  .course:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
-  .course-media { display: block; aspect-ratio: 1448 / 1086; background: var(--navy-900); overflow: hidden; }
-  .course-media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
-  .course:hover .course-media :global(img) { transform: scale(1.02); }
-  .course-body { padding: clamp(22px, 2.6vw, 32px); display: flex; flex-direction: column; gap: 10px; flex: 1; }
-  .course h3 { font-size: clamp(1.6rem, 2.4vw, 2rem); }
-  .course h3 a { text-decoration: none; }
-  .course-for { font-size: 14px; font-weight: 600; color: var(--blue); }
-  .course-sum { color: var(--ink-2); }
-  .course-facts { display: flex; gap: 20px; list-style: none; margin: 6px 0 14px; padding: 0; font-size: 14px; color: var(--ink-3); }
-  .course-facts b { color: var(--ink); font-weight: 600; }
-  .course-foot { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .course-actions { display: flex; gap: 8px; }
-  .price { font-family: var(--display); font-stretch: 82%; font-size: 30px; font-weight: 800; }
-  .price s { font-family: var(--body); font-size: 15px; font-weight: 400; color: var(--ink-3); margin-left: 6px; }
+  /* Exam */
+  .stages-wrap { position: relative; }
+  .stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+  .stage-line { position: absolute; left: 33px; right: 0; top: 33px; height: 2px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 12px); }
+  .stage-line i { display: block; height: 100%; background: var(--olive-700); transform-origin: left; }
+  .stage { position: relative; display: flex; flex-direction: column; gap: 10px; }
+  .stage-n { position: relative; width: 66px; height: 66px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); border: 2px solid var(--olive-700); color: var(--olive-700); font-size: 28px; margin-bottom: 8px; }
+  .stage h3 { font-size: 1.55rem; text-transform: uppercase; }
+  .stage-what { font-size: 14.5px; color: var(--ink-2); min-height: 3em; }
+  .stage-marks { display: flex; align-items: baseline; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .stage-marks b { font-size: 40px; line-height: 0.9; }
+  .stage-marks span { font: 500 11.5px var(--mono-f); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+  .stage ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
+  .stage ul li { padding-left: 14px; position: relative; }
+  .stage ul li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 6px; height: 2px; background: var(--brass); }
+  .merit { margin: clamp(40px, 5vw, 64px) 0 0; }
+  .merit figcaption { font: 500 12.5px var(--mono-f); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 12px; }
+  .merit-bar { display: flex; gap: 2px; height: 64px; }
+  .merit-bar .seg { display: flex; flex-direction: column; justify-content: center; padding: 0 16px; color: #fff; font-size: 13.5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .merit-bar .seg:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .merit-bar .seg:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  .merit-bar b { font: 800 24px/1 var(--f-stencil); }
+  .merit-bar .s0 { background: var(--ink-900); }
+  .merit-bar .s1 { background: var(--olive-700); }
+  .merit-bar .s2 { background: var(--brass-700); }
 
-  /* Arjuna */
+  /* Forces */
+  .forces { background: var(--ink-950); color: #fff; --topo: var(--topo-band); --topo-color: var(--olive-500); --topo-opacity: 0.25; }
+  .forces .lead { color: rgba(255, 255, 255, 0.68); }
+  .force-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-lg); overflow: hidden; }
+  .force { display: flex; flex-direction: column; gap: 8px; padding: 26px 22px 24px; background: var(--ink-950); transition: background 0.3s; }
+  .force:hover { background: var(--ink-900); }
+  .force :global(.glyph) { color: var(--brass); margin-bottom: 14px; }
+  .force b { font-size: 46px; line-height: 0.9; }
+  .force-name { font-weight: 600; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
+  .force p { font-size: 14px; color: rgba(255, 255, 255, 0.6); }
+  .force-year { margin-top: auto; padding-top: 14px; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass-300); }
+
+  /* Courses as files */
+  .course-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+  .dossier { position: relative; display: flex; flex-direction: column; padding-top: 31px; }
+  .tab { position: absolute; top: 0; left: 0; height: 32px; padding: 9px 18px 0; background: var(--card); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--olive-700); z-index: 1; }
+  .dossier-body { flex: 1; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 0 var(--radius-lg) var(--radius-lg) var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); transition: transform 0.3s, box-shadow 0.3s; }
+  .dossier:hover .dossier-body { transform: translateY(-4px); box-shadow: 0 2px 6px rgba(11, 21, 48, 0.08), 0 22px 50px rgba(11, 21, 48, 0.14); }
+  .cover { display: block; aspect-ratio: 1448 / 1086; background: var(--ink-900); overflow: hidden; border-bottom: 1px solid var(--line); }
+  .cover :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+  .dossier:hover .cover :global(img) { transform: scale(1.025); }
+  .d-copy { padding: clamp(22px, 2.6vw, 30px); display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .d-copy h3 { font-size: clamp(2rem, 3vw, 2.6rem); text-transform: uppercase; }
+  .d-copy h3 a { text-decoration: none; }
+  .d-for { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--olive-700); }
+  .d-sum { color: var(--ink-2); }
+  .d-facts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 10px 0 6px; border: 1px solid var(--line); border-radius: var(--radius); }
+  .d-facts div { padding: 10px 12px; }
+  .d-facts div + div { border-left: 1px solid var(--line); }
+  .d-facts dt { font: 500 10.5px var(--mono-f); text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-3); }
+  .d-facts dd { margin: 4px 0 0; font-size: 24px; line-height: 1; }
+  .d-foot { margin-top: auto; padding-top: 18px; border-top: 1px dashed var(--line-strong); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .d-actions { display: flex; gap: 8px; }
+  .price b { font-size: 34px; }
+  .price .rs { font: 500 0.7em var(--body); margin-right: 2px; vertical-align: 0.12em; }
+  .price s { font-size: 15px; color: var(--ink-3); margin-left: 4px; }
+
+  /* Arjuna folder */
   .arjuna { padding: 0 0 clamp(80px, 10vw, 128px); }
-  .arjuna-inner {
-    background:
-      radial-gradient(60% 120% at 100% 0%, rgba(255, 197, 49, 0.16), transparent 60%),
-      var(--navy-900);
-    color: #fff;
-    border-radius: var(--radius-lg);
-    padding: clamp(32px, 5vw, 56px);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 32px;
-    flex-wrap: wrap;
+  .folder { position: relative; padding-top: 34px; }
+  .folder-tab { position: absolute; top: 0; left: 28px; height: 36px; padding: 11px 22px 0; background: #cdb98a; border-radius: 8px 8px 0 0; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #4a3d1e; }
+  .folder-body {
+    position: relative; overflow: hidden;
+    display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center;
+    padding: clamp(32px, 5vw, 60px);
+    background: linear-gradient(160deg, #d8c697, #cbb683);
+    border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+    color: #2e2611;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--shadow);
   }
-  .arjuna h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
-  .arjuna p { margin-top: 12px; color: rgba(255, 255, 255, 0.72); max-width: 34em; }
-  .arjuna-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .folder-body::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(74, 61, 30, 0.05) 0 1px, transparent 1px 4px); pointer-events: none; }
+  .folder h2 { font-size: clamp(2.8rem, 6vw, 5rem); color: #231d0c; }
+  .f-lead { margin-top: 12px; font-size: 1.1rem; max-width: 30em; }
+  .redact { margin: 22px 0 0; display: grid; gap: 10px; font-family: var(--mono-f); font-size: 14px; }
+  .redact div { display: flex; gap: 16px; align-items: center; }
+  .redact dt { width: 70px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; opacity: 0.7; }
+  .redact dd { margin: 0; }
+  .redact i { display: block; height: 16px; background: #1b160a; }
+  .f-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .f-ctas .btn-line { border-color: rgba(46, 38, 17, 0.35); color: #2e2611; }
+  .stamp {
+    display: grid; justify-items: center; gap: 4px; margin-right: clamp(0px, 3vw, 40px);
+    padding: 14px 26px; border: 4px double #a3271d; border-radius: 6px; color: #a3271d;
+    font: 800 clamp(34px, 4vw, 52px)/1 var(--f-stencil); text-transform: uppercase; letter-spacing: 0.06em;
+    transform: rotate(-9deg); mix-blend-mode: multiply; opacity: 0.88;
+  }
+  .stamp small { font: 600 12px var(--mono-f); letter-spacing: 0.18em; }
 
   /* Gallery */
   .classes { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; }
   .gallery { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .gallery::-webkit-scrollbar { display: none; }
-  .gallery-track {
-    display: flex;
-    gap: 20px;
-    list-style: none;
-    margin: 0;
-    padding: 0 var(--gutter);
-    padding-left: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
-    width: max-content;
-  }
+  .gallery-track { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0 var(--gutter); padding-left: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter))); width: max-content; }
   .gallery-track li { scroll-snap-align: start; }
   .gallery figure { margin: 0; }
-  .gallery :global(img) { height: min(460px, 62vh); width: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); background: #fff; }
+  .gallery :global(img) { height: min(460px, 62vh); width: auto; border-radius: 4px; border: 1px solid var(--line); box-shadow: var(--shadow); background: #fff; }
   .gallery figcaption { margin-top: 14px; font-size: 14px; color: var(--ink-2); max-width: 300px; }
-  .gallery figcaption b { display: block; color: var(--blue); font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .gallery figcaption .mono { display: block; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--olive-700); margin-bottom: 4px; }
 
   /* Mentor */
   .mentor-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(40px, 6vw, 96px); align-items: center; }
-  .mentor-photo { border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 4 / 5; background: var(--navy-900); }
-  .mentor-photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+  .mentor-photo { position: relative; padding: 14px; color: var(--olive-700); }
+  .mentor-photo :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; border-radius: 4px; }
+  .mentor-photo .tag { position: absolute; left: 28px; bottom: 28px; padding: 6px 10px; background: var(--ink-900); color: #fff; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 3px; }
   .mentor-copy .lead { margin-top: 18px; }
-  .result { display: flex; gap: 20px; align-items: center; margin-top: 32px; padding: 20px 22px; background: var(--blue-soft); border-radius: var(--radius); }
-  .result b { font-family: var(--display); font-stretch: 82%; font-weight: 800; font-size: 34px; line-height: 1; color: var(--navy-900); flex: none; }
-  .result p { color: var(--ink-2); font-size: 15px; }
-  .mentor-sub { font-size: 1.1rem; margin-top: 36px; }
+  .m-stats { display: grid; grid-template-columns: 0.7fr 1fr 1fr; margin: 32px 0 0; border-top: 2px solid var(--ink); }
+  .m-stats div { padding: 16px 16px 0 0; }
+  .m-stats div + div { padding-left: 16px; border-left: 1px solid var(--line); }
+  .m-stats dt { font-size: 44px; line-height: 0.9; color: var(--olive-700); }
+  .m-stats dd { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+  .mentor-sub { font-size: 1.3rem; text-transform: uppercase; margin-top: 40px; }
   .mentors { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
-  .mentors li { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 15.5px; }
-  .mentors b { color: var(--ink); margin-right: 10px; }
+  .mentors li { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 15.5px; }
+  .mentors b { color: var(--ink); }
 
   /* Practice */
-  .practice { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .practice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 7vw, 110px); align-items: center; }
-  .practice-copy .lead { margin-top: 18px; }
-  .practice-visual { position: relative; display: grid; place-items: center; padding: 40px 0; }
-  .practice-backdrop {
-    position: absolute;
-    inset: 12% 0;
-    border-radius: 24px;
-    background:
-      radial-gradient(70% 60% at 80% 10%, rgba(42, 92, 240, 0.45), transparent 70%),
-      var(--navy-900);
-  }
-  .practice-visual :global(.practice-phone) { position: relative; }
-  .ticks { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; }
-  .ticks li { position: relative; padding-left: 30px; font-weight: 500; }
-  .ticks li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 5px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--navy-900) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4L18 8.5' fill='none' stroke='%23ffc531' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
-  }
-  .practice-cta { margin-top: 32px; display: grid; gap: 14px; justify-items: start; }
-  .small { font-size: 14px; color: var(--ink-3); max-width: 30em; }
+  .practice { background: var(--ink-900); color: #fff; overflow: hidden; --topo: var(--topo-hero); --topo-color: var(--brass); --topo-opacity: 0.1; }
+  .practice h2 { max-width: 12em; }
+  .p-head-cta { display: grid; gap: 16px; justify-items: start; max-width: 26em; }
+  .p-head-cta .lead { color: rgba(255, 255, 255, 0.68); }
+  .showcase { display: grid; grid-template-columns: 300px 1fr; gap: clamp(24px, 4vw, 48px); align-items: start; }
+  .sc-tabs { display: grid; gap: 4px; }
+  .sc-tabs button { display: grid; grid-template-columns: 30px 1fr; gap: 2px 10px; text-align: left; padding: 14px 16px; border: 0; border-left: 2px solid rgba(255, 255, 255, 0.12); background: transparent; color: rgba(255, 255, 255, 0.6); font: inherit; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .sc-tabs button:hover { color: #fff; }
+  .sc-tabs button .mono { font-size: 11.5px; padding-top: 5px; color: var(--brass); }
+  .sc-tabs button b { font: 800 22px/1.2 var(--display); text-transform: uppercase; letter-spacing: 0.01em; }
+  .sc-text { grid-column: 2; font-size: 14px; line-height: 1.5; display: none; color: rgba(255, 255, 255, 0.7); }
+  .sc-tabs button[aria-selected='true'] { border-left-color: var(--brass); background: rgba(255, 255, 255, 0.05); color: #fff; }
+  .sc-tabs button[aria-selected='true'] .sc-text { display: block; margin-top: 4px; }
+  .sc-stage { position: relative; padding-bottom: 40px; }
+  .browser { border-radius: 10px; overflow: hidden; background: #fff; box-shadow: var(--shadow-lg); border: 1px solid rgba(255, 255, 255, 0.12); }
+  .browser-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; background: #e9e5da; }
+  .browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: #c8c2b2; }
+  .browser-bar span { margin-left: 12px; font-size: 11.5px; color: #6c6a62; }
+  .browser-screen { aspect-ratio: 1360 / 860; overflow: hidden; background: var(--parchment); }
+  .sc-shot :global(img) { width: 100%; height: auto; }
+  .phone { position: absolute; right: -14px; bottom: -10px; width: clamp(130px, 17vw, 200px); padding: 7px; background: #05070d; border-radius: 26px; box-shadow: var(--shadow-lg); }
+  .phone :global(img) { border-radius: 20px; width: 100%; }
+  .feat-grid { list-style: none; margin: clamp(48px, 6vw, 80px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255, 255, 255, 0.14); }
+  .feat-grid li { display: grid; align-content: start; gap: 6px; padding: 22px 22px 22px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+  .feat-grid li:not(:nth-child(4n + 1)) { padding-left: 22px; border-left: 1px solid rgba(255, 255, 255, 0.1); }
+  .feat-grid b { font: 800 20px/1.1 var(--display); text-transform: uppercase; letter-spacing: 0.01em; }
+  .feat-grid span { font-size: 14px; color: rgba(255, 255, 255, 0.62); }
+  .ladder { margin-top: clamp(48px, 6vw, 72px); }
+  .ladder-cap { color: rgba(255, 255, 255, 0.68); margin-bottom: 18px; }
+  .ladder-cap b { color: #fff; }
+  .ladder ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; }
+  .ladder li { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 4px 12px; border-radius: var(--radius); text-align: center; transition: background 0.2s; }
+  .ladder li:hover { background: rgba(255, 255, 255, 0.06); }
+  .ladder li img { width: 44px; height: 44px; }
+  .ladder li span { font: 500 10px/1.3 var(--mono-f); letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+  .ladder li.gz { background: rgba(201, 162, 74, 0.12); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.5); }
+  .ladder li.gz span { color: var(--brass-300); }
 
   /* Students */
   .voice-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
   .reviews { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .review { margin: 0; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
-  .review blockquote { margin: 0; font-size: 16px; line-height: 1.55; }
-  .review blockquote::before { content: '“'; display: block; font-family: var(--display); font-size: 44px; line-height: 0.6; color: var(--yellow); margin-bottom: 8px; }
-  .review figcaption { font-size: 14px; color: var(--ink-3); }
-  .review figcaption b { display: block; color: var(--ink); font-weight: 600; }
+  .review { margin: 0; padding: 26px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+  .review blockquote { margin: 0; font-size: 16px; line-height: 1.6; }
+  .review blockquote::before { content: '“'; display: block; font: 800 64px/0.6 var(--display); color: var(--brass); margin: 10px 0 6px; }
+  .review figcaption { display: grid; gap: 2px; padding-top: 14px; border-top: 1px dashed var(--line-strong); font-size: 14px; }
+  .review figcaption b { font-weight: 600; }
+  .review figcaption .mono { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
   .messages { display: grid; gap: 12px; }
-  .messages :global(img) { width: 100%; border-radius: 14px; }
+  .messages :global(img) { width: 100%; border-radius: var(--radius-lg); }
 
   /* Videos */
   .videos { background: var(--card); border-top: 1px solid var(--line); }
-  .video-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .video-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
   .video-grid a { text-decoration: none; display: grid; gap: 12px; }
-  .video-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--navy-900); }
+  .video-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--ink-900); }
   .video-thumb :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
-  .video-thumb svg { position: absolute; left: 50%; top: 50%; width: 52px; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.25s; }
+  .play { position: absolute; left: 12px; bottom: 12px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--brass); color: var(--ink-950); transition: transform 0.25s; }
+  .play svg { width: 18px; height: 18px; }
   .video-grid a:hover .video-thumb :global(img) { transform: scale(1.04); }
-  .video-grid a:hover .video-thumb svg { opacity: 1; }
+  .video-grid a:hover .play { transform: scale(1.12); }
   .video-title { font-weight: 600; font-size: 15.5px; line-height: 1.4; }
 
   /* FAQ */
   .faq-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; }
-  .faq-list { border-top: 1px solid var(--line-strong); }
+  .faq-list { border-top: 2px solid var(--ink); }
   details { border-bottom: 1px solid var(--line); }
-  summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; font-weight: 600; font-size: 1.08rem; position: relative; }
+  summary { list-style: none; cursor: pointer; padding: 22px 44px 22px 0; font-weight: 600; font-size: 1.08rem; position: relative; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: ''; position: absolute; right: 6px; top: 50%; width: 10px; height: 10px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: translateY(-70%) rotate(45deg); transition: transform 0.25s; }
-  details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
-  details p { padding: 0 40px 24px 0; color: var(--ink-2); }
+  summary::after { content: '+'; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font: 400 28px var(--mono-f); color: var(--olive-700); transition: transform 0.25s; }
+  details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+  details p { padding: 0 44px 24px 0; color: var(--ink-2); }
 
   /* Closing */
-  .closing { background: var(--navy-900); color: #fff; padding: clamp(72px, 9vw, 112px) 0; }
-  .closing-inner { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; }
+  .closing { background: var(--ink-950); color: #fff; padding: clamp(72px, 9vw, 120px) 0; --topo: var(--topo-band); --topo-color: var(--brass); --topo-opacity: 0.12; }
+  .closing-inner { display: flex; justify-content: space-between; align-items: end; gap: 40px; flex-wrap: wrap; }
+  .clock { display: flex; gap: clamp(18px, 3vw, 36px); margin-top: 26px; }
+  .clock div { display: grid; }
+  .clock b { font-size: clamp(48px, 7vw, 88px); line-height: 0.9; color: var(--brass); font-variant-numeric: tabular-nums; }
+  .clock span { font: 500 12px var(--mono-f); letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); margin-top: 6px; }
   .closing-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
 
+  @media (max-width: 1100px) {
+    .stages { grid-template-columns: repeat(3, 1fr); row-gap: 36px; }
+    .stage-line { display: none; }
+    .force-grid { grid-template-columns: repeat(3, 1fr); }
+    .ladder ol { grid-template-columns: repeat(7, 1fr); }
+    .feat-grid { grid-template-columns: repeat(2, 1fr); }
+    .feat-grid li:not(:nth-child(4n + 1)) { padding-left: 0; border-left: 0; }
+    .feat-grid li:nth-child(2n) { padding-left: 22px; border-left: 1px solid rgba(255, 255, 255, 0.1); }
+  }
   @media (max-width: 1000px) {
-    .hero-grid, .mentor-grid, .practice-grid, .faq-grid, .voice-grid { grid-template-columns: 1fr; }
-    .hero-player { justify-self: stretch; max-width: 620px; }
+    .hero-grid, .mentor-grid, .faq-grid, .voice-grid, .showcase { grid-template-columns: 1fr; }
+    .hero-player { justify-self: stretch; max-width: 640px; }
+    .brief { grid-template-columns: 1fr 1fr; }
+    .brief > div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .brief > div { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
     .video-grid { grid-template-columns: 1fr 1fr; }
-    .mentor-photo { max-width: 380px; }
+    .mentor-photo { max-width: 400px; }
+    .sc-tabs { grid-template-columns: repeat(5, minmax(140px, 1fr)); overflow-x: auto; scrollbar-width: none; }
+    .sc-tabs button { border-left: 0; border-top: 2px solid rgba(255, 255, 255, 0.12); }
+    .sc-tabs button[aria-selected='true'] { border-top-color: var(--brass); }
+    .sc-tabs button[aria-selected='true'] .sc-text { display: none; }
   }
   @media (max-width: 760px) {
     .course-grid, .reviews { grid-template-columns: 1fr; }
-    .proof { grid-template-columns: 1fr; }
-    .proof div, .proof div + div { padding: 14px 0; border-left: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: baseline; gap: 14px; }
-    .proof dd { margin: 0; }
-    .proof dt { font-size: 26px; min-width: 88px; }
+    .stages { grid-template-columns: 1fr 1fr; }
+    .force-grid { grid-template-columns: 1fr 1fr; }
+    .force:last-child { grid-column: 1 / -1; }
+    .d-facts { grid-template-columns: 1fr 1fr; }
+    .d-facts div:nth-child(3) { border-left: 0; }
+    .d-facts div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .folder-body { grid-template-columns: 1fr; }
+    .stamp { order: -1; justify-self: end; padding: 8px 14px; font-size: 26px; margin: -8px -4px -10px 0; }
+    .stamp small { font-size: 8.5px; letter-spacing: 0.12em; }
+    .m-stats { grid-template-columns: 1fr; }
+    .m-stats div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); margin-top: 14px; }
+    .mentors li { grid-template-columns: 1fr; gap: 2px; }
+    .merit-bar { height: 76px; }
+    .merit-bar .seg { padding: 0 10px; font-size: 11.5px; white-space: normal; }
+    .ladder ol { grid-template-columns: repeat(13, 72px); overflow-x: auto; scrollbar-width: none; }
+    .feat-grid { grid-template-columns: 1fr; }
+    .feat-grid li:nth-child(2n) { padding-left: 0; border-left: 0; }
+    .phone { width: 104px; right: -6px; bottom: -4px; border-radius: 18px; padding: 5px; }
+    .phone :global(img) { border-radius: 14px; }
+    .clock b { font-size: 44px; }
   }
   @media (max-width: 520px) {
+    .brief { grid-template-columns: 1fr; }
+    .brief > div, .brief > div + div { padding: 16px 0; border-left: 0; }
+    .stages { grid-template-columns: 1fr; }
     .video-grid { grid-template-columns: 1fr; }
-    .course-actions { width: 100%; }
-    .course-actions .btn { flex: 1; }
+    .d-actions { width: 100%; }
+    .d-actions .btn { flex: 1; }
   }
 </style>

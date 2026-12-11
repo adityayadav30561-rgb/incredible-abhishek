@@ -207,7 +207,7 @@ export const faqs = [
   },
   {
     q: 'What is the practice platform?',
-    a: 'A separate site with MCQs, PYQs, sectional and full-length tests, sorted by year, subject and chapter. Students of the paid batches get full access. Anyone else can sign up and use it free for three days, and earn more free days by inviting friends.',
+    a: 'A separate site with MCQs, PYQs, sectional and full-length tests sorted by year, subject and chapter, plus spaced revision, a Paper 2 writing lab and duels. It is free for everyone while it is being built. When sign-in arrives, students of the paid batches get full access and everyone else gets a three-day trial, extended by inviting friends.',
   },
   {
     q: 'I have a question about a batch.',
@@ -216,3 +216,51 @@ export const faqs = [
 ];
 
 export const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
+
+/** CAPF AC 2027 written exam, 10 am IST. Check against the UPSC calendar each year. */
+export const EXAM_DATE = '2027-07-04T10:00:00+05:30';
+
+/** The stages of the exam, from the UPSC CAPF (AC) notice. */
+export const exam: { name: string; what: string; marks: number | 'qualifying'; time?: string; points: string[] }[] = [
+  {
+    name: 'Paper 1',
+    what: 'General Ability and Intelligence',
+    marks: 250,
+    time: '2 hours',
+    points: ['125 objective questions', 'A third of the marks cut for a wrong answer', 'Polity, economy, history, geography, science, current events and reasoning', 'In English and Hindi'],
+  },
+  {
+    name: 'Paper 2',
+    what: 'General Studies, Essay and Comprehension',
+    marks: 200,
+    time: '3 hours',
+    points: ['Part A: essays, in English or Hindi', 'Part B: précis, comprehension, reports and arguments, in English', 'Checked only for those who clear the Paper 1 cut-off'],
+  },
+  {
+    name: 'Physical tests',
+    what: 'Physical Standards and Physical Efficiency Tests',
+    marks: 'qualifying',
+    points: ['Men: 100 m in 16 s, 800 m in 3 min 45 s, long jump 3.5 m, shot put (7.26 kg) 4.5 m', 'Women: 100 m in 18 s, 800 m in 4 min 45 s, long jump 3 m'],
+  },
+  {
+    name: 'Medical',
+    what: 'Medical Standards Test',
+    marks: 'qualifying',
+    points: ['Height, chest, eyesight and general fitness to CAPF standards', 'Review board if you are declared unfit'],
+  },
+  {
+    name: 'Interview',
+    what: 'Personality Test',
+    marks: 150,
+    points: ['Leadership, judgement and suitability for the forces', 'Interview marks are added to Papers 1 and 2 for the final list'],
+  },
+];
+
+/** The five Central Armed Police Forces that recruit Assistant Commandants through this exam. */
+export const forces: { id: 'bsf' | 'crpf' | 'cisf' | 'itbp' | 'ssb'; abbr: string; name: string; guards: string; raised: number }[] = [
+  { id: 'bsf', abbr: 'BSF', name: 'Border Security Force', guards: 'India’s land borders with Pakistan and Bangladesh.', raised: 1965 },
+  { id: 'crpf', abbr: 'CRPF', name: 'Central Reserve Police Force', guards: 'Internal security, counter-insurgency, and law and order during elections.', raised: 1939 },
+  { id: 'cisf', abbr: 'CISF', name: 'Central Industrial Security Force', guards: 'Airports, metros, ports, power plants and government industry.', raised: 1969 },
+  { id: 'itbp', abbr: 'ITBP', name: 'Indo-Tibetan Border Police', guards: 'The border with China, across the high Himalaya.', raised: 1962 },
+  { id: 'ssb', abbr: 'SSB', name: 'Sashastra Seema Bal', guards: 'The open borders with Nepal and Bhutan.', raised: 1963 },
+];

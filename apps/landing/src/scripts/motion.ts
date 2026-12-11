@@ -25,13 +25,87 @@ for (const el of $$('[data-clock-down]')) {
 /* Motion. Skipped entirely for people who ask for reduced motion. */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* Countdown to the exam, in every [data-countdown] block. */
+const countdowns = $$('[data-countdown]');
+if (countdowns.length) {
+  const tick = () => {
+    for (const el of countdowns) {
+      const left = Math.max(0, new Date(el.dataset.countdown!).getTime() - Date.now());
+      const parts: Record<string, number> = {
+        d: Math.floor(left / 864e5),
+        h: Math.floor(left / 36e5) % 24,
+        m: Math.floor(left / 6e4) % 60,
+        s: Math.floor(left / 1e3) % 60,
+      };
+      for (const out of $$('[data-cd]', el)) {
+        const k = out.dataset.cd!;
+        out.textContent = k === 'd' ? String(parts.d) : String(parts[k]).padStart(2, '0');
+      }
+    }
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* Platform screens: tabs switch the screenshot. */
+const showcase = $('[data-showcase]');
+if (showcase) {
+  const tabs = $$<HTMLButtonElement>('[data-sc-tab]', showcase);
+  const select = (id: string) => {
+    for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.scTab === id));
+    for (const shot of $$('[data-sc-shot]', showcase)) {
+      const on = shot.dataset.scShot === id;
+      shot.hidden = !on;
+      if (on && !reduce) gsap.fromTo(shot, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45 });
+    }
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t.dataset.scTab!));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus();
+      select(next.dataset.scTab!);
+    });
+  });
+}
+
 if (!reduce) {
   gsap.registerPlugin(ScrollTrigger);
   gsap.defaults({ ease: 'power3.out', duration: 0.8 });
   hero();
   reveals();
   gallery();
-  practicePhone();
+  stages();
+  arjunaStamp();
+  showcaseMotion();
+}
+
+/** The dashed line through the exam stages fills in as you scroll past it. */
+function stages() {
+  const line = $('[data-stage-line]');
+  if (!line) return;
+  gsap.fromTo(line, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '[data-stages]', start: 'top 75%', end: 'bottom 55%', scrub: 0.5 } });
+}
+
+/** The CLASSIFIED stamp lands on the Arjuna file. */
+function arjunaStamp() {
+  const stamp = $('[data-stamp]');
+  if (!stamp) return;
+  gsap.fromTo(stamp, { scale: 2.4, opacity: 0, rotate: -2 }, {
+    scale: 1, opacity: 0.88, rotate: -9, duration: 0.45, ease: 'power4.in',
+    scrollTrigger: { trigger: stamp, start: 'top 80%', once: true },
+    onComplete: () => { gsap.fromTo('[data-folder]', { x: -3 }, { x: 0, duration: 0.4, ease: 'elastic.out(1, 0.3)' }); },
+  });
+}
+
+function showcaseMotion() {
+  const phone = $('[data-phone]');
+  if (phone) gsap.fromTo(phone, { y: 60 }, { y: -20, ease: 'none', scrollTrigger: { trigger: phone, start: 'top bottom', end: 'bottom top', scrub: true } });
+  const ranks = $$('[data-ladder] li');
+  if (ranks.length) gsap.from(ranks, { y: 18, opacity: 0, stagger: 0.05, duration: 0.5, scrollTrigger: { trigger: '[data-ladder]', start: 'top 85%', once: true } });
 }
 
 function hero() {
@@ -91,27 +165,3 @@ function gallery() {
   });
 }
 
-function practicePhone() {
-  const phone = $('.practice-phone');
-  if (!phone) return;
-  // The answer starts unselected; the timeline picks it, then shows the attempted note and bookmark.
-  const right = $('[data-opt="right"]', phone);
-  const tick = $('.tick', phone);
-  const seen = $('.seen', phone);
-  const bm = $('[data-bookmark] path', phone);
-  right?.classList.remove('right');
-  gsap.set([tick, seen], { autoAlpha: 0 });
-  if (bm) gsap.set(bm, { fill: 'rgba(0,0,0,0)' });
-  const tl = gsap.timeline({ scrollTrigger: { trigger: phone, start: 'top 70%', once: true } });
-  tl.from(phone, { y: 60, rotate: 3, duration: 1.1 })
-    .call(() => right?.classList.add('right'), [], '+=0.3')
-    .fromTo(right, { scale: 0.97 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' }, '<')
-    .to(tick, { autoAlpha: 1, duration: 0.3 }, '<0.1')
-    .fromTo(seen, { y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5 }, '+=0.3');
-  if (bm) tl.to(bm, { fill: '#ffc531', duration: 0.3 }, '+=0.2');
-  gsap.to(phone, {
-    y: -40,
-    ease: 'none',
-    scrollTrigger: { trigger: phone, start: 'top bottom', end: 'bottom top', scrub: true },
-  });
-}

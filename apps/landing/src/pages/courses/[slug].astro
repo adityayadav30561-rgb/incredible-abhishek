@@ -28,7 +28,7 @@ const otherCover = other ? coverFor(other.slug) : undefined;
         )}
       </div>
       <aside class="buy" data-reveal>
-        <span class="price">{inr(course.price)} <s>{inr(course.mrp)}</s></span>
+        <span class="price"><span class="rs">₹</span>{course.price.toLocaleString("en-IN")} <s>{inr(course.mrp)}</s></span>
         <p class="save">You save {inr(course.mrp - course.price)}. Instalments available.</p>
         <dl>
           <div><dt>Access</dt><dd>{course.validity}</dd></div>
@@ -113,11 +113,11 @@ const otherCover = other ? coverFor(other.slug) : undefined;
             <span class="other-for">Also for {other.exam.split(',')[0]}</span>
             <span class="other-title">{other.short}</span>
             <span class="other-sum">{other.summary}</span>
-            <span class="other-price">{inr(other.price)} <span class="arrow">→</span></span>
+            <span class="other-price"><span class="rs">₹</span>{other.price.toLocaleString("en-IN")} <span class="arrow">→</span></span>
           </span>
         </a>
         <p class="practice-note" data-reveal>
-          Not ready to buy? <a href={site.practiceUrl}>Try the practice platform free for 3 days</a>, or watch <a href={site.youtube}>full classes on YouTube</a>.
+          Not ready to buy? <a href={site.practiceUrl}>Try the practice platform free</a>, or watch <a href={site.youtube}>full classes on YouTube</a>.
         </p>
       </div>
     </section>
@@ -147,6 +147,7 @@ const otherCover = other ? coverFor(other.slug) : undefined;
     box-shadow: var(--shadow);
   }
   .price { font-family: var(--display); font-stretch: 82%; font-size: 44px; font-weight: 800; line-height: 1; }
+  .rs { font: 500 0.65em var(--body); margin-right: 2px; vertical-align: 0.15em; }
   .price s { font-family: var(--body); font-size: 17px; font-weight: 400; color: var(--ink-3); margin-left: 8px; }
   .save { font-size: 14px; color: var(--ink-2); margin-top: -8px; }
   dl { margin: 0; display: grid; font-size: 15px; border-top: 1px solid var(--line); }

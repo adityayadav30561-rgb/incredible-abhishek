@@ -2,9 +2,10 @@
 import Logo from './Logo.astro';
 import { site } from '../data/site';
 const links = [
-  { href: '/#courses', label: 'Courses' },
-  { href: '/#arjuna', label: 'Arjuna Batch' },
-  { href: '/#classes', label: 'Inside the classes' },
+  { href: '/#exam', label: 'The exam' },
+  { href: '/#courses', label: 'Batches' },
+  { href: '/#arjuna', label: 'Arjuna' },
+  { href: '/#mentor', label: 'Mentor' },
   { href: site.practiceUrl, label: 'Practice' },
 ];
 ---
@@ -18,7 +19,7 @@ const links = [
     </nav>
     <div class="actions">
       <a class="btn btn-line btn-sm" href={site.webLogin}>Log in</a>
-      <a class="btn btn-navy btn-sm" href="/#courses">Join a batch</a>
+      <a class="btn btn-navy btn-sm" href={site.practiceUrl}>Start practising</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
         <span class="sr-only">Menu</span>
         <i></i><i></i>
@@ -29,7 +30,7 @@ const links = [
     <ul class="wrap">
       {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
       <li class="m-actions">
-        <a class="btn btn-navy" href="/#courses">Join a batch</a>
+        <a class="btn btn-navy" href={site.practiceUrl}>Start practising</a>
         <a class="btn btn-line" href={site.webLogin}>Log in</a>
       </li>
     </ul>
@@ -38,18 +39,18 @@ const links = [
 
 <style>
   .nav {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: rgba(255, 255, 255, 0.86);
-    backdrop-filter: saturate(1.6) blur(14px);
-    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--parchment) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
     border-bottom: 1px solid var(--line);
   }
-  .nav-inner { height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  .links { display: flex; gap: 32px; list-style: none; margin: 0; padding: 0; }
-  .links a { text-decoration: none; font-size: 15px; font-weight: 500; color: var(--ink-2); transition: color 0.2s; }
+  .nav-inner { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .links { display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; }
+  .links a { position: relative; text-decoration: none; font: 500 12.5px var(--mono-f); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); transition: color 0.2s; }
+  .links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--brass); transform: scaleX(0); transform-origin: left; transition: transform 0.25s; }
   .links a:hover { color: var(--ink); }
+  .links a:hover::after { transform: scaleX(1); }
   .actions { display: flex; align-items: center; gap: 10px; }
   .menu-btn { display: none; width: 42px; height: 42px; border: 1px solid var(--line-strong); background: transparent; border-radius: var(--radius); cursor: pointer; position: relative; }
   .menu-btn i { position: absolute; left: 12px; right: 12px; height: 1.5px; background: var(--ink); transition: transform 0.25s; }
@@ -58,13 +59,14 @@ const links = [
   .menu-btn[aria-expanded='true'] i:first-of-type { transform: translateY(4px) rotate(45deg); }
   .menu-btn[aria-expanded='true'] i:last-of-type { transform: translateY(-4px) rotate(-45deg); }
   .mobile ul { list-style: none; margin: 0; padding-top: 4px; padding-bottom: 24px; display: grid; }
-  .mobile a:not(.btn) { display: block; padding: 14px 0; font-family: var(--display); font-stretch: 82%; font-size: 26px; font-weight: 800; text-decoration: none; border-bottom: 1px solid var(--line); }
+  .mobile a:not(.btn) { display: block; padding: 14px 0; font: 800 30px var(--display); text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--line); }
   .m-actions { display: grid; gap: 10px; margin-top: 20px; }
-  @media (max-width: 960px) {
+  @media (max-width: 1020px) {
     nav, .actions > .btn { display: none; }
     .menu-btn { display: block; }
   }
 </style>
+
 
 <script>
   const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]')!;
