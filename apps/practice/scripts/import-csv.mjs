@@ -34,10 +34,11 @@
  * Fixed tests, the same for every student (columns optional):
  *   mock        a number: the row goes into Full Mock <number>, in sheet order
  *   sectional   a number: the row goes into "<Subject> Sectional <number>"
- *   test_title  a title for that mock or sectional, e.g. "Indian Polity Sectional 2: Parliament"
- *   test_topic  yes, if that sectional covers only this row's chapter
- *   minutes     the test's time limit; about a minute a question when empty
- *   video       a link to the test's discussion video
+ *   mock_title, sectional_title      a title, e.g. "Indian Polity Sectional 2: Parliament"
+ *   sectional_topic                  yes, if the sectional covers only this row's chapter
+ *   mock_minutes, sectional_minutes  the time limit; about a minute a question when empty
+ *   mock_video, sectional_video      a link to the test's discussion video
+ * Each only needs filling in once per test, on any of its rows.
  *
  * A row whose id already exists replaces that question, so a corrected sheet can be
  * imported again. Nothing is written if any row has an error.
@@ -168,7 +169,7 @@ for (const file of files) {
       const n = Number(raw);
       if (!(n > 0)) { errors.push(`${where}: ${kind} must be a test number`); continue; }
       const sub = subjects.find((x) => x.id === subject);
-      const topic = kind === 'sectional' && /^y(es)?$/i.test(get('test_topic')) ? chapter : undefined;
+      const topic = kind === 'sectional' && /^y(es)?$/i.test(get('sectional_topic')) ? chapter : undefined;
       const pid = kind === 'mock' ? `mock-${n}` : `sec-${subject}-${n}`;
       let t = tests.get(pid);
       if (!t) {
@@ -181,10 +182,10 @@ for (const file of files) {
         delete t.sample;
         tests.set(pid, t);
       }
-      if (get('test_title')) t.title = get('test_title');
+      if (get(`${kind}_title`)) t.title = get(`${kind}_title`);
       if (topic) t.chapter = topic;
-      if (get('video')) t.video = get('video');
-      if (get('minutes')) t.minutesSet = Number(get('minutes'));
+      if (get(`${kind}_video`)) t.video = get(`${kind}_video`);
+      if (get(`${kind}_minutes`)) t.minutesSet = Number(get(`${kind}_minutes`));
       t.questions.push(id);
     }
     if (index.has(id)) { bank[index.get(id)] = q; replaced++; }

@@ -77,7 +77,8 @@ npm run import:csv -- path/to/questions.csv --drop-samples
 | explanation | optional |
 | mock | optional; a number: the row goes into Full Mock *n*, in sheet order |
 | sectional | optional; a number: the row goes into "*Subject* Sectional *n*" |
-| test_title, test_topic, minutes, video | optional; the mock or sectional's title, `yes` if it covers only the row's chapter, its time limit, and a link to its discussion video |
+| mock_title, mock_minutes, mock_video | optional, once per mock: its title, time limit and discussion video link |
+| sectional_title, sectional_topic, sectional_minutes, sectional_video | optional, once per sectional: the same, plus `yes` in sectional_topic if it covers only that row's chapter |
 
 Nothing is written if any row has a problem; the importer lists every problem with its row number.
 Importing a sheet again replaces questions with the same id, so corrections are just a re-import.
