@@ -80,7 +80,7 @@ function useUnread(room: string, myId: string) {
       if (m.userId === myId || m.deleted || seen.has(m.id)) return;
       seen.add(m.id);
       setN((x) => x + 1);
-    }, () => {});
+    }, () => {}, () => {});
   }, [room, myId]);
   return { n, clear: () => setN(0) };
 }
@@ -176,6 +176,10 @@ function Bubble({ m, me, grouped, global, isMod, parent, blockedName, onReply }:
     if (!confirm(mine ? 'Delete your message for everyone?' : `Delete ${name}'s message for everyone?`)) return;
     try { await chat!.remove(m.id); } catch (e) { toast((e as Error).message); }
   };
+  const hide = async (hidden: boolean) => {
+    setMenu(false);
+    try { await chat!.setHidden(m, hidden); toast(hidden ? 'Hidden from students' : 'Shown to everyone again'); } catch (e) { toast((e as Error).message); }
+  };
   const report = async (reason: string) => {
     setMenu(false);
     try { await chat!.report(m.id, reason); toast('Reported. Thank you.'); } catch (e) { toast((e as Error).message); }
@@ -197,7 +201,7 @@ function Bubble({ m, me, grouped, global, isMod, parent, blockedName, onReply }:
           <div className="msg-quote">{parent ? (parent.deleted ? <i>Message deleted</i> : <><b>{parent.userId === me.id ? 'You' : parent.author?.name ?? 'Student'}</b> {parent.body.slice(0, 120)}</>) : <i>Earlier message</i>}</div>
         )}
         <p className="msg-body">{m.body}</p>
-        {m.hidden && <p className="msg-note">{mine ? 'Hidden after reports. Only you and moderators can see it.' : 'Hidden after reports. Students cannot see it.'}</p>}
+        {m.hidden && <p className="msg-note">{mine ? 'Hidden. Only you and moderators can see it.' : 'Hidden. Students cannot see it.'}</p>}
       </div>
       <div className={`msg-actions${menu ? ' open' : ''}`}>
         <button className="icon-btn" onClick={onReply} aria-label="Reply" title="Reply"><Icon name="reply" size={15} /></button>
@@ -205,10 +209,13 @@ function Bubble({ m, me, grouped, global, isMod, parent, blockedName, onReply }:
         {menu && (
           <div className="msg-menu" role="menu">
             {(mine || isMod) && <button role="menuitem" onClick={remove}>Delete for everyone</button>}
-            {!mine && <>
+            {isMod && <button role="menuitem" onClick={() => hide(!m.hidden)}>{m.hidden ? 'Show to everyone again' : 'Hide from students'}</button>}
+            {!mine && !isMod && <>
               <button role="menuitem" onClick={() => report('spam')}>Report as spam</button>
               <button role="menuitem" onClick={() => report('abuse')}>Report as abusive</button>
               <button role="menuitem" onClick={() => report('off-topic')}>Report as off-topic</button>
+            </>}
+            {!mine && <>
               <button role="menuitem" onClick={() => { setMenu(false); blocks.toggle(m.userId, name); toast(blockedName ? `${name} unblocked` : `${name} blocked on this device`); }}>{blockedName ? 'Unblock' : 'Block'} {name}</button>
             </>}
           </div>

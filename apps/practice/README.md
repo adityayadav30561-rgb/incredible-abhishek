@@ -60,6 +60,9 @@ Accounts and chat run on a [Supabase](https://supabase.com) project. The free pl
    VITE_SUPABASE_ANON_KEY=<the anon public key from Project Settings → API>
    ```
    The anon key is meant to be public; the database rules are what protect the data.
+5. **Realtime → Settings**: leave "Allow public access" on (the default). Live messages come through the
+   database rules either way; the public channel only carries a moderator's "read this message again"
+   signal, which hides nothing by itself.
 
 Without the variables, `npm run dev` runs accounts and chat in a **local test mode**: everything stays in
 the browser, the sign-in code is shown on screen, and each tab can be a different student. A production
@@ -74,7 +77,9 @@ select m.body, r.reason, count(*) from reports r join messages m on m.id = r.mes
 update messages set hidden_at = null where id = 123;   -- show a message that reports hid
 ```
 
-Three reports from different students hide a message until a moderator looks at it.
+Three reports from different students hide a message until a moderator looks at it. In the chat, a
+moderator's message menu has **Hide from students**, **Show to everyone again** and **Delete for everyone**;
+an open chat updates for everyone at once.
 
 ## Saved where
 

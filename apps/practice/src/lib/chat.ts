@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getAccount, type Role } from './account';
 import { backendMode, explain, getSupabase, stateRoom } from './backend';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 
 /*
  * Chat rooms: 'global' for everyone, and one room per state ('state:bihar'). Who may read and
@@ -27,11 +28,16 @@ export type Live = 'connecting' | 'live' | 'offline';
 
 interface ChatBackend {
   history(room: string, before?: number): Promise<Message[]>;
-  /** Calls back with every new or changed message in the room; returns the unsubscribe. */
-  subscribe(room: string, onMessage: (m: Message) => void, onLive: (l: Live) => void): () => void;
+  /**
+   * Calls back with every new or changed message in the room, and with the id of one this
+   * student can no longer see (hidden by a moderator); returns the unsubscribe.
+   */
+  subscribe(room: string, onMessage: (m: Message) => void, onLive: (l: Live) => void, onGone: (id: string) => void): () => void;
   send(room: string, body: string, replyTo?: string): Promise<Message>;
   remove(id: string): Promise<void>;
   report(id: string, reason: string): Promise<void>;
+  /** Moderators only: hide a message from students, or bring back one hidden by reports. */
+  setHidden(m: Message, hidden: boolean): Promise<void>;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -57,6 +63,47 @@ async function withAuthor(m: Message): Promise<Message> {
   return { ...m, author: a };
 }
 
+// One channel per room for the whole visit (a student has at most two rooms), shared by the
+// open thread and the other tab's unread count. Channels are never closed and reopened: the
+// library keeps a closing channel until the server confirms, and reopening the same room in
+// that moment would hand back the closing one.
+type Listener = { onMessage: (m: Message) => void; onLive: (l: Live) => void; onGone: (id: string) => void };
+type Channel = { ch: RealtimeChannel; live: Live; subs: Set<Listener> };
+const channels = new Map<string, Promise<Channel>>();
+
+function join(room: string): Promise<Channel> {
+  let c = channels.get(room);
+  if (!c) {
+    c = getSupabase().then((sb) => {
+      const subs = new Set<Listener>();
+      const each = (f: (l: Listener) => void) => subs.forEach(f);
+      const entry: Channel = { ch: sb.channel(`chat:${room}`), live: 'connecting', subs };
+      entry.ch
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `room=eq.${room}` }, (p) => {
+          if (p.new && 'id' in p.new) withAuthor(fromRow(p.new as Row)).then((m) => each((l) => l.onMessage(m)));
+        })
+        // A hidden message is no longer sent to students, so a moderator's app asks the room to
+        // read it again. The read goes through the database's rules, so a forged ask hides nothing.
+        .on('broadcast', { event: 'recheck' }, async ({ payload }) => {
+          const id = Number((payload as { id?: unknown })?.id);
+          if (!Number.isInteger(id)) return;
+          const { data, error } = await sb.from('messages').select(COLS).eq('id', id).maybeSingle();
+          if (error) return;
+          if (data) withAuthor(fromRow(data as unknown as Row)).then((m) => each((l) => l.onMessage(m)));
+          else each((l) => l.onGone(String(id)));
+        })
+        .subscribe((st) => {
+          entry.live = st === 'SUBSCRIBED' ? 'live' : st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED' ? 'offline' : 'connecting';
+          each((l) => l.onLive(entry.live));
+        });
+      return entry;
+    });
+    c.catch(() => channels.delete(room));
+    channels.set(room, c);
+  }
+  return c;
+}
+
 const server: ChatBackend = {
   async history(room, before) {
     let q = (await getSupabase()).from('messages').select(COLS).eq('room', room).order('created_at', { ascending: false }).limit(PAGE);
@@ -67,18 +114,15 @@ const server: ChatBackend = {
     list.forEach((m) => m.author && authors.set(m.userId, m.author));
     return list;
   },
-  subscribe(room, onMessage, onLive) {
+  subscribe(room, onMessage, onLive, onGone) {
+    const l: Listener = { onMessage, onLive, onGone };
     let stop = false;
     let off = () => { stop = true; };
-    getSupabase().then((sb) => {
+    join(room).then((c) => {
       if (stop) return;
-      const ch = sb
-      .channel(`chat:${room}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `room=eq.${room}` }, (p) => {
-        if (p.new && 'id' in p.new) withAuthor(fromRow(p.new as Row)).then(onMessage);
-      })
-      .subscribe((s) => onLive(s === 'SUBSCRIBED' ? 'live' : s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED' ? 'offline' : 'connecting'));
-      off = () => { sb.removeChannel(ch); };
+      c.subs.add(l);
+      onLive(c.live);
+      off = () => { c.subs.delete(l); };
     }).catch(() => onLive('offline'));
     return () => off();
   },
@@ -94,6 +138,11 @@ const server: ChatBackend = {
   async report(id, reason) {
     const { error } = await (await getSupabase()).from('reports').insert({ message_id: Number(id), reason });
     if (error && error.code !== '23505') throw new Error(explain(error)); // 23505: already reported
+  },
+  async setHidden(m, hidden) {
+    const { error } = await (await getSupabase()).from('messages').update({ hidden_at: hidden ? new Date().toISOString() : null }).eq('id', Number(m.id));
+    if (error) throw new Error(explain(error));
+    (await channels.get(m.room))?.ch.send({ type: 'broadcast', event: 'recheck', payload: { id: m.id } });
   },
 };
 
@@ -117,8 +166,8 @@ const local: ChatBackend = {
     if (!canUse(room)) throw new Error(explain({ message: 'row-level security' }));
     return readAll().filter((m) => m.room === room && (!before || m.createdAt < before) && visible(m)).slice(-PAGE);
   },
-  subscribe(room, onMessage, onLive) {
-    const f = (m: Message) => { if (m.room === room && canUse(room) && visible(m)) onMessage(m); };
+  subscribe(room, onMessage, onLive, onGone) {
+    const f = (m: Message) => { if (m.room !== room || !canUse(room)) return; if (visible(m)) onMessage(m); else onGone(m.id); };
     const onBc = (e: MessageEvent<Message>) => f(e.data);
     bc?.addEventListener('message', onBc);
     localSubs.add(f);
@@ -152,6 +201,12 @@ const local: ChatBackend = {
     r[id] = [...new Set([...(r[id] ?? []), a.id])];
     localStorage.setItem(RKEY, JSON.stringify(r));
     if (r[id].length >= 3) change({ ...m, hidden: true });
+  },
+  async setHidden(msg, hidden) {
+    const m = readAll().find((x) => x.id === msg.id);
+    if (!m) return;
+    if (!isMod()) throw new Error(explain({ message: 'row-level security' }));
+    change({ ...m, hidden });
   },
 };
 
@@ -209,7 +264,7 @@ export function useRoom(room: string | null, onNew?: (m: Message) => void) {
       if (!alive) return;
       setLive(l);
       if (l === 'live') { if (connected) resync(); connected = true; }
-    });
+    }, (id) => { if (alive) setMessages((list) => list.filter((x) => x.id !== id)); });
     chat.history(room).then((list) => {
       if (!alive) return;
       // Messages that arrived live while history loaded are kept.
