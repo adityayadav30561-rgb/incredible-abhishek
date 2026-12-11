@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon';
 import { Explanation, Options, Stem } from '../components/QuestionView';
 import { clock, day, duration, pct, plural } from '../lib/format';
 import { rankForXp } from '../lib/ranks';
-import { actions, scoreTest, useStore, type Confidence, type State, type TestSession } from '../lib/store';
+import { actions, scoreTest, useStore, type Confidence, type State, type TestSession, XP } from '../lib/store';
 import { toast } from '../lib/toast';
 
 type Filter = 'all' | 'wrong' | 'skipped' | 'marked' | 'guess';
@@ -51,7 +51,13 @@ export function TestResult() {
         <div>
           <Link to="/tests?tab=history" className="code" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="chevronLeft" size={14} />Test history</Link>
           <h1 style={{ marginTop: 8 }}>{t.title}</h1>
-          <p>Submitted {day(t.submittedAt)} · {plural(t.questionIds.length, 'question')} · marking +{t.marking.correct} / −{Math.round(Math.abs(t.marking.wrong) * 100) / 100}{t.omr ? ' · OMR sheet' : ''}</p>
+          <div className="chips" style={{ marginTop: 12 }}>
+            <span className="tag">Submitted {day(t.submittedAt)}</span>
+            <span className="tag">{plural(t.questionIds.length, 'question')}</span>
+            <span className="tag">Marking +{t.marking.correct} / −{Math.round(Math.abs(t.marking.wrong) * 100) / 100}</span>
+            {t.omr && <span className="tag">OMR sheet</span>}
+            {t.xp !== undefined && <span className="tag set" title={t.xp < XP.test ? 'The test bonus is for tests of 10 or more questions, half answered, taken for the first time or mostly new questions.' : undefined}>+{t.xp} XP</span>}
+          </div>
         </div>
         <div className="row wrap" style={{ gap: 8 }}>
           <button className="btn btn-line" onClick={() => shareCard(t, s).catch(() => toast('Could not make the image'))}><Icon name="share" size={17} />Result card</button>

@@ -33,9 +33,11 @@ export type TestSession = {
   current: number;
   omr: boolean;
   submittedAt?: number;
+  /** XP the submission earned, test bonus included. */
+  xp?: number;
 };
 
-export type Draft = { id: string; promptId: string; title?: string; text: string; startedAt: number; savedAt: number; seconds: number; checks: string[]; done?: boolean };
+export type Draft = { id: string; promptId: string; title?: string; text: string; startedAt: number; savedAt: number; seconds: number; checks: string[]; done?: boolean; rewarded?: boolean };
 export type Review = { box: number; due: string };
 export type Profile = { name: string; state: string; target: number; examDate: string; theme: 'light' | 'dark' };
 
@@ -54,8 +56,30 @@ export type State = {
   days: Record<string, number>;
 };
 
-/** XP is earned once per question, on its first attempt, so repeating a set cannot farm it. */
+/**
+ * XP is earned once per question, on its first attempt, so repeating a set cannot farm it.
+ * The bonuses have rules of their own, below, for the same reason.
+ */
 export const XP = { correct: 10, wrong: 2, test: 25, daily: 30, revision: 3, essay: 20 };
+/** A test bonus needs at least this many questions, half of them answered. */
+export const TEST_BONUS_MIN = 10;
+/** An essay bonus needs at least this many words, once per answer. */
+export const ESSAY_BONUS_WORDS = 100;
+export const wordCount = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
+
+/**
+ * Whether submitting a test earns the test bonus: enough questions, half of them answered, and
+ * either a set paper taken for the first time or mostly questions never answered before.
+ * Without this, submitting the same short test over and over would farm XP.
+ */
+export function earnsTestBonus(s: State, t: TestSession): boolean {
+  const answered = Object.keys(t.answers).filter((id) => t.questionIds.includes(id));
+  if (t.questionIds.length < TEST_BONUS_MIN || answered.length * 2 < t.questionIds.length) return false;
+  if (t.kind === 'retake') return false;
+  if (t.paperId) return !Object.values(s.tests).some((x) => x.id !== t.id && x.submittedAt && x.paperId === t.paperId && x.xp);
+  const fresh = answered.filter((id) => !s.attempts[id]?.length).length;
+  return fresh * 2 >= answered.length;
+}
 /** Spaced repetition: days until the next review, by Leitner box. Past box 5 a question is mastered. */
 export const BOX_DAYS = [0, 1, 3, 7, 14, 30];
 
@@ -176,6 +200,8 @@ export const actions = {
   },
 
   answerDaily(date: string, id: string, choice: number, ms?: number) {
+    // Only today's set can be played; another date's set is for review.
+    if (date !== today() || !dailyIds(date).includes(id)) return 0;
     const day = state.daily[date] ?? { answers: {} };
     if (day.answers[id] !== undefined) return 0;
     const { s, xp } = record(state, [{ id, choice, ms }], 'daily');
@@ -220,9 +246,11 @@ export const actions = {
   submitTest(id: string) {
     const t = state.tests[id];
     if (!t || t.submittedAt) return;
-    const entries = Object.entries(t.answers).map(([qid, choice]) => ({ id: qid, choice, ms: t.spent[qid], conf: t.conf[qid] }));
-    const { s } = record(state, entries, 'test');
-    set({ ...s, xp: s.xp + XP.test, tests: { ...s.tests, [id]: { ...t, submittedAt: Date.now() } } });
+    const entries = Object.entries(t.answers).filter(([qid]) => t.questionIds.includes(qid)).map(([qid, choice]) => ({ id: qid, choice, ms: t.spent[qid], conf: t.conf[qid] }));
+    const bonus = earnsTestBonus(state, t) ? XP.test : 0;
+    const { s, xp } = record(state, entries, 'test');
+    set({ ...s, xp: s.xp + bonus, tests: { ...s.tests, [id]: { ...t, submittedAt: Date.now(), xp: xp + bonus } } });
+    return xp + bonus;
   },
 
   discardTest(id: string) {
@@ -231,10 +259,13 @@ export const actions = {
     set({ ...state, tests });
   },
 
-  saveDraft(d: Draft) {
+  /** Saves an answer. Finishing one of at least ESSAY_BONUS_WORDS words earns the bonus, once. */
+  saveDraft(d: Draft): number {
     const prev = state.drafts[d.id];
-    const finishing = d.done && !prev?.done;
-    set({ ...state, xp: state.xp + (finishing ? XP.essay : 0), drafts: { ...state.drafts, [d.id]: d } });
+    const rewarded = !!(prev?.rewarded || d.rewarded);
+    const earn = !!d.done && !prev?.done && !rewarded && wordCount(d.text) >= ESSAY_BONUS_WORDS;
+    set({ ...state, xp: state.xp + (earn ? XP.essay : 0), drafts: { ...state.drafts, [d.id]: { ...d, rewarded: rewarded || earn } } });
+    return earn ? XP.essay : 0;
   },
 
   deleteDraft(id: string) {

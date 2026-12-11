@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { byId, chapterName, dailyIds, formatOf, qCode, subjectById, pyqTag, testsOf, testLabel } from '../content/bank';
 import { FORMAT_NAMES } from '../content/taxonomy';
 import type { Question } from '../content/types';
@@ -7,7 +7,7 @@ import { Icon, Pips } from '../components/Icon';
 import { Explanation, KEYS, Options, Stem } from '../components/QuestionView';
 import { day } from '../lib/format';
 import { resolveSet } from '../lib/sets';
-import { actions, lastAttempt, statusOf, useStore, type Confidence } from '../lib/store';
+import { actions, lastAttempt, statusOf, today, useStore, type Confidence } from '../lib/store';
 import { toast } from '../lib/toast';
 
 const HELP = 'https://t.me/AceDefenceHelp';
@@ -17,7 +17,11 @@ export function Player() {
   const s = useStore();
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const dailyDate = params.get('daily');
+  const rawDaily = params.get('daily');
+  // Only today's set counts as the daily challenge. An earlier day's set opens for review and
+  // practice; a later day's set is not open yet.
+  const dailyDate = rawDaily && /^\d{4}-\d{2}-\d{2}$/.test(rawDaily) ? rawDaily : null;
+  const dailyLive = dailyDate === today();
 
   const set = useMemo(() => {
     if (dailyDate) {
@@ -50,7 +54,7 @@ export function Player() {
 
   const dailyChoice = dailyDate && q ? s.daily[dailyDate]?.answers[q.id] : undefined;
   const prior = q ? lastAttempt(s, q.id) : undefined;
-  const lockedChoice = dailyDate ? dailyChoice : !retrying && !fresh && prior ? prior.choice : undefined;
+  const lockedChoice = dailyLive ? dailyChoice : dailyChoice ?? (!retrying && !fresh && prior ? prior.choice : undefined);
   const revealed = fresh !== null || lockedChoice !== undefined;
   const shownChoice = fresh ? picked : lockedChoice ?? picked;
 
@@ -62,7 +66,7 @@ export function Player() {
   const check = () => {
     if (!q || picked === null || revealed) return;
     const ms = Date.now() - shownAt.current;
-    const xp = dailyDate ? actions.answerDaily(dailyDate, q.id, picked, ms) : actions.answer(q.id, picked, { ms, conf: conf ?? undefined, via: set.via });
+    const xp = dailyLive ? actions.answerDaily(dailyDate!, q.id, picked, ms) : actions.answer(q.id, picked, { ms, conf: conf ?? undefined, via: dailyDate ? 'practice' : set.via });
     setFresh({ xp });
   };
 
@@ -87,6 +91,7 @@ export function Player() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  if (dailyDate && dailyDate > today()) return <Navigate to="/daily" replace />;
   if (!q)
     return (
       <div className="page">

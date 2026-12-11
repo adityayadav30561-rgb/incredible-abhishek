@@ -41,17 +41,23 @@ export function Daily() {
         <div className="row wrap" style={{ gap: 8, marginTop: 22 }}>
           {week.map((k) => {
             const x = s.daily[k];
-            const label = new Date(k).toLocaleDateString('en-IN', { weekday: 'short' });
-            return (
-              <div key={k} style={{ display: 'grid', justifyItems: 'center', gap: 6 }}>
+            const [y, m, dd] = k.split('-').map(Number);
+            const label = new Date(y, m - 1, dd).toLocaleDateString('en-IN', { weekday: 'short' });
+            const past = k !== t && x && Object.keys(x.answers).length > 0;
+            const cell = { display: 'grid', justifyItems: 'center', gap: 6, color: 'inherit', textDecoration: 'none' } as const;
+            const inner = (
+              <>
                 <span className={`bub ${x?.done ? 'correct' : ''}`} style={{ width: 30, height: 30, borderColor: k === t ? 'var(--brass)' : 'rgba(255,255,255,.25)' }}>
                   {x?.done && <Icon name="check" size={14} stroke={3} />}
                 </span>
-                <span className="mono" style={{ color: 'rgba(255,255,255,.55)' }}>{label}</span>
-              </div>
+                <span style={{ fontSize: 12.5, color: 'rgba(255,255,255,.6)' }}>{label}</span>
+              </>
             );
+            return past
+              ? <Link key={k} to={`/play?daily=${k}&q=${dailyIds(k)[0]}`} title="Review that day" style={cell}>{inner}</Link>
+              : <div key={k} style={cell}>{inner}</div>;
           })}
-          <span className="mono" style={{ marginLeft: 'auto', alignSelf: 'center', color: 'rgba(255,255,255,.6)' }}>{doneCount} completed in all</span>
+          <span style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: 13, color: 'rgba(255,255,255,.65)' }}>{doneCount} completed in all</span>
         </div>
       </section>
 

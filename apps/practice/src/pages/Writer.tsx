@@ -4,7 +4,7 @@ import { prompts } from '../content/bank';
 import { KIND_NAMES, RUBRIC, textStats, type Kind } from '../content/writing';
 import { Icon } from '../components/Icon';
 import { clock } from '../lib/format';
-import { actions, getState, useStore, type Draft } from '../lib/store';
+import { actions, getState, useStore, type Draft, ESSAY_BONUS_WORDS } from '../lib/store';
 import { toast } from '../lib/toast';
 
 export function Writer() {
@@ -71,9 +71,9 @@ export function Writer() {
   const finish = () => {
     const d = draftRef.current!;
     const first = !d.done;
-    actions.saveDraft({ ...d, done: !d.done });
+    const xp = actions.saveDraft({ ...d, done: !d.done });
     setRunning(false);
-    if (first) toast('Marked as finished', 20);
+    if (first) toast(xp || existing?.rewarded ? 'Marked as finished' : `Marked as finished. Answers of ${ESSAY_BONUS_WORDS} words or more earn XP.`, xp || undefined);
   };
   const startOver = () => {
     if (!confirm('Clear this answer and start again? The current text will be lost.')) return;
