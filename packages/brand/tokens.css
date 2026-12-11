@@ -1,0 +1,123 @@
+/*
+ * Incredible Abhishek: shared design tokens and motifs for the main site and the practice platform.
+ * The "field manual" look: command navy, olive drab and brass on parchment.
+ * Fonts are imported by each app (Big Shoulders Display, Big Shoulders Stencil, IBM Plex Sans, IBM Plex Mono).
+ */
+:root {
+  --ink-950: #050b1a;
+  --ink-900: #0b1530;
+  --ink-850: #0f1b3b;
+  --ink-800: #14234a;
+  --ink-700: #1e3163;
+  --ink-600: #2c4482;
+
+  --olive-950: #1c2214;
+  --olive-900: #262e1b;
+  --olive-800: #343f25;
+  --olive-700: #4b5a33;
+  --olive-500: #6f7e50;
+  --olive-300: #a7b28c;
+  --olive-100: #e4e8d8;
+
+  --brass-900: #6b5217;
+  --brass-700: #8f6e22;
+  --brass: #c9a24a;
+  --brass-300: #e0c37c;
+  --brass-100: #f4e9cb;
+
+  --parchment: #f2eee3;
+  --parchment-2: #e9e3d2;
+  --paper: #fbf9f3;
+  --white: #ffffff;
+
+  --text: #121a2e;
+  --text-2: #474e62;
+  --text-3: #7b8092;
+  --rule: rgba(18, 26, 46, 0.12);
+  --rule-2: rgba(18, 26, 46, 0.22);
+
+  --red: #b4362b;
+  --red-100: #f5e0dc;
+  --green: #2c7a4b;
+  --green-100: #dcecdf;
+  --amber: #b9791a;
+  --blue: #2a54c4;
+  --blue-100: #e2e8f8;
+
+  --f-display: 'Big Shoulders Display Variable', 'Arial Narrow', sans-serif;
+  --f-stencil: 'Big Shoulders Stencil Display Variable', 'Big Shoulders Display Variable', sans-serif;
+  --f-body: 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --r-sm: 4px;
+  --r: 6px;
+  --r-lg: 10px;
+  --shadow-1: 0 1px 0 rgba(18, 26, 46, 0.06), 0 1px 3px rgba(18, 26, 46, 0.06);
+  --shadow-2: 0 2px 4px rgba(18, 26, 46, 0.06), 0 12px 32px rgba(18, 26, 46, 0.1);
+  --shadow-3: 0 4px 10px rgba(5, 11, 26, 0.25), 0 30px 70px rgba(5, 11, 26, 0.4);
+}
+
+/* Corner brackets, like the marks on a briefing board. Colour with --bracket. */
+.brackets {
+  position: relative;
+  --bracket: var(--brass);
+  --bl: 14px;
+}
+.brackets::before,
+.brackets::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) top left / var(--bl) 2px,
+    linear-gradient(var(--bracket), var(--bracket)) top left / 2px var(--bl),
+    linear-gradient(var(--bracket), var(--bracket)) bottom right / var(--bl) 2px,
+    linear-gradient(var(--bracket), var(--bracket)) bottom right / 2px var(--bl);
+  background-repeat: no-repeat;
+}
+.brackets::after {
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) top right / var(--bl) 2px,
+    linear-gradient(var(--bracket), var(--bracket)) top right / 2px var(--bl),
+    linear-gradient(var(--bracket), var(--bracket)) bottom left / var(--bl) 2px,
+    linear-gradient(var(--bracket), var(--bracket)) bottom left / 2px var(--bl);
+  background-repeat: no-repeat;
+}
+
+/* Stitched edge, like the dashed seam on a shoulder board. */
+.stitch {
+  outline: 1px dashed color-mix(in srgb, currentColor 35%, transparent);
+  outline-offset: -6px;
+}
+
+/* Topographic lines as a coloured layer: set --topo to a url() and colour with --topo-color. */
+.topo {
+  position: relative;
+  isolation: isolate;
+}
+.topo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--topo-color, var(--brass));
+  opacity: var(--topo-opacity, 0.14);
+  -webkit-mask: var(--topo) center / cover no-repeat;
+  mask: var(--topo) center / cover no-repeat;
+}
+
+/* Mono label for codes, coordinates and meta lines. */
+.mono {
+  font-family: var(--f-mono);
+  font-size: 0.78em;
+  letter-spacing: 0.02em;
+}
+.stencil {
+  font-family: var(--f-stencil);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}

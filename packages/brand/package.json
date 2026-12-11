@@ -1,0 +1,12 @@
+{
+  "name": "@incredible-abhishek/brand",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "topo": "node scripts/topo.mjs"
+  },
+  "devDependencies": {
+    "d3-contour": "^4.0.3",
+    "simplex-noise": "^4.0.3"
+  }
+}

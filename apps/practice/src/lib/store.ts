@@ -1,20 +1,22 @@
 import { useSyncExternalStore } from 'react';
-import { byId } from '../content/bank';
+import { byId, dailyIds } from '../content/bank';
 import type { Marking } from '../content/types';
 
 /*
  * All of a student's progress, keyed by question id so a question answered anywhere
- * (chapter set, year paper, sectional test) shows as attempted everywhere it appears.
+ * (chapter set, year paper, sectional test, daily challenge) shows as attempted everywhere.
  *
- * For now it lives in localStorage. When accounts arrive, `repo` gets a server-backed
+ * It lives in localStorage for now. When accounts arrive, `repo` gets a server-backed
  * version and this state is uploaded on sign-up, so nothing done before signing up is lost.
  */
 
-export type Attempt = { choice: number; correct: boolean; at: number; via: 'practice' | 'test' };
+export type Confidence = 'sure' | 'likely' | 'guess';
+export type Via = 'practice' | 'test' | 'daily' | 'revision';
+export type Attempt = { choice: number; correct: boolean; at: number; ms?: number; conf?: Confidence; via: Via };
 
 export type TestSession = {
   id: string;
-  kind: 'full' | 'sectional';
+  kind: 'full' | 'sectional' | 'custom' | 'retake';
   title: string;
   paperId?: string;
   questionIds: string[];
@@ -23,37 +25,50 @@ export type TestSession = {
   marking: Marking;
   startedAt: number;
   answers: Record<string, number>;
+  conf: Record<string, Confidence>;
   review: Record<string, true>;
+  struck: Record<string, number[]>;
+  /** Milliseconds spent on each question. */
+  spent: Record<string, number>;
   current: number;
+  omr: boolean;
   submittedAt?: number;
 };
 
-export type Profile = { name: string; state: string };
+export type Draft = { id: string; promptId: string; title?: string; text: string; startedAt: number; savedAt: number; seconds: number; checks: string[]; done?: boolean };
+export type Review = { box: number; due: string };
+export type Profile = { name: string; state: string; target: number; examDate: string; theme: 'light' | 'dark' };
 
 export type State = {
-  v: 1;
+  v: 2;
   profile: Profile;
   attempts: Record<string, Attempt[]>;
   bookmarks: Record<string, number>;
+  notes: Record<string, string>;
   tests: Record<string, TestSession>;
+  review: Record<string, Review>;
+  daily: Record<string, { answers: Record<string, number>; done?: boolean }>;
+  drafts: Record<string, Draft>;
   xp: number;
-  days: string[];
+  /** Questions answered per day, YYYY-MM-DD. */
+  days: Record<string, number>;
 };
 
 /** XP is earned once per question, on its first attempt, so repeating a set cannot farm it. */
-export const XP = { correct: 10, wrong: 2, test: 25 };
+export const XP = { correct: 10, wrong: 2, test: 25, daily: 30, revision: 3, essay: 20 };
+/** Spaced repetition: days until the next review, by Leitner box. Past box 5 a question is mastered. */
+export const BOX_DAYS = [0, 1, 3, 7, 14, 30];
 
 interface ProgressRepo {
-  load(): State | null;
+  load(): unknown;
   save(s: State): void;
 }
-
 const KEY = 'ia-practice';
-const localRepo: ProgressRepo = {
+const repo: ProgressRepo = {
   load() {
     try {
       const raw = localStorage.getItem(KEY);
-      return raw ? (JSON.parse(raw) as State) : null;
+      return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
     }
@@ -66,11 +81,33 @@ const localRepo: ProgressRepo = {
     }
   },
 };
-const repo: ProgressRepo = localRepo;
 
-const empty: State = { v: 1, profile: { name: '', state: '' }, attempts: {}, bookmarks: {}, tests: {}, xp: 0, days: [] };
+export const DEFAULT_EXAM_DATE = '2027-07-04';
+const empty = (): State => ({
+  v: 2,
+  profile: { name: '', state: '', target: 30, examDate: DEFAULT_EXAM_DATE, theme: 'light' },
+  attempts: {}, bookmarks: {}, notes: {}, tests: {}, review: {}, daily: {}, drafts: {}, xp: 0, days: {},
+});
 
-let state: State = { ...empty, ...(repo.load() ?? {}) };
+/** Brings saved progress from any earlier version up to date. */
+export function migrate(raw: unknown): State {
+  const base = empty();
+  if (!raw || typeof raw !== 'object') return base;
+  const r = raw as Record<string, unknown> & { v?: number };
+  const s = { ...base, ...r, profile: { ...base.profile, ...((r.profile as object) ?? {}) } } as State;
+  if (!r.v || r.v === 1) {
+    // v1 kept days as a list of dates and tests without confidence, timings or strikes.
+    const days = Array.isArray(r.days) ? (r.days as string[]) : [];
+    s.days = Object.fromEntries(days.map((d) => [d, 1]));
+    for (const t of Object.values(s.tests)) Object.assign(t, { conf: t.conf ?? {}, struck: t.struck ?? {}, spent: t.spent ?? {}, omr: t.omr ?? false });
+    // Wrong answers from before go into the revision queue, due today.
+    for (const [id, list] of Object.entries(s.attempts)) if (list[0] && !list[0].correct) s.review[id] = { box: 1, due: today() };
+  }
+  s.v = 2;
+  return s;
+}
+
+let state: State = migrate(repo.load());
 const listeners = new Set<() => void>();
 
 function set(next: State) {
@@ -83,40 +120,70 @@ export function useStore(): State {
   return useSyncExternalStore(
     (l) => {
       listeners.add(l);
-      return () => listeners.delete(l);
+      return () => {
+        listeners.delete(l);
+      };
     },
     () => state,
   );
 }
 export const getState = () => state;
 
-const today = () => {
-  const d = new Date();
+export function dateKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-const withDay = (days: string[]) => (days.includes(today()) ? days : [...days, today()]);
+}
+export const today = () => dateKey();
+export function addDays(key: string, n: number) {
+  const [y, m, d] = key.split('-').map(Number);
+  return dateKey(new Date(y, m - 1, d + n));
+}
 
-/** Records answers and returns the XP they earned. */
-function addAttempts(s: State, entries: { id: string; choice: number }[], via: Attempt['via']): { s: State; xp: number } {
+type Entry = { id: string; choice: number; ms?: number; conf?: Confidence };
+
+/** Records answers, updates the revision queue, and returns the XP earned. */
+function record(s: State, entries: Entry[], via: Via): { s: State; xp: number } {
   const attempts = { ...s.attempts };
+  const review = { ...s.review };
   let xp = 0;
   const at = Date.now();
-  for (const { id, choice } of entries) {
+  const t = today();
+  for (const { id, choice, ms, conf } of entries) {
     const q = byId.get(id);
     if (!q) continue;
     const correct = choice === q.answer;
     const prev = attempts[id] ?? [];
     if (prev.length === 0) xp += correct ? XP.correct : XP.wrong;
-    attempts[id] = [{ choice, correct, at, via }, ...prev];
+    attempts[id] = [{ choice, correct, at, ms, conf, via }, ...prev];
+
+    const r = review[id];
+    if (!correct) review[id] = { box: 1, due: addDays(t, BOX_DAYS[1]) };
+    else if (r && r.due <= t) {
+      if (via === 'revision') xp += XP.revision;
+      const box = r.box + 1;
+      if (box >= BOX_DAYS.length) delete review[id];
+      else review[id] = { box, due: addDays(t, BOX_DAYS[box]) };
+    }
   }
-  return { s: { ...s, attempts, xp: s.xp + xp, days: entries.length ? withDay(s.days) : s.days }, xp };
+  const days = entries.length ? { ...s.days, [t]: (s.days[t] ?? 0) + entries.length } : s.days;
+  return { s: { ...s, attempts, review, xp: s.xp + xp, days }, xp };
 }
 
 export const actions = {
-  answer(id: string, choice: number) {
-    const { s, xp } = addAttempts(state, [{ id, choice }], 'practice');
+  answer(id: string, choice: number, extra: { ms?: number; conf?: Confidence; via?: Via } = {}) {
+    const { s, xp } = record(state, [{ id, choice, ms: extra.ms, conf: extra.conf }], extra.via ?? 'practice');
     set(s);
     return xp;
+  },
+
+  answerDaily(date: string, id: string, choice: number, ms?: number) {
+    const day = state.daily[date] ?? { answers: {} };
+    if (day.answers[id] !== undefined) return 0;
+    const { s, xp } = record(state, [{ id, choice, ms }], 'daily');
+    const answers = { ...day.answers, [id]: choice };
+    const done = dailyIds(date).every((q) => answers[q] !== undefined);
+    const bonus = done && !day.done ? XP.daily : 0;
+    set({ ...s, xp: s.xp + bonus, daily: { ...s.daily, [date]: { answers, done } } });
+    return xp + bonus;
   },
 
   toggleBookmark(id: string) {
@@ -126,17 +193,25 @@ export const actions = {
     set({ ...state, bookmarks });
   },
 
-  setProfile(profile: Profile) {
-    set({ ...state, profile });
+  setNote(id: string, text: string) {
+    const notes = { ...state.notes };
+    if (text.trim()) notes[id] = text;
+    else delete notes[id];
+    set({ ...state, notes });
   },
 
-  startTest(t: Omit<TestSession, 'id' | 'startedAt' | 'answers' | 'review' | 'current'>): string {
+  setProfile(p: Partial<Profile>) {
+    set({ ...state, profile: { ...state.profile, ...p } });
+  },
+
+  startTest(t: Pick<TestSession, 'kind' | 'title' | 'questionIds' | 'durationSec' | 'marking'> & { paperId?: string; omr?: boolean }): string {
     const id = `t${Date.now().toString(36)}`;
-    set({ ...state, tests: { ...state.tests, [id]: { ...t, id, startedAt: Date.now(), answers: {}, review: {}, current: 0 } } });
+    const session: TestSession = { ...t, omr: t.omr ?? false, id, startedAt: Date.now(), answers: {}, conf: {}, review: {}, struck: {}, spent: {}, current: 0 };
+    set({ ...state, tests: { ...state.tests, [id]: session } });
     return id;
   },
 
-  updateTest(id: string, patch: Partial<Pick<TestSession, 'answers' | 'review' | 'current'>>) {
+  updateTest(id: string, patch: Partial<Pick<TestSession, 'answers' | 'conf' | 'review' | 'struck' | 'spent' | 'current' | 'omr'>>) {
     const t = state.tests[id];
     if (!t || t.submittedAt) return;
     set({ ...state, tests: { ...state.tests, [id]: { ...t, ...patch } } });
@@ -145,8 +220,8 @@ export const actions = {
   submitTest(id: string) {
     const t = state.tests[id];
     if (!t || t.submittedAt) return;
-    const entries = Object.entries(t.answers).map(([qid, choice]) => ({ id: qid, choice }));
-    const { s } = addAttempts(state, entries, 'test');
+    const entries = Object.entries(t.answers).map(([qid, choice]) => ({ id: qid, choice, ms: t.spent[qid], conf: t.conf[qid] }));
+    const { s } = record(state, entries, 'test');
     set({ ...s, xp: s.xp + XP.test, tests: { ...s.tests, [id]: { ...t, submittedAt: Date.now() } } });
   },
 
@@ -156,12 +231,40 @@ export const actions = {
     set({ ...state, tests });
   },
 
+  saveDraft(d: Draft) {
+    const prev = state.drafts[d.id];
+    const finishing = d.done && !prev?.done;
+    set({ ...state, xp: state.xp + (finishing ? XP.essay : 0), drafts: { ...state.drafts, [d.id]: d } });
+  },
+
+  deleteDraft(id: string) {
+    const drafts = { ...state.drafts };
+    delete drafts[id];
+    set({ ...state, drafts });
+  },
+
+  exportData(): string {
+    return JSON.stringify({ app: 'incredible-abhishek-practice', exportedAt: new Date().toISOString(), state }, null, 1);
+  },
+
+  importData(text: string): boolean {
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed?.app !== 'incredible-abhishek-practice' || !parsed.state) return false;
+      set(migrate(parsed.state));
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
   reset() {
-    set(empty);
+    set(empty());
   },
 };
 
-/** Latest attempt at a question, if any. */
+// ---------- Derived values ----------
+
 export const lastAttempt = (s: State, id: string): Attempt | undefined => s.attempts[id]?.[0];
 
 export type QStatus = 'new' | 'correct' | 'wrong';
@@ -170,21 +273,39 @@ export const statusOf = (s: State, id: string): QStatus => {
   return !a ? 'new' : a.correct ? 'correct' : 'wrong';
 };
 
-export function streak(days: string[]): number {
-  const set = new Set(days);
+export function streak(days: Record<string, number>): number {
   let n = 0;
-  const d = new Date();
-  // Today not done yet still counts yesterday's run.
-  if (!set.has(today())) d.setDate(d.getDate() - 1);
-  for (;;) {
-    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    if (!set.has(k)) return n;
+  let d = today();
+  if (!days[d]) d = addDays(d, -1);
+  while (days[d]) {
     n++;
-    d.setDate(d.getDate() - 1);
+    d = addDays(d, -1);
   }
+  return n;
 }
 
-export type TestScore = { score: number; max: number; correct: number; wrong: number; skipped: number; timeSec: number };
+export function bestStreak(days: Record<string, number>): number {
+  const keys = Object.keys(days).filter((k) => days[k]).sort();
+  let best = 0, run = 0, prev = '';
+  for (const k of keys) {
+    run = prev && addDays(prev, 1) === k ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = k;
+  }
+  return best;
+}
+
+export const dueReviews = (s: State) => Object.entries(s.review).filter(([id, r]) => r.due <= today() && byId.has(id)).map(([id]) => id);
+
+export function daysUntil(date: string) {
+  const [y, m, d] = date.split('-').map(Number);
+  const target = new Date(y, m - 1, d).getTime();
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return Math.round((target - start) / 86400000);
+}
+
+export type TestScore = { score: number; max: number; correct: number; wrong: number; skipped: number; timeSec: number; lost: number };
 export function scoreTest(t: TestSession): TestScore {
   let correct = 0, wrong = 0;
   for (const id of t.questionIds) {
@@ -193,13 +314,14 @@ export function scoreTest(t: TestSession): TestScore {
     if (byId.get(id)?.answer === a) correct++;
     else wrong++;
   }
-  const score = correct * t.marking.correct + wrong * t.marking.wrong;
+  const r2 = (n: number) => Math.round(n * 100) / 100;
   const end = t.submittedAt ?? Date.now();
   const timeSec = Math.round((end - t.startedAt) / 1000);
   return {
-    score: Math.round(score * 100) / 100,
+    score: r2(correct * t.marking.correct + wrong * t.marking.wrong),
     max: t.questionIds.length * t.marking.correct,
     correct, wrong, skipped: t.questionIds.length - correct - wrong,
     timeSec: t.durationSec ? Math.min(timeSec, t.durationSec) : timeSec,
+    lost: r2(wrong * Math.abs(t.marking.wrong)),
   };
 }

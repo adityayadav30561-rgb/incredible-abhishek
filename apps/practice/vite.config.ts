@@ -8,6 +8,6 @@ export default defineConfig({
   base: process.env.PRACTICE_BASE || '/',
   build: process.env.PRACTICE_OUT ? { outDir: process.env.PRACTICE_OUT, emptyOutDir: true } : {},
   plugins: [react()],
-  server: { port: 5174 },
+  server: { port: 5174, fs: { allow: ['../..'] } },
   preview: { port: 5174 },
 });

@@ -1,14 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { examById, filterQuestions, papers } from '../content/bank';
-import { subjects } from '../content/taxonomy';
-import type { Paper } from '../content/types';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { archive, examById, filterQuestions, papers, paramsToSet } from '../content/bank';
+import { FORMAT_NAMES, subjects } from '../content/taxonomy';
+import type { Difficulty, Format, Marking, Paper } from '../content/types';
+import { Icon, Pips } from '../components/Icon';
 import { SampleNotice } from '../components/SampleNotice';
 import { day, duration, plural } from '../lib/format';
 import { actions, scoreTest, statusOf, useStore } from '../lib/store';
 
-const COUNTS = [5, 10, 20, 30, 50];
-const marks = (m: Paper['marking']) => `+${m.correct} / −${Math.abs(Math.round(m.wrong * 100) / 100)}`;
+type Tab = 'papers' | 'sectional' | 'custom' | 'history';
+const exam = examById.get('capf-ac')!;
+const PER_Q = exam.paper.durationMin / exam.paper.questions;
+const marks = (m: Marking) => `+${m.correct} / −${Math.round(Math.abs(m.wrong) * 100) / 100}`;
 
 function shuffle<T>(a: T[]): T[] {
   const b = [...a];
@@ -21,171 +24,302 @@ function shuffle<T>(a: T[]): T[] {
 
 export function Tests() {
   const s = useStore();
-  const navigate = useNavigate();
-  const { hash } = useLocation();
-  const [params] = useSearchParams();
-
-  useEffect(() => {
-    if (hash) document.querySelector(hash)?.scrollIntoView({ block: 'start' });
-  }, [hash]);
-
-  // Full-length
-  const [timed, setTimed] = useState(true);
-  const startPaper = (p: Paper) => {
-    const id = actions.startTest({
-      kind: 'full', title: p.title, paperId: p.id, questionIds: p.questions,
-      durationSec: timed ? p.durationMin * 60 : 0, marking: p.marking,
-    });
-    navigate(`/tests/run/${id}`);
-  };
-
-  // Sectional
-  const [subject, setSubject] = useState(params.get('subject') ?? subjects[0].id);
-  const [chapter, setChapter] = useState(params.get('chapter') ?? '');
-  const [count, setCount] = useState(10);
-  const [onlyNew, setOnlyNew] = useState(false);
-  const [secTimed, setSecTimed] = useState(true);
-  const pool = useMemo(() => {
-    const qs = filterQuestions({ subject, chapter: chapter || undefined });
-    return onlyNew ? qs.filter((q) => statusOf(s, q.id) === 'new') : qs;
-  }, [subject, chapter, onlyNew, s]);
-  const n = Math.min(count, pool.length);
-  const exam = examById.get('capf-ac')!;
-  const perQ = exam.paper.durationMin / exam.paper.questions;
-  const minutes = Math.max(1, Math.round(n * perQ));
-  const sub = subjects.find((x) => x.id === subject)!;
-
-  const startSectional = () => {
-    const picked = shuffle(pool).slice(0, n);
-    const chap = sub.chapters.find((c) => c.id === chapter);
-    const id = actions.startTest({
-      kind: 'sectional', title: chap ? `${sub.short}: ${chap.name}` : `${sub.name}`,
-      questionIds: picked.map((q) => q.id), durationSec: secTimed ? minutes * 60 : 0, marking: exam.paper.marking,
-    });
-    navigate(`/tests/run/${id}`);
-  };
-
-  const all = Object.values(s.tests);
-  const open = all.filter((t) => !t.submittedAt).sort((a, b) => b.startedAt - a.startedAt);
-  const done = all.filter((t) => t.submittedAt).sort((a, b) => b.submittedAt! - a.submittedAt!);
-  const best = (pid: string) => {
-    const sc = done.filter((t) => t.paperId === pid).map((t) => scoreTest(t));
-    return sc.length ? sc.reduce((a, b) => (b.score > a.score ? b : a)) : null;
-  };
-  const highlight = params.get('paper');
+  const [params, setParams] = useSearchParams();
+  const tab = (params.get('tab') as Tab) || (params.get('subject') || params.get('year') ? 'custom' : 'papers');
+  const open = Object.values(s.tests).filter((t) => !t.submittedAt).sort((a, b) => b.startedAt - a.startedAt);
+  const done = Object.values(s.tests).filter((t) => t.submittedAt).length;
 
   return (
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>Tests</h1>
-          <p>Scored the way the exam is: {marks(exam.paper.marking)} per question in {exam.name} {exam.paper.label}.</p>
+          <h1>Test centre</h1>
+          <p>Every test is marked the way {exam.name} {exam.paper.label} is: {marks(exam.paper.marking)} per question. Answers in a test count as attempts everywhere else too.</p>
         </div>
       </div>
       <SampleNotice />
 
       {open.length > 0 && (
-        <section style={{ marginBottom: 24 }}>
-          <h2 style={{ marginBottom: 12 }}>Unfinished</h2>
-          <div className="card list-rows">
-            {open.map((t) => (
-              <div key={t.id} className="paper-row">
-                <div>
-                  <h3>{t.title}</h3>
-                  <span className="muted" style={{ fontSize: 13 }}>Started {day(t.startedAt)} · {Object.keys(t.answers).length} of {t.questionIds.length} answered</span>
-                </div>
+        <div className="card" style={{ marginBottom: 20 }}>
+          {open.map((t) => (
+            <div key={t.id} className="list-row">
+              <div>
+                <h4>{t.title}</h4>
+                <span className="code">Unfinished · started {day(t.startedAt)} · {Object.keys(t.answers).length} of {t.questionIds.length} answered</span>
+              </div>
+              <div className="row">
                 <button className="btn btn-ghost btn-sm" onClick={() => actions.discardTest(t.id)}>Discard</button>
                 <Link className="btn btn-primary btn-sm" to={`/tests/run/${t.id}`}>Resume</Link>
               </div>
-            ))}
-          </div>
-        </section>
+            </div>
+          ))}
+        </div>
       )}
 
-      <div className="tests-grid">
-        <section className="card">
-          <div className="pad row between wrap-row" style={{ paddingBottom: 14 }}>
-            <h2>Full-length</h2>
-            <div className="seg">
-              <button className={timed ? 'on' : ''} onClick={() => setTimed(true)}>Timed</button>
-              <button className={!timed ? 'on' : ''} onClick={() => setTimed(false)}>Untimed</button>
-            </div>
-          </div>
-          {papers.length === 0 && <div className="empty">Previous year papers appear here as they are added.</div>}
-          {papers.map((p) => {
-            const b = best(p.id);
-            return (
-              <div key={p.id} className="paper-row" style={highlight === p.id ? { background: 'var(--blue-soft)' } : undefined}>
-                <div>
-                  <h3>{p.title}</h3>
-                  <span className="muted num" style={{ fontSize: 13 }}>
-                    {p.questions.length} questions · {p.durationMin} min · {marks(p.marking)}
-                    {b && ` · Best ${b.score} / ${b.max}`}
-                  </span>
-                </div>
-                <span />
-                <button className="btn btn-primary btn-sm" onClick={() => startPaper(p)}>Start</button>
-              </div>
-            );
-          })}
-        </section>
-
-        <section className="card pad form" id="sectional" style={{ scrollMarginTop: 24 }}>
-          <h2>Sectional</h2>
-          <div className="form-row">
-            <label className="field">
-              Subject
-              <select value={subject} onChange={(e) => { setSubject(e.target.value); setChapter(''); }}>
-                {subjects.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-              </select>
-            </label>
-            <label className="field">
-              Chapter
-              <select value={chapter} onChange={(e) => setChapter(e.target.value)}>
-                <option value="">All chapters</option>
-                {sub.chapters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </label>
-          </div>
-          <label className="field">
-            Questions
-            <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
-              {COUNTS.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </label>
-          <label className="check"><input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} /> Only questions I haven't attempted</label>
-          <label className="check"><input type="checkbox" checked={secTimed} onChange={(e) => setSecTimed(e.target.checked)} /> Timed, at exam pace{n > 0 && secTimed ? ` (${minutes} min)` : ''}</label>
-          <div className="row between wrap-row">
-            <span className="muted num" style={{ fontSize: 13 }}>
-              {pool.length === 0 ? 'No questions match.' : n < count ? `Only ${plural(n, 'question')} available.` : `${plural(n, 'question')}.`}
-            </span>
-            <button className="btn btn-primary" disabled={n === 0} onClick={startSectional}>Start test</button>
-          </div>
-        </section>
+      <div className="seg test-tabs" role="tablist">
+        {([['papers', 'Full papers'], ['sectional', 'Sectional'], ['custom', 'Build a test'], ['history', `History${done ? ` (${done})` : ''}`]] as [Tab, string][]).map(([t, label]) => (
+          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setParams({ tab: t })}>{label}</button>
+        ))}
       </div>
 
-      {done.length > 0 && (
-        <section className="section">
-          <h2>Past tests</h2>
-          <div className="card list-rows">
-            {done.map((t) => {
-              const sc = scoreTest(t);
-              return (
-                <Link key={t.id} to={`/tests/result/${t.id}`} className="paper-row">
-                  <div>
-                    <h3>{t.title}</h3>
-                    <span className="muted num" style={{ fontSize: 13 }}>
-                      {day(t.submittedAt!)} · {t.durationSec ? 'Timed' : 'Untimed'} · {duration(sc.timeSec)}
-                    </span>
-                  </div>
-                  <span className="muted num" style={{ fontSize: 13 }}>{sc.correct} ✓ · {sc.wrong} ✗</span>
-                  <b className="num">{sc.score} / {sc.max}</b>
-                </Link>
-              );
-            })}
+      {tab === 'papers' && <Papers highlight={params.get('paper')} />}
+      {tab === 'sectional' && <Sectional />}
+      {tab === 'custom' && <Builder />}
+      {tab === 'history' && <History />}
+    </div>
+  );
+}
+
+function Papers({ highlight }: { highlight: string | null }) {
+  const s = useStore();
+  const navigate = useNavigate();
+  const [timed, setTimed] = useState(true);
+  const [omr, setOmr] = useState(false);
+  const tests = Object.values(s.tests).filter((t) => t.submittedAt);
+  const start = (p: Paper) => {
+    const id = actions.startTest({ kind: 'full', title: p.title, paperId: p.id, questionIds: p.questions, durationSec: timed ? p.durationMin * 60 : 0, marking: p.marking, omr });
+    navigate(`/tests/run/${id}`);
+  };
+  const missing = archive.filter((a) => !a.questions.length).length;
+
+  return (
+    <>
+      <div className="row wrap between" style={{ marginBottom: 16 }}>
+        <div className="row wrap" style={{ gap: 16 }}>
+          <div className="seg">
+            <button className={timed ? 'on' : ''} onClick={() => setTimed(true)}>Timed</button>
+            <button className={!timed ? 'on' : ''} onClick={() => setTimed(false)}>Untimed</button>
           </div>
-        </section>
-      )}
+          <label className="check"><input type="checkbox" checked={omr} onChange={(e) => setOmr(e.target.checked)} />Mark answers on an OMR sheet, as in the exam hall</label>
+        </div>
+      </div>
+      <div className="paper-grid">
+        {papers.map((p) => {
+          const mine = tests.filter((t) => t.paperId === p.id).map(scoreTest);
+          const best = mine.length ? mine.reduce((a, b) => (b.score > a.score ? b : a)) : null;
+          const attempted = p.questions.filter((id) => statusOf(s, id) !== 'new').length;
+          return (
+            <div key={p.id} className={`card paper${highlight === p.id ? ' brackets' : ''}`}>
+              <span className="code">{p.year ? `PYQ · ${exam.name}` : 'Mock paper'}</span>
+              <h3>{p.title}</h3>
+              <div className="specs">
+                <div><b className="num">{p.questions.length}</b><span>Questions</span></div>
+                <div><b className="num">{p.durationMin}</b><span>Minutes</span></div>
+                <div><b className="num">{p.questions.length * p.marking.correct}</b><span>Marks</span></div>
+              </div>
+              <span className="code">{best ? `Best ${best.score}/${best.max} · ${mine.length} ${mine.length === 1 ? 'attempt' : 'attempts'}` : `${attempted} of ${p.questions.length} already seen in practice`}</span>
+              <button className="btn btn-primary" onClick={() => start(p)}>Start {timed ? `· ${p.durationMin} min` : 'untimed'}</button>
+            </div>
+          );
+        })}
+        {missing > 0 && (
+          <div className="card paper" style={{ borderStyle: 'dashed', background: 'transparent', boxShadow: 'none' }}>
+            <span className="code">Previous year papers</span>
+            <h3 className="muted">{missing} to come</h3>
+            <p className="dim" style={{ fontSize: 14 }}>Each year from {archive[archive.length - 1].year} to {archive[0].year} becomes a full paper here as it is added to the bank.</p>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Sectional() {
+  const s = useStore();
+  const navigate = useNavigate();
+  const start = (subject: string, n: number) => {
+    const pool = filterQuestions({ subject: [subject] });
+    const fresh = pool.filter((q) => statusOf(s, q.id) === 'new');
+    const picked = [...shuffle(fresh), ...shuffle(pool.filter((q) => statusOf(s, q.id) !== 'new'))].slice(0, n);
+    const sub = subjects.find((x) => x.id === subject)!;
+    const id = actions.startTest({ kind: 'sectional', title: `${sub.name} sectional`, questionIds: picked.map((q) => q.id), durationSec: Math.max(1, Math.round(picked.length * PER_Q)) * 60, marking: exam.paper.marking });
+    navigate(`/tests/run/${id}`);
+  };
+  return (
+    <>
+      <p className="dim" style={{ marginBottom: 16 }}>One subject at exam pace (about a minute a question). Questions you haven't attempted come first.</p>
+      <div className="paper-grid">
+        {subjects.map((sub) => {
+          const n = filterQuestions({ subject: [sub.id] }).length;
+          return (
+            <div key={sub.id} className="card paper">
+              <span className="code">{sub.code} · {n} questions in the bank</span>
+              <h3>{sub.name}</h3>
+              <div className="row wrap" style={{ gap: 8 }}>
+                {[10, 25, 50].map((k) => (
+                  <button key={k} className="btn btn-line btn-sm" disabled={n === 0} onClick={() => start(sub.id, k)}>{Math.min(k, n) || k} Qs · {Math.max(1, Math.round(Math.min(k, n || k) * PER_Q))} min</button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function Builder() {
+  const s = useStore();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const init = paramsToSet(params);
+  const [subs, setSubs] = useState<string[]>(init.subject ?? []);
+  const [chaps, setChaps] = useState<string[]>(init.chapter ?? []);
+  const [years, setYears] = useState<number[]>(init.year ?? []);
+  const [formats, setFormats] = useState<Format[]>(init.format ?? []);
+  const [diffs, setDiffs] = useState<Difficulty[]>(init.difficulty ?? []);
+  const [source, setSource] = useState(init.source ?? '');
+  const [status, setStatus] = useState<'any' | 'new' | 'wrong' | 'saved'>('any');
+  const [count, setCount] = useState(25);
+  const [timing, setTiming] = useState<'exam' | 'custom' | 'none'>('exam');
+  const [minutes, setMinutes] = useState(30);
+  const [negative, setNegative] = useState(true);
+  const [omr, setOmr] = useState(false);
+  const [title, setTitle] = useState('');
+
+  const flip = <T,>(list: T[], v: T, set: (x: T[]) => void) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+  const pool = useMemo(() => {
+    let qs = filterQuestions({ subject: subs, chapter: chaps, year: years, format: formats, difficulty: diffs, source: source || undefined });
+    if (status === 'new') qs = qs.filter((q) => statusOf(s, q.id) === 'new');
+    if (status === 'wrong') qs = qs.filter((q) => statusOf(s, q.id) === 'wrong');
+    if (status === 'saved') qs = qs.filter((q) => s.bookmarks[q.id]);
+    return qs;
+  }, [subs, chaps, years, formats, diffs, source, status, s]);
+
+  const n = Math.min(count, pool.length);
+  const mins = timing === 'exam' ? Math.max(1, Math.round(n * PER_Q)) : timing === 'custom' ? minutes : 0;
+  const marking: Marking = negative ? exam.paper.marking : { correct: exam.paper.marking.correct, wrong: 0 };
+  const autoTitle = subs.length === 1 ? `${subjects.find((x) => x.id === subs[0])?.short} custom test` : years.length === 1 ? `${years[0]} PYQ test` : 'Custom test';
+
+  const start = () => {
+    const picked = shuffle(pool).slice(0, n);
+    const id = actions.startTest({ kind: 'custom', title: title.trim() || autoTitle, questionIds: picked.map((q) => q.id), durationSec: mins * 60, marking, omr });
+    navigate(`/tests/run/${id}`);
+  };
+
+  const chapterChoices = subjects.filter((x) => subs.includes(x.id));
+
+  return (
+    <div className="builder">
+      <div className="card pad opts-panel">
+        <div>
+          <h4 style={{ marginBottom: 10 }}>Subjects</h4>
+          <div className="toggles">
+            {subjects.map((x) => <button key={x.id} className={subs.includes(x.id) ? 'on' : ''} onClick={() => { flip(subs, x.id, setSubs); setChaps((c) => c.filter((id) => !x.chapters.some((ch) => ch.id === id) || !subs.includes(x.id))); }}>{x.short}</button>)}
+          </div>
+        </div>
+        {chapterChoices.length > 0 && (
+          <div>
+            <h4 style={{ marginBottom: 10 }}>Chapters <span className="muted" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}>(none chosen means all)</span></h4>
+            {chapterChoices.map((sub) => (
+              <div key={sub.id} style={{ marginBottom: 10 }}>
+                <span className="code">{sub.short}</span>
+                <div className="toggles" style={{ marginTop: 6 }}>
+                  {sub.chapters.map((c) => <button key={c.id} className={chaps.includes(c.id) ? 'on' : ''} onClick={() => flip(chaps, c.id, setChaps)}>{c.name}</button>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        <div>
+          <h4 style={{ marginBottom: 10 }}>Source and years</h4>
+          <div className="seg" style={{ marginBottom: 10 }}>
+            {[['', 'Everything'], ['pyq', 'PYQs only'], ['mcq', 'Practice MCQs']].map(([v, l]) => <button key={v} className={source === v ? 'on' : ''} onClick={() => setSource(v)}>{l}</button>)}
+          </div>
+          <div className="toggles">
+            {archive.map((a) => <button key={a.year} disabled={!a.questions.length} style={!a.questions.length ? { opacity: 0.4 } : undefined} className={years.includes(a.year) ? 'on' : ''} onClick={() => flip(years, a.year, setYears)}>{a.year}</button>)}
+          </div>
+        </div>
+        <div className="form-row">
+          <div>
+            <h4 style={{ marginBottom: 10 }}>Format</h4>
+            <div className="toggles">
+              {(Object.keys(FORMAT_NAMES) as Format[]).map((k) => <button key={k} className={formats.includes(k) ? 'on' : ''} onClick={() => flip(formats, k, setFormats)}>{FORMAT_NAMES[k]}</button>)}
+            </div>
+          </div>
+          <div>
+            <h4 style={{ marginBottom: 10 }}>Difficulty</h4>
+            <div className="toggles">
+              {([1, 2, 3] as Difficulty[]).map((d) => <button key={d} className={diffs.includes(d) ? 'on' : ''} onClick={() => flip(diffs, d, setDiffs)}><Pips n={d} /></button>)}
+            </div>
+          </div>
+        </div>
+        <div>
+          <h4 style={{ marginBottom: 10 }}>Which questions</h4>
+          <div className="seg" style={{ flexWrap: 'wrap' }}>
+            {([['any', 'Any'], ['new', 'Not attempted'], ['wrong', 'Got wrong'], ['saved', 'Bookmarked']] as const).map(([v, l]) => <button key={v} className={status === v ? 'on' : ''} onClick={() => setStatus(v)}>{l}</button>)}
+          </div>
+        </div>
+        <div className="form-row">
+          <label className="field">Number of questions
+            <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
+              {[10, 25, 50, 75, 100, 125].map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+          <label className="field">Timing
+            <select value={timing} onChange={(e) => setTiming(e.target.value as typeof timing)}>
+              <option value="exam">Exam pace (about 1 min per question)</option>
+              <option value="custom">Set my own time</option>
+              <option value="none">Untimed</option>
+            </select>
+          </label>
+        </div>
+        {timing === 'custom' && (
+          <label className="field" style={{ maxWidth: 220 }}>Minutes
+            <input type="number" min={1} max={240} value={minutes} onChange={(e) => setMinutes(Math.max(1, Math.min(240, Number(e.target.value) || 1)))} />
+          </label>
+        )}
+        <div className="stack" style={{ gap: 10 }}>
+          <label className="check"><input type="checkbox" checked={negative} onChange={(e) => setNegative(e.target.checked)} />Negative marking ({marks(exam.paper.marking)})</label>
+          <label className="check"><input type="checkbox" checked={omr} onChange={(e) => setOmr(e.target.checked)} />Mark answers on an OMR sheet</label>
+        </div>
+        <label className="field">Name (optional)
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={autoTitle} maxLength={60} />
+        </label>
+      </div>
+
+      <aside className="card pad summary brackets">
+        <span className="code">Your test</span>
+        <div className="stencil num" style={{ marginTop: 8 }}>{n}</div>
+        <p className="dim">{pool.length === 0 ? 'No questions match. Loosen a filter.' : n < count ? `Only ${plural(pool.length, 'question')} match, so the test has ${n}.` : `${plural(n, 'question')} drawn at random from ${pool.length}.`}</p>
+        <hr className="rule" style={{ margin: '16px 0' }} />
+        <div className="stack" style={{ gap: 8, fontSize: 14 }}>
+          <div className="row between"><span className="dim">Time</span><b>{mins ? duration(mins * 60) : 'Untimed'}</b></div>
+          <div className="row between"><span className="dim">Marking</span><b>{negative ? marks(marking) : `+${marking.correct}, no negative`}</b></div>
+          <div className="row between"><span className="dim">Maximum</span><b className="num">{n * marking.correct} marks</b></div>
+          <div className="row between"><span className="dim">Answer on</span><b>{omr ? 'OMR sheet' : 'Screen'}</b></div>
+        </div>
+        <button className="btn btn-primary btn-lg" style={{ width: '100%', marginTop: 18 }} disabled={n === 0} onClick={start}>Start test<Icon name="arrowRight" size={18} /></button>
+      </aside>
+    </div>
+  );
+}
+
+function History() {
+  const s = useStore();
+  const done = Object.values(s.tests).filter((t) => t.submittedAt).sort((a, b) => b.submittedAt! - a.submittedAt!);
+  if (!done.length) return <div className="card empty"><h3>No tests yet</h3><p>Finished tests and their scores are kept here.</p></div>;
+  return (
+    <div className="card" style={{ overflowX: 'auto' }}>
+      <table className="chap-table">
+        <thead><tr><th>Test</th><th>Date</th><th className="r">Right</th><th className="r">Wrong</th><th className="r">Time</th><th className="r">Score</th></tr></thead>
+        <tbody>
+          {done.map((t) => {
+            const sc = scoreTest(t);
+            return (
+              <tr key={t.id}>
+                <td><Link to={`/tests/result/${t.id}`} style={{ fontWeight: 600 }}>{t.title}</Link></td>
+                <td className="mono">{day(t.submittedAt!)}</td>
+                <td className="r num">{sc.correct}</td>
+                <td className="r num">{sc.wrong}</td>
+                <td className="r mono">{duration(sc.timeSec)}</td>
+                <td className="r"><b className="num">{sc.score}</b><span className="muted"> / {sc.max}</span></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

@@ -13,7 +13,10 @@
    "Part IV-A"
   ],
   "answer": 1,
-  "explanation": "Part III, Articles 12 to 35. Part IV holds the Directive Principles and Part IV-A the Fundamental Duties."
+  "explanation": "Part III, Articles 12 to 35. Part IV holds the Directive Principles and Part IV-A the Fundamental Duties.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-002",
@@ -29,7 +32,10 @@
    "Article 32"
   ],
   "answer": 3,
-  "explanation": "Article 32, the right to move the Supreme Court for the enforcement of Fundamental Rights."
+  "explanation": "Article 32, the right to move the Supreme Court for the enforcement of Fundamental Rights.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-003",
@@ -45,7 +51,10 @@
    "73rd Amendment"
   ],
   "answer": 1,
-  "explanation": "The 42nd Amendment (1976), on the recommendation of the Swaran Singh Committee."
+  "explanation": "The 42nd Amendment (1976), on the recommendation of the Swaran Singh Committee.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-004",
@@ -61,7 +70,10 @@
    "Australia"
   ],
   "answer": 2,
-  "explanation": "They were modelled on the Directive Principles of Social Policy in the Irish Constitution."
+  "explanation": "They were modelled on the Directive Principles of Social Policy in the Irish Constitution.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-005",
@@ -77,7 +89,10 @@
    "Article 117"
   ],
   "answer": 1,
-  "explanation": "Article 110. Article 112 deals with the Annual Financial Statement and Article 108 with joint sittings."
+  "explanation": "Article 110. Article 112 deals with the Annual Financial Statement and Article 108 with joint sittings.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-006",
@@ -93,7 +108,10 @@
    "The Union Finance Minister"
   ],
   "answer": 1,
-  "explanation": "Under Article 110(3), the decision of the Speaker of the Lok Sabha is final."
+  "explanation": "Under Article 110(3), the decision of the Speaker of the Lok Sabha is final.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-007",
@@ -109,7 +127,10 @@
    "35 years"
   ],
   "answer": 2,
-  "explanation": "30 years for the Rajya Sabha (Article 84). It is 25 years for the Lok Sabha."
+  "explanation": "30 years for the Rajya Sabha (Article 84). It is 25 years for the Lok Sabha.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-008",
@@ -125,7 +146,10 @@
    "Nine months"
   ],
   "answer": 2,
-  "explanation": "Article 85 requires that six months must not pass between the last sitting of one session and the first of the next."
+  "explanation": "Article 85 requires that six months must not pass between the last sitting of one session and the first of the next.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-009",
@@ -141,7 +165,10 @@
    "Article 352"
   ],
   "answer": 1,
-  "explanation": "Article 123. Governors have the matching power under Article 213."
+  "explanation": "Article 123. Governors have the matching power under Article 213.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-010",
@@ -157,7 +184,10 @@
    "Quo warranto"
   ],
   "answer": 1,
-  "explanation": "Mandamus, literally 'we command'."
+  "explanation": "Mandamus, literally 'we command'.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-011",
@@ -173,7 +203,10 @@
    "The Finance Commission"
   ],
   "answer": 1,
-  "explanation": "The six-member Monetary Policy Committee of the RBI, set up under the amended RBI Act, 1934."
+  "explanation": "The six-member Monetary Policy Committee of the RBI, set up under the amended RBI Act, 1934.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-012",
@@ -189,7 +222,10 @@
    "103rd"
   ],
   "answer": 2,
-  "explanation": "The Constitution (101st Amendment) Act, 2016."
+  "explanation": "The Constitution (101st Amendment) Act, 2016.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-013",
@@ -205,7 +241,10 @@
    "The Inter-State Council"
   ],
   "answer": 1,
-  "explanation": "The NITI Aayog replaced the Planning Commission on 1 January 2015."
+  "explanation": "The NITI Aayog replaced the Planning Commission on 1 January 2015.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-014",
@@ -221,13 +260,16 @@
    "Tax revenue"
   ],
   "answer": 2,
-  "explanation": "Fiscal deficit = total expenditure − (revenue receipts + non-debt capital receipts). It equals the government's borrowing requirement."
+  "explanation": "Fiscal deficit = total expenditure − (revenue receipts + non-debt capital receipts). It equals the government's borrowing requirement.",
+  "paper": "p1",
+  "difficulty": 3,
+  "format": "single"
  },
  {
   "id": "sample-015",
   "exam": "capf-ac",
   "subject": "history",
-  "chapter": "modern",
+  "chapter": "colonial",
   "source": "sample",
   "text": "The Battle of Plassey was fought in:",
   "options": [
@@ -237,13 +279,16 @@
    "1765"
   ],
   "answer": 0,
-  "explanation": "1757, between Siraj-ud-Daulah and the East India Company under Robert Clive. Buxar was 1764."
+  "explanation": "1757, between Siraj-ud-Daulah and the East India Company under Robert Clive. Buxar was 1764.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-016",
   "exam": "capf-ac",
   "subject": "history",
-  "chapter": "modern",
+  "chapter": "freedom",
   "source": "sample",
   "text": "Who organised the first session of the Indian National Congress in 1885?",
   "options": [
@@ -253,13 +298,16 @@
    "Surendranath Banerjee"
   ],
   "answer": 2,
-  "explanation": "A.O. Hume, a retired civil servant. W.C. Bonnerjee presided over the session."
+  "explanation": "A.O. Hume, a retired civil servant. W.C. Bonnerjee presided over the session.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-017",
   "exam": "capf-ac",
   "subject": "history",
-  "chapter": "modern",
+  "chapter": "freedom",
   "source": "sample",
   "text": "The Non-Cooperation Movement was called off after which incident?",
   "options": [
@@ -269,13 +317,16 @@
    "The Simon Commission protests"
   ],
   "answer": 1,
-  "explanation": "Gandhi withdrew the movement in February 1922 after the violence at Chauri Chaura."
+  "explanation": "Gandhi withdrew the movement in February 1922 after the violence at Chauri Chaura.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-018",
   "exam": "capf-ac",
   "subject": "history",
-  "chapter": "modern",
+  "chapter": "freedom",
   "source": "sample",
   "text": "Gandhi began the Dandi March in 1930 from:",
   "options": [
@@ -285,13 +336,16 @@
    "Wardha"
   ],
   "answer": 1,
-  "explanation": "From Sabarmati Ashram on 12 March 1930, reaching Dandi on 6 April."
+  "explanation": "From Sabarmati Ashram on 12 March 1930, reaching Dandi on 6 April.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-019",
   "exam": "capf-ac",
   "subject": "history",
-  "chapter": "modern",
+  "chapter": "freedom",
   "source": "sample",
   "text": "The Quit India Movement was launched in:",
   "options": [
@@ -301,13 +355,16 @@
    "1945"
   ],
   "answer": 2,
-  "explanation": "In August 1942, at the Bombay session of the AICC."
+  "explanation": "In August 1942, at the Bombay session of the AICC.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-020",
   "exam": "capf-ac",
   "subject": "history",
-  "chapter": "modern",
+  "chapter": "colonial",
   "source": "sample",
   "text": "Who introduced the Permanent Settlement in Bengal?",
   "options": [
@@ -317,13 +374,16 @@
    "Warren Hastings"
   ],
   "answer": 1,
-  "explanation": "Lord Cornwallis, in 1793."
+  "explanation": "Lord Cornwallis, in 1793.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-021",
   "exam": "capf-ac",
   "subject": "history",
-  "chapter": "modern",
+  "chapter": "freedom",
   "source": "sample",
   "text": "Who wrote 'Gita Rahasya'?",
   "options": [
@@ -333,7 +393,10 @@
    "Lala Lajpat Rai"
   ],
   "answer": 1,
-  "explanation": "Bal Gangadhar Tilak, while imprisoned at Mandalay."
+  "explanation": "Bal Gangadhar Tilak, while imprisoned at Mandalay.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-022",
@@ -349,7 +412,10 @@
    "Kalibangan"
   ],
   "answer": 2,
-  "explanation": "Lothal, in Gujarat."
+  "explanation": "Lothal, in Gujarat.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-023",
@@ -365,7 +431,10 @@
    "The Bhabru edict"
   ],
   "answer": 0,
-  "explanation": "Major Rock Edict XIII describes the war and Ashoka's remorse."
+  "explanation": "Major Rock Edict XIII describes the war and Ashoka's remorse.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-024",
@@ -381,7 +450,10 @@
    "Shah Jahan"
   ],
   "answer": 1,
-  "explanation": "Akbar, in 1582."
+  "explanation": "Akbar, in 1582.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-025",
@@ -397,13 +469,16 @@
    "Tripura"
   ],
   "answer": 2,
-  "explanation": "It passes through Gujarat, Rajasthan, Madhya Pradesh, Chhattisgarh, Jharkhand, West Bengal, Tripura and Mizoram, not Odisha."
+  "explanation": "It passes through Gujarat, Rajasthan, Madhya Pradesh, Chhattisgarh, Jharkhand, West Bengal, Tripura and Mizoram, not Odisha.",
+  "paper": "p1",
+  "difficulty": 3,
+  "format": "single"
  },
  {
   "id": "sample-026",
   "exam": "capf-ac",
   "subject": "geography",
-  "chapter": "india-physical",
+  "chapter": "maps",
   "source": "sample",
   "text": "The Palk Strait separates India from:",
   "options": [
@@ -413,7 +488,10 @@
    "Indonesia"
   ],
   "answer": 1,
-  "explanation": "Sri Lanka."
+  "explanation": "Sri Lanka.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-027",
@@ -429,13 +507,16 @@
    "Guru Shikhar"
   ],
   "answer": 1,
-  "explanation": "Anamudi (2,695 m), in the Anaimalai Hills of Kerala."
+  "explanation": "Anamudi (2,695 m), in the Anaimalai Hills of Kerala.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-028",
   "exam": "capf-ac",
   "subject": "geography",
-  "chapter": "india-physical",
+  "chapter": "drainage",
   "source": "sample",
   "text": "Which river flows west through a rift valley into the Arabian Sea?",
   "options": [
@@ -445,7 +526,10 @@
    "Mahanadi"
   ],
   "answer": 2,
-  "explanation": "The Narmada flows west through a rift valley between the Vindhyas and the Satpuras. The Tapi does too."
+  "explanation": "The Narmada flows west through a rift valley between the Vindhyas and the Satpuras. The Tapi does too.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-029",
@@ -461,7 +545,10 @@
    "85.5° E"
   ],
   "answer": 2,
-  "explanation": "82°30′ E, which passes near Mirzapur."
+  "explanation": "82°30′ E, which passes near Mirzapur.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-030",
@@ -477,13 +564,16 @@
    "Khadar"
   ],
   "answer": 1,
-  "explanation": "Regur. It suits cotton, hence 'black cotton soil'."
+  "explanation": "Regur. It suits cotton, hence 'black cotton soil'.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-031",
   "exam": "capf-ac",
   "subject": "geography",
-  "chapter": "resources",
+  "chapter": "drainage",
   "source": "sample",
   "text": "Which is often cited as India's largest freshwater lake?",
   "options": [
@@ -493,13 +583,16 @@
    "Loktak Lake"
   ],
   "answer": 1,
-  "explanation": "Wular Lake in Jammu and Kashmir. Chilika is a brackish-water lagoon."
+  "explanation": "Wular Lake in Jammu and Kashmir. Chilika is a brackish-water lagoon.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-032",
   "exam": "capf-ac",
   "subject": "geography",
-  "chapter": "world",
+  "chapter": "maps",
   "source": "sample",
   "text": "The Strait of Gibraltar connects the Mediterranean Sea with:",
   "options": [
@@ -509,13 +602,16 @@
    "The Arabian Sea"
   ],
   "answer": 2,
-  "explanation": "The Atlantic Ocean."
+  "explanation": "The Atlantic Ocean.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-033",
   "exam": "capf-ac",
   "subject": "science",
-  "chapter": "biology",
+  "chapter": "health",
   "source": "sample",
   "text": "Scurvy is caused by a deficiency of:",
   "options": [
@@ -525,13 +621,16 @@
    "Vitamin D"
   ],
   "answer": 2,
-  "explanation": "Vitamin C (ascorbic acid)."
+  "explanation": "Vitamin C (ascorbic acid).",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-034",
   "exam": "capf-ac",
   "subject": "science",
-  "chapter": "biology",
+  "chapter": "health",
   "source": "sample",
   "text": "Which blood group is called the universal donor?",
   "options": [
@@ -541,7 +640,10 @@
    "B negative"
   ],
   "answer": 1,
-  "explanation": "O negative red cells carry no A, B or Rh(D) antigens."
+  "explanation": "O negative red cells carry no A, B or Rh(D) antigens.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-035",
@@ -557,7 +659,10 @@
    "Retina"
   ],
   "answer": 2,
-  "explanation": "The iris changes the size of the pupil."
+  "explanation": "The iris changes the size of the pupil.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-036",
@@ -573,7 +678,10 @@
    "Watt"
   ],
   "answer": 2,
-  "explanation": "The ohm."
+  "explanation": "The ohm.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-037",
@@ -589,7 +697,10 @@
    "Dyne"
   ],
   "answer": 1,
-  "explanation": "The newton. The dyne is the CGS unit."
+  "explanation": "The newton. The dyne is the CGS unit.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-038",
@@ -605,7 +716,10 @@
    "A vacuum"
   ],
   "answer": 2,
-  "explanation": "Solids: about 5,900 m/s in steel against 1,480 m/s in water and 343 m/s in air. It cannot travel through a vacuum."
+  "explanation": "Solids: about 5,900 m/s in steel against 1,480 m/s in water and 343 m/s in air. It cannot travel through a vacuum.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-039",
@@ -621,7 +735,10 @@
    "Butane"
   ],
   "answer": 1,
-  "explanation": "Methane, usually 70 to 90 percent."
+  "explanation": "Methane, usually 70 to 90 percent.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-040",
@@ -637,7 +754,10 @@
    "48"
   ],
   "answer": 1,
-  "explanation": "The differences are 4, 6, 8, 10, so the next is 12: 30 + 12 = 42. Each term is n(n+1)."
+  "explanation": "The differences are 4, 6, 8, 10, so the next is 12: 30 + 12 = 42. Each term is n(n+1).",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-041",
@@ -653,13 +773,16 @@
    "15%"
   ],
   "answer": 1,
-  "explanation": "If B = 100, A = 120. B is 20 less than 120, which is 1/6, or 16.67%."
+  "explanation": "If B = 100, A = 120. B is 20 less than 120, which is 1/6, or 16.67%.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
  },
  {
   "id": "sample-042",
   "exam": "capf-ac",
   "subject": "mental-ability",
-  "chapter": "arithmetic",
+  "chapter": "time-work",
   "source": "sample",
   "text": "A train 200 m long runs at 72 km/h. How long does it take to pass a pole?",
   "options": [
@@ -669,7 +792,10 @@
    "15 seconds"
   ],
   "answer": 1,
-  "explanation": "72 km/h = 20 m/s, and 200 / 20 = 10 seconds."
+  "explanation": "72 km/h = 20 m/s, and 200 / 20 = 10 seconds.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-043",
@@ -685,7 +811,10 @@
    "10"
   ],
   "answer": 1,
-  "explanation": "(1 + 10) / 2 = 5.5."
+  "explanation": "(1 + 10) / 2 = 5.5.",
+  "paper": "p1",
+  "difficulty": 1,
+  "format": "single"
  },
  {
   "id": "sample-044",
@@ -701,6 +830,444 @@
    "105°"
   ],
   "answer": 1,
-  "explanation": "Hour hand: 3 × 30 + 30 × 0.5 = 105°. Minute hand: 180°. The difference is 75°."
+  "explanation": "Hour hand: 3 × 30 + 30 × 0.5 = 105°. Minute hand: 180°. The difference is 75°.",
+  "paper": "p1",
+  "difficulty": 2,
+  "format": "single"
+ },
+ {
+  "id": "sample-045",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "polity",
+  "chapter": "parliament",
+  "source": "sample",
+  "difficulty": 2,
+  "format": "statements",
+  "text": "Consider the following statements about the Rajya Sabha:",
+  "statements": [
+   "It is a permanent body and is not subject to dissolution.",
+   "One-third of its members retire every second year.",
+   "The Vice-President of India is its ex officio Chairman."
+  ],
+  "ask": "Which of the statements given above are correct?",
+  "options": [
+   "1 and 2 only",
+   "2 and 3 only",
+   "1 and 3 only",
+   "1, 2 and 3"
+  ],
+  "answer": 3,
+  "explanation": "All three are correct: Article 83(1) makes it permanent with one-third retiring every second year, and Article 89 makes the Vice-President its Chairman."
+ },
+ {
+  "id": "sample-046",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "geography",
+  "chapter": "climate",
+  "source": "sample",
+  "difficulty": 2,
+  "format": "statements",
+  "text": "Consider the following statements about the Indian monsoon:",
+  "statements": [
+   "The south-west monsoon usually reaches the Kerala coast around 1 June.",
+   "Tamil Nadu receives most of its annual rainfall from the south-west monsoon."
+  ],
+  "ask": "Which of the statements given above is/are correct?",
+  "options": [
+   "1 only",
+   "2 only",
+   "Both 1 and 2",
+   "Neither 1 nor 2"
+  ],
+  "answer": 0,
+  "explanation": "Tamil Nadu lies in the rain shadow during the south-west monsoon and gets most of its rain from the north-east monsoon, October to December."
+ },
+ {
+  "id": "sample-047",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "science",
+  "chapter": "physics",
+  "source": "sample",
+  "difficulty": 1,
+  "format": "statements",
+  "text": "Consider the following statements:",
+  "statements": [
+   "Sound cannot travel through a vacuum.",
+   "Light travels faster in glass than in air."
+  ],
+  "ask": "Which of the statements given above is/are correct?",
+  "options": [
+   "1 only",
+   "2 only",
+   "Both 1 and 2",
+   "Neither 1 nor 2"
+  ],
+  "answer": 0,
+  "explanation": "Sound needs a medium. Light slows down in glass, whose refractive index is about 1.5."
+ },
+ {
+  "id": "sample-048",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "economy",
+  "chapter": "money-banking",
+  "source": "sample",
+  "difficulty": 2,
+  "format": "statements",
+  "text": "Consider the following statements about the Reserve Bank of India:",
+  "statements": [
+   "It was set up on the recommendation of the Hilton Young Commission.",
+   "It was nationalised in 1949."
+  ],
+  "ask": "Which of the statements given above is/are correct?",
+  "options": [
+   "1 only",
+   "2 only",
+   "Both 1 and 2",
+   "Neither 1 nor 2"
+  ],
+  "answer": 2,
+  "explanation": "The RBI began in 1935 under the RBI Act, 1934, following the Hilton Young Commission, and was nationalised on 1 January 1949."
+ },
+ {
+  "id": "sample-049",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "history",
+  "chapter": "freedom",
+  "source": "sample",
+  "difficulty": 2,
+  "format": "match",
+  "text": "Match List I with List II and select the correct answer.",
+  "lists": {
+   "left": {
+    "title": "List I (Movement)",
+    "items": [
+     "Non-Cooperation Movement",
+     "Civil Disobedience Movement",
+     "Quit India Movement",
+     "Swadeshi Movement"
+    ]
+   },
+   "right": {
+    "title": "List II (Year began)",
+    "items": [
+     "1905",
+     "1920",
+     "1930",
+     "1942"
+    ]
+   }
+  },
+  "options": [
+   "A-2, B-3, C-4, D-1",
+   "A-1, B-2, C-3, D-4",
+   "A-2, B-4, C-3, D-1",
+   "A-3, B-2, C-4, D-1"
+  ],
+  "answer": 0,
+  "explanation": "Non-Cooperation 1920, Civil Disobedience 1930, Quit India 1942, Swadeshi 1905."
+ },
+ {
+  "id": "sample-050",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "polity",
+  "chapter": "security",
+  "source": "sample",
+  "difficulty": 2,
+  "format": "match",
+  "text": "Match List I with List II and select the correct answer.",
+  "lists": {
+   "left": {
+    "title": "List I (Force)",
+    "items": [
+     "Border Security Force",
+     "Indo-Tibetan Border Police",
+     "Sashastra Seema Bal",
+     "Assam Rifles"
+    ]
+   },
+   "right": {
+    "title": "List II (Border guarded)",
+    "items": [
+     "India–China",
+     "India–Nepal and India–Bhutan",
+     "India–Myanmar",
+     "India–Pakistan and India–Bangladesh"
+    ]
+   }
+  },
+  "options": [
+   "A-4, B-1, C-2, D-3",
+   "A-1, B-4, C-2, D-3",
+   "A-4, B-2, C-1, D-3",
+   "A-3, B-1, C-2, D-4"
+  ],
+  "answer": 0,
+  "explanation": "BSF: Pakistan and Bangladesh. ITBP: China. SSB: Nepal and Bhutan. Assam Rifles: Myanmar."
+ },
+ {
+  "id": "sample-051",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "geography",
+  "chapter": "maps",
+  "source": "sample",
+  "difficulty": 3,
+  "format": "match",
+  "text": "Match List I with List II and select the correct answer.",
+  "lists": {
+   "left": {
+    "title": "List I (Pass)",
+    "items": [
+     "Nathu La",
+     "Bomdi La",
+     "Shipki La",
+     "Lipulekh"
+    ]
+   },
+   "right": {
+    "title": "List II (State)",
+    "items": [
+     "Sikkim",
+     "Arunachal Pradesh",
+     "Himachal Pradesh",
+     "Uttarakhand"
+    ]
+   }
+  },
+  "options": [
+   "A-1, B-2, C-3, D-4",
+   "A-2, B-1, C-3, D-4",
+   "A-1, B-2, C-4, D-3",
+   "A-3, B-2, C-1, D-4"
+  ],
+  "answer": 0,
+  "explanation": "Nathu La is in Sikkim, Bomdi La in Arunachal Pradesh, Shipki La in Himachal Pradesh and Lipulekh in Uttarakhand."
+ },
+ {
+  "id": "sample-052",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "geography",
+  "chapter": "climate",
+  "source": "sample",
+  "difficulty": 1,
+  "format": "assertion",
+  "text": "Read the two statements and choose the correct answer.",
+  "statements": [
+   "Coastal areas have a moderate climate.",
+   "Land and sea breezes moderate the temperature of coastal areas."
+  ],
+  "options": [
+   "Both A and R are true, and R is the correct explanation of A",
+   "Both A and R are true, but R is not the correct explanation of A",
+   "A is true, but R is false",
+   "A is false, but R is true"
+  ],
+  "answer": 0,
+  "explanation": "Both are true, and the breezes are why coastal temperatures stay moderate."
+ },
+ {
+  "id": "sample-053",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "science",
+  "chapter": "physics",
+  "source": "sample",
+  "difficulty": 1,
+  "format": "assertion",
+  "text": "Read the two statements and choose the correct answer.",
+  "statements": [
+   "Ice floats on water.",
+   "Ice is denser than water."
+  ],
+  "options": [
+   "Both A and R are true, and R is the correct explanation of A",
+   "Both A and R are true, but R is not the correct explanation of A",
+   "A is true, but R is false",
+   "A is false, but R is true"
+  ],
+  "answer": 2,
+  "explanation": "Ice floats because it is less dense than water (about 0.92 g/cm³)."
+ },
+ {
+  "id": "sample-054",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "polity",
+  "chapter": "executive",
+  "source": "sample",
+  "difficulty": 2,
+  "format": "assertion",
+  "text": "Read the two statements and choose the correct answer.",
+  "statements": [
+   "The President of India can be removed by impeachment.",
+   "The President of India is elected directly by the people."
+  ],
+  "options": [
+   "Both A and R are true, and R is the correct explanation of A",
+   "Both A and R are true, but R is not the correct explanation of A",
+   "A is true, but R is false",
+   "A is false, but R is true"
+  ],
+  "answer": 2,
+  "explanation": "Impeachment is under Article 61, but the President is elected indirectly by an electoral college (Article 54)."
+ },
+ {
+  "id": "sample-055",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "mental-ability",
+  "chapter": "coding",
+  "source": "sample",
+  "difficulty": 1,
+  "format": "single",
+  "text": "If CAT is written as DBU in a code, how is DOG written in that code?",
+  "options": [
+   "EPH",
+   "EPI",
+   "DPH",
+   "FQI"
+  ],
+  "answer": 0,
+  "explanation": "Each letter moves one place forward: D→E, O→P, G→H."
+ },
+ {
+  "id": "sample-056",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "mental-ability",
+  "chapter": "directions",
+  "source": "sample",
+  "difficulty": 2,
+  "format": "single",
+  "text": "Ravi walks 5 km north, turns right and walks 3 km, then turns right again and walks 5 km. How far is he from where he started?",
+  "options": [
+   "3 km",
+   "5 km",
+   "8 km",
+   "13 km"
+  ],
+  "answer": 0,
+  "explanation": "The two 5 km legs cancel out, leaving him 3 km east of the start."
+ },
+ {
+  "id": "sample-057",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "science",
+  "chapter": "environment",
+  "source": "sample",
+  "difficulty": 1,
+  "format": "single",
+  "text": "Which gas contributes the most to human-caused global warming?",
+  "options": [
+   "Methane",
+   "Carbon dioxide",
+   "Nitrous oxide",
+   "Ozone"
+  ],
+  "answer": 1,
+  "explanation": "Carbon dioxide, mainly from burning fossil fuels, accounts for the largest share of human-caused warming."
+ },
+ {
+  "id": "sample-058",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "science",
+  "chapter": "space-defence",
+  "source": "sample",
+  "difficulty": 1,
+  "format": "single",
+  "text": "India's first satellite was:",
+  "options": [
+   "Bhaskara",
+   "Aryabhata",
+   "Rohini",
+   "INSAT-1A"
+  ],
+  "answer": 1,
+  "explanation": "Aryabhata, launched on 19 April 1975."
+ },
+ {
+  "id": "sample-059",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "polity",
+  "chapter": "federalism",
+  "source": "sample",
+  "difficulty": 1,
+  "format": "single",
+  "text": "Panchayati Raj institutions got constitutional status through which amendment?",
+  "options": [
+   "42nd",
+   "61st",
+   "73rd",
+   "86th"
+  ],
+  "answer": 2,
+  "explanation": "The 73rd Amendment, 1992, which added Part IX."
+ },
+ {
+  "id": "sample-060",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "polity",
+  "chapter": "bodies",
+  "source": "sample",
+  "difficulty": 1,
+  "format": "single",
+  "text": "Who appoints the Chief Election Commissioner of India?",
+  "options": [
+   "The Prime Minister",
+   "The President",
+   "The Chief Justice of India",
+   "Parliament"
+  ],
+  "answer": 1,
+  "explanation": "The President appoints the CEC (Article 324)."
+ },
+ {
+  "id": "sample-061",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "history",
+  "chapter": "freedom",
+  "source": "sample",
+  "difficulty": 1,
+  "format": "single",
+  "text": "The Swadeshi Movement began in response to:",
+  "options": [
+   "The Rowlatt Act",
+   "The Partition of Bengal",
+   "The Jallianwala Bagh massacre",
+   "The Simon Commission"
+  ],
+  "answer": 1,
+  "explanation": "It began in 1905 against Curzon's Partition of Bengal."
+ },
+ {
+  "id": "sample-062",
+  "exam": "capf-ac",
+  "paper": "p1",
+  "subject": "history",
+  "chapter": "art-culture",
+  "source": "sample",
+  "difficulty": 2,
+  "format": "single",
+  "text": "The Ajanta caves are best known for:",
+  "options": [
+   "Rock-cut temples to Shiva",
+   "Buddhist murals",
+   "Jain bronzes",
+   "Mughal miniatures"
+  ],
+  "answer": 1,
+  "explanation": "Ajanta's Buddhist cave murals date from about the 2nd century BCE to the 5th century CE."
  }
 ]

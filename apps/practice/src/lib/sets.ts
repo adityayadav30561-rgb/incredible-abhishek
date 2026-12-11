@@ -1,35 +1,66 @@
-import { byId, filterQuestions, paramsToSet, setTitle, setToParams, subjectById, examById } from '../content/bank';
+import { byId, filterQuestions, paramsToSet, setTitle, setToParams, subjectById, type SetFilter } from '../content/bank';
 import type { Question } from '../content/types';
-import type { State } from './store';
+import { dueReviews, statusOf, type State, type Via } from './store';
+
+export type Status = 'new' | 'correct' | 'wrong' | 'saved' | 'noted';
 
 export type ResolvedSet = {
   title: string;
   questions: Question[];
-  /** Query string that identifies this set, without the leading '?'. */
+  /** Query string that identifies the set (without `q`). */
   query: string;
-  crumbs: { label: string; to?: string }[];
+  back: { label: string; to: string };
+  via: Via;
+  filter: SetFilter;
+  status?: Status[];
 };
 
-/** Turns the query string of a list or player page into its list of questions. */
+export function applyStatus(s: State, qs: Question[], status?: Status[]) {
+  if (!status?.length) return qs;
+  return qs.filter((q) =>
+    status.some((st) =>
+      st === 'saved' ? !!s.bookmarks[q.id] : st === 'noted' ? !!s.notes[q.id] : statusOf(s, q.id) === st,
+    ),
+  );
+}
+
+/** Turns the query string of a list or player page into its questions. */
 export function resolveSet(params: URLSearchParams, s: State): ResolvedSet {
-  if (params.get('bookmarks')) {
-    const ids = Object.entries(s.bookmarks).sort((a, b) => b[1] - a[1]).map(([id]) => id);
+  const status = params.get('status')?.split(',').filter(Boolean) as Status[] | undefined;
+  const keep = new URLSearchParams(params);
+  keep.delete('q');
+
+  if (params.get('revision')) {
+    const ids = params.get('ids')?.split(',') ?? dueReviews(s);
     return {
-      title: 'Bookmarks',
-      questions: ids.map((id) => byId.get(id)).filter((q): q is Question => !!q),
-      query: 'bookmarks=1',
-      crumbs: [{ label: 'Bookmarks', to: '/bookmarks' }],
+      title: 'Revision', questions: ids.map((id) => byId.get(id)).filter((q): q is Question => !!q),
+      query: `revision=1&ids=${ids.join(',')}`, back: { label: 'Revision', to: '/revision' }, via: 'revision', filter: {},
     };
   }
-  const f = paramsToSet(params);
-  const crumbs: ResolvedSet['crumbs'] = [{ label: 'Practice', to: '/practice' }];
-  if (f.subject) {
-    crumbs.push({ label: subjectById.get(f.subject)?.short ?? f.subject, to: f.chapter ? `/practice/set?subject=${f.subject}` : undefined });
-    if (f.chapter) crumbs.push({ label: setTitle(f) });
-  } else if (f.year) {
-    crumbs.push({ label: 'By year', to: '/practice?by=year' }, { label: String(f.year) });
-  } else if (f.exam) {
-    crumbs.push({ label: 'By exam', to: '/practice?by=exam' }, { label: examById.get(f.exam)?.name ?? f.exam });
+  if (params.get('ids')) {
+    const ids = params.get('ids')!.split(',');
+    return {
+      title: params.get('title') ?? 'Selected questions', questions: ids.map((id) => byId.get(id)).filter((q): q is Question => !!q),
+      query: keep.toString(), back: { label: 'Back', to: params.get('back') ?? '/bank' }, via: 'practice', filter: {},
+    };
   }
-  return { title: setTitle(f), questions: filterQuestions(f), query: setToParams(f).toString(), crumbs };
+
+  const filter = paramsToSet(params);
+  let qs = filterQuestions(filter);
+  if (params.get('bookmarks')) qs = qs.filter((q) => s.bookmarks[q.id] || s.notes[q.id]);
+  qs = applyStatus(s, qs, status);
+  const listQ = setToParams(filter);
+  if (status?.length) listQ.set('status', status.join(','));
+  if (params.get('bookmarks')) listQ.set('bookmarks', '1');
+
+  const one = filter.subject?.length === 1 ? subjectById.get(filter.subject[0]) : undefined;
+  return {
+    title: params.get('bookmarks') ? 'Bookmarks & notes' : setTitle(filter),
+    questions: qs,
+    query: listQ.toString(),
+    back: params.get('bookmarks') ? { label: 'Bookmarks', to: '/bookmarks' } : { label: one ? one.short : 'Question bank', to: `/bank/list?${listQ.toString()}` },
+    via: 'practice',
+    filter,
+    status,
+  };
 }

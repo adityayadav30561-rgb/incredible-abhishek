@@ -1,24 +1,39 @@
 import { useEffect } from 'react';
 import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router';
 import { Shell } from './components/Shell';
+import { useStore } from './lib/store';
+import { Analytics } from './pages/Analytics';
+import { Bank } from './pages/Bank';
+import { BankList } from './pages/BankList';
+import { Daily } from './pages/Daily';
 import { Dashboard } from './pages/Dashboard';
-import { Practice } from './pages/Practice';
-import { SetView } from './pages/SetView';
-import { Player } from './pages/Player';
-import { Tests } from './pages/Tests';
-import { TestRun } from './pages/TestRun';
-import { TestResult } from './pages/TestResult';
-import { Bookmarks } from './pages/SetView';
-import { Ranks } from './pages/Ranks';
-import { Leaderboard } from './pages/Leaderboard';
 import { Duels } from './pages/Duels';
+import { Leaderboard } from './pages/Leaderboard';
 import { NotFound } from './pages/NotFound';
+import { Player } from './pages/Player';
+import { Ranks } from './pages/Ranks';
+import { Revision } from './pages/Revision';
+import { Settings } from './pages/Settings';
+import { TestResult } from './pages/TestResult';
+import { TestRun } from './pages/TestRun';
+import { Tests } from './pages/Tests';
+import { Writer } from './pages/Writer';
+import { Writing } from './pages/Writing';
 
 function ScrollTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+  return null;
+}
+
+function Theme() {
+  const theme = useStore().profile.theme;
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#070d1f' : '#0b1530');
+  }, [theme]);
   return null;
 }
 
@@ -31,19 +46,26 @@ export function App() {
   return (
     <Router>
       <ScrollTop />
+      <Theme />
       <Routes>
         <Route path="/tests/run/:id" element={<TestRun />} />
         <Route element={<Shell />}>
           <Route index element={<Dashboard />} />
-          <Route path="practice" element={<Practice />} />
-          <Route path="practice/set" element={<SetView />} />
-          <Route path="practice/play" element={<Player />} />
+          <Route path="bank" element={<Bank />} />
+          <Route path="bank/list" element={<BankList />} />
+          <Route path="bookmarks" element={<BankList bookmarks />} />
+          <Route path="play" element={<Player />} />
+          <Route path="daily" element={<Daily />} />
+          <Route path="revision" element={<Revision />} />
           <Route path="tests" element={<Tests />} />
           <Route path="tests/result/:id" element={<TestResult />} />
-          <Route path="bookmarks" element={<Bookmarks />} />
+          <Route path="writing" element={<Writing />} />
+          <Route path="writing/:id" element={<Writer />} />
+          <Route path="analytics" element={<Analytics />} />
           <Route path="ranks" element={<Ranks />} />
           <Route path="leaderboard" element={<Leaderboard />} />
           <Route path="duels" element={<Duels />} />
+          <Route path="settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

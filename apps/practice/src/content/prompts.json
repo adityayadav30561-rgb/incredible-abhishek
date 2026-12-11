@@ -1,0 +1,45 @@
+[
+ {
+  "id": "sample-essay-1",
+  "kind": "essay",
+  "title": "Technology is a double-edged sword for internal security.",
+  "words": 600,
+  "minutes": 45,
+  "sample": true
+ },
+ {
+  "id": "sample-essay-2",
+  "kind": "essay",
+  "title": "Women in uniform: progress and the road ahead.",
+  "words": 600,
+  "minutes": 45,
+  "sample": true
+ },
+ {
+  "id": "sample-report-1",
+  "kind": "report",
+  "title": "Write a report on a flood relief camp organised by your district administration.",
+  "brief": "As a volunteer, describe the arrangements, the challenges and what could be done better.",
+  "words": 250,
+  "minutes": 20,
+  "sample": true
+ },
+ {
+  "id": "sample-argument-1",
+  "kind": "argument",
+  "title": "Should social media platforms be held responsible for fake news?",
+  "brief": "Write arguments for and against.",
+  "words": 250,
+  "minutes": 20,
+  "sample": true
+ },
+ {
+  "id": "sample-precis-1",
+  "kind": "precis",
+  "title": "Précis practice",
+  "brief": "Paste a passage of 300 to 450 words from the day's newspaper and write a précis of about one third its length.",
+  "words": 150,
+  "minutes": 20,
+  "sample": true
+ }
+]

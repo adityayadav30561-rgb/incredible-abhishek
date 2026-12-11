@@ -3,7 +3,7 @@
   "id": "sample-paper-1",
   "exam": "capf-ac",
   "title": "Sample paper",
-  "durationMin": 45,
+  "durationMin": 60,
   "marking": {
    "correct": 2,
    "wrong": -0.6666666666666666
@@ -52,7 +52,25 @@
    "sample-041",
    "sample-042",
    "sample-043",
-   "sample-044"
+   "sample-044",
+   "sample-045",
+   "sample-046",
+   "sample-047",
+   "sample-048",
+   "sample-049",
+   "sample-050",
+   "sample-051",
+   "sample-052",
+   "sample-053",
+   "sample-054",
+   "sample-055",
+   "sample-056",
+   "sample-057",
+   "sample-058",
+   "sample-059",
+   "sample-060",
+   "sample-061",
+   "sample-062"
   ]
  }
 ]

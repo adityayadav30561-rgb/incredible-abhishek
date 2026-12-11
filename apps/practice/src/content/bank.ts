@@ -1,10 +1,12 @@
 import rawQuestions from './questions.json';
 import rawPapers from './papers.json';
+import rawPrompts from './prompts.json';
 import { exams, subjects } from './taxonomy';
-import type { Paper, Question } from './types';
+import type { Difficulty, Format, Paper, Prompt, Question } from './types';
 
 export const questions = rawQuestions as Question[];
 export const byId = new Map(questions.map((q) => [q.id, q]));
+export const prompts = rawPrompts as Prompt[];
 
 /** True while the bank holds only the placeholder questions. */
 export const isSampleBank = questions.length > 0 && questions.every((q) => q.source === 'sample');
@@ -13,11 +15,10 @@ export const examById = new Map(exams.map((e) => [e.id, e]));
 export const subjectById = new Map(subjects.map((s) => [s.id, s]));
 export const chapterName = (subject: string, chapter: string) =>
   subjectById.get(subject)?.chapters.find((c) => c.id === chapter)?.name ?? chapter;
+export const formatOf = (q: Question): Format => q.format ?? 'single';
+export const qCode = (q: Question) => `${subjectById.get(q.subject)?.code ?? 'Q'}·${q.id.replace(/^\D+/, '').replace(/^0+/, '') || q.id}`;
 
-/**
- * Papers for full-length tests: each exam-year of PYQs becomes a paper on its own, in the
- * order the questions appear in the bank, plus any mock papers listed in papers.json.
- */
+/** Every year of PYQs becomes a paper, in bank order, plus mock papers from papers.json. */
 function buildPapers(): Paper[] {
   const pyq = new Map<string, Question[]>();
   for (const q of questions) {
@@ -27,7 +28,6 @@ function buildPapers(): Paper[] {
   }
   const fromPyq: Paper[] = [...pyq.entries()].map(([key, qs]) => {
     const exam = examById.get(qs[0].exam)!;
-    // Scale the time to the number of questions, in case a year is only partly loaded.
     const minutes = Math.round((exam.paper.durationMin * qs.length) / exam.paper.questions);
     return {
       id: `pyq-${key}`,
@@ -44,47 +44,123 @@ function buildPapers(): Paper[] {
 }
 export const papers = buildPapers();
 export const paperById = new Map(papers.map((p) => [p.id, p]));
+export const mockPapers = papers.filter((p) => !p.year);
 
-export const years = [...new Set(questions.filter((q) => q.source === 'pyq' && q.year).map((q) => q.year!))].sort((a, b) => b - a);
+/** The archive: every exam year from archiveFrom to archiveTo, with whatever is loaded for it. */
+export const archive = exams.flatMap((e) => {
+  const out = [];
+  for (let y = e.archiveTo; y >= e.archiveFrom; y--) {
+    const qs = questions.filter((q) => q.exam === e.id && q.source === 'pyq' && q.year === y);
+    out.push({ exam: e, year: y, questions: qs, paper: papers.find((p) => p.exam === e.id && p.year === y) });
+  }
+  return out;
+});
 
-/** A practice set is a filter over the bank. Every list and player is driven by one. */
-export type SetFilter = { exam?: string; subject?: string; chapter?: string; year?: number; source?: string };
+/** PYQ count per subject per year, for the weightage map. */
+export function trends() {
+  const years = archive.map((a) => a.year);
+  const grid = subjects.map((s) => ({
+    subject: s,
+    counts: years.map((y) => questions.filter((q) => q.source === 'pyq' && q.year === y && q.subject === s.id).length),
+    chapters: s.chapters.map((c) => ({
+      chapter: c,
+      counts: years.map((y) => questions.filter((q) => q.source === 'pyq' && q.year === y && q.subject === s.id && q.chapter === c.id).length),
+    })),
+  }));
+  return { years, grid, total: questions.filter((q) => q.source === 'pyq').length };
+}
+
+/** A set is a filter over the bank. Every list, player and custom test is driven by one. */
+export type SetFilter = {
+  exam?: string;
+  subject?: string[];
+  chapter?: string[];
+  year?: number[];
+  source?: string;
+  format?: Format[];
+  difficulty?: Difficulty[];
+  search?: string;
+};
+
+const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu, ' ');
+export const haystack = new Map(
+  questions.map((q) => [q.id, norm([q.text, ...(q.statements ?? []), ...(q.lists?.left.items ?? []), ...(q.lists?.right.items ?? []), ...q.options, q.explanation ?? '', q.topic ?? ''].join(' '))]),
+);
+
+export function matchesSearch(q: Question, search: string) {
+  const words = norm(search).split(/\s+/).filter(Boolean);
+  const h = haystack.get(q.id) ?? '';
+  return words.every((w) => h.includes(w));
+}
 
 export function filterQuestions(f: SetFilter): Question[] {
   return questions.filter(
     (q) =>
       (!f.exam || q.exam === f.exam) &&
-      (!f.subject || q.subject === f.subject) &&
-      (!f.chapter || q.chapter === f.chapter) &&
-      (!f.year || q.year === f.year) &&
-      (!f.source || q.source === f.source),
+      (!f.subject?.length || f.subject.includes(q.subject)) &&
+      (!f.chapter?.length || f.chapter.includes(q.chapter)) &&
+      (!f.year?.length || (q.year !== undefined && f.year.includes(q.year))) &&
+      (!f.source || q.source === f.source) &&
+      (!f.format?.length || f.format.includes(formatOf(q))) &&
+      (!f.difficulty?.length || (q.difficulty !== undefined && f.difficulty.includes(q.difficulty))) &&
+      (!f.search || matchesSearch(q, f.search)),
   );
 }
 
-export function setTitle(f: SetFilter): string {
-  if (f.chapter && f.subject) return chapterName(f.subject, f.chapter);
-  if (f.subject) return subjectById.get(f.subject)?.name ?? f.subject;
-  if (f.year) return `${examById.get(f.exam ?? '')?.name ?? ''} ${f.year} PYQs`.trim();
-  if (f.exam) return `${examById.get(f.exam)?.name ?? f.exam} question bank`;
-  return 'All questions';
-}
+const LIST_KEYS = ['subject', 'chapter', 'year', 'format', 'difficulty'] as const;
 
 export function setToParams(f: SetFilter): URLSearchParams {
   const p = new URLSearchParams();
-  for (const [k, v] of Object.entries(f)) if (v !== undefined && v !== '') p.set(k, String(v));
+  if (f.exam) p.set('exam', f.exam);
+  if (f.source) p.set('source', f.source);
+  if (f.search) p.set('search', f.search);
+  for (const k of LIST_KEYS) {
+    const v = f[k];
+    if (v?.length) p.set(k, v.join(','));
+  }
   return p;
 }
 
 export function paramsToSet(p: URLSearchParams): SetFilter {
-  const year = p.get('year');
+  const list = (k: string) => p.get(k)?.split(',').filter(Boolean);
   return {
     exam: p.get('exam') ?? undefined,
-    subject: p.get('subject') ?? undefined,
-    chapter: p.get('chapter') ?? undefined,
-    year: year ? Number(year) : undefined,
     source: p.get('source') ?? undefined,
+    search: p.get('search') ?? undefined,
+    subject: list('subject'),
+    chapter: list('chapter'),
+    year: list('year')?.map(Number),
+    format: list('format') as Format[] | undefined,
+    difficulty: list('difficulty')?.map(Number) as Difficulty[] | undefined,
   };
 }
+
+export function setTitle(f: SetFilter): string {
+  if (f.search) return `“${f.search}”`;
+  if (f.chapter?.length === 1 && f.subject?.length === 1) return chapterName(f.subject[0], f.chapter[0]);
+  if (f.subject?.length === 1 && !f.chapter?.length) return subjectById.get(f.subject[0])?.name ?? f.subject[0];
+  if (f.year?.length === 1 && !f.subject?.length) return `${examById.get(f.exam ?? 'capf-ac')?.name ?? ''} ${f.year[0]} PYQs`.trim();
+  return 'Question bank';
+}
+
+/** Deterministic pick from a string seed, so a day's challenge is the same for everyone. */
+export function seededPick<T>(items: T[], n: number, seed: string): T[] {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const rnd = () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.slice(0, n);
+}
+
+export const dailyIds = (date: string) => seededPick(questions, Math.min(10, questions.length), `daily-${date}`).map((q) => q.id);
 
 // Catch mistakes in a newly added bank during development rather than in front of students.
 if (import.meta.env.DEV) {
