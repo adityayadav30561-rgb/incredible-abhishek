@@ -158,9 +158,13 @@ function DuelRun({ ids, player, onDone }: { ids: string[]; player: Player; onDon
     setI(i + 1); setPicked(null); setLeft(PER_Q); shownAt.current = Date.now();
   };
 
+  // Time left is read from the clock, not counted down: a background tab's timers slow to
+  // once a minute, which would otherwise give extra time to look an answer up elsewhere.
   useEffect(() => {
-    const t = setInterval(() => setLeft((x) => x - 1), 1000);
-    return () => { clearInterval(t); };
+    const tick = () => setLeft(PER_Q - Math.floor((Date.now() - shownAt.current) / 1000));
+    const t = setInterval(tick, 250);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', tick); };
   }, [i]);
   useEffect(() => { if (left <= 0) advance(picked); }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
