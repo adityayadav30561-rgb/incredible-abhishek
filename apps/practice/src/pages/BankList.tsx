@@ -224,12 +224,12 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
                 <div key={q.id} className="q-row">
                   <span className="qn">{qCode(q)}</span>
                   <Link to={play(q.id)}>
-                    <p className="q-t">{q.text}{q.statements && formatOf(q) !== 'assertion' ? ` ${q.statements.map((x, i) => `${i + 1}. ${x}`).join(' ')}` : ''}{formatOf(q) === 'assertion' && q.statements ? ` A: ${q.statements[0]}` : ''}</p>
+                    <p className="q-t">{q.text}{formatOf(q) === 'assertion' && q.statements ? ` Assertion: ${q.statements[0]}` : ''}</p>
                     <div className="q-meta">
-                      <span className="tag">{subjectById.get(q.subject)?.short} · {chapterName(q.subject, q.chapter)}</span>
+                      <span className="tag">{scoped.length === 1 ? chapterName(q.subject, q.chapter) : `${subjectById.get(q.subject)?.short} · ${chapterName(q.subject, q.chapter)}`}</span>
                       {q.source === 'pyq' && <span className="tag pyq">{pyqTag(q)}</span>}
-                      {formatOf(q) !== 'single' && <span className="tag">{FORMAT_NAMES[formatOf(q)]}</span>}
-                      <Pips n={q.difficulty} />
+                      {formatOf(q) !== 'single' && <span className="tag fmt">{FORMAT_NAMES[formatOf(q)]}</span>}
+                      {q.difficulty && <span className="tag diff"><Pips n={q.difficulty} /></span>}
                     </div>
                   </Link>
                   <div className="end">

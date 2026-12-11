@@ -167,9 +167,10 @@ export function TestResult() {
                   <div>
                     <div className="q-t">{q.text}</div>
                     <div className="q-meta">
-                      <span className="code">{qCode(q)} · {chapterName(q.subject, q.chapter)}</span>
-                      {t.spent[qid] ? <span className="code">{Math.round(t.spent[qid] / 1000)}s</span> : null}
-                      {t.conf[qid] && <span className="code">{CONF_NAME[t.conf[qid]]}</span>}
+                      <span className="tag">{chapterName(q.subject, q.chapter)}</span>
+                      {q.source === 'pyq' && <span className="tag pyq">{qCode(q)}</span>}
+                      {t.conf[qid] && <span className="tag fmt">{CONF_NAME[t.conf[qid]]}</span>}
+                      {t.spent[qid] ? <span className="tag fmt num">{Math.round(t.spent[qid] / 1000)}s</span> : null}
                     </div>
                   </div>
                   <span className="end">
