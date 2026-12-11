@@ -15,6 +15,15 @@
  *   a, b, c, d  the options (e and f too, if a question has more)
  *   answer      the correct option letter, A to F
  *   explanation optional
+ *   paper       optional; p1 for Paper 1 (the default for CAPF AC)
+ *   topic       optional; a finer tag inside the chapter, e.g. "Money bills"
+ *   difficulty  optional; 1 easy, 2 moderate, 3 hard (or easy / moderate / hard)
+ *   format      optional; single, statements, match or assertion (worked out when empty)
+ *   statements  for statement and assertion questions: the numbered lines, separated by |
+ *               (for assertion, give "Assertion text | Reason text")
+ *   list1_title, list1, list2_title, list2
+ *               for match-the-list questions: each list's items separated by |
+ *   ask         the closing line, e.g. "Which of the statements given above is/are correct?"
  *
  * A row whose id already exists replaces that question, so a corrected sheet can be
  * imported again. Nothing is written if any row has an error.
@@ -111,7 +120,27 @@ for (const file of files) {
     if (seenThisRun.has(id)) errors.push(`${where}: id "${id}" appears twice`);
     seenThisRun.add(id);
 
-    const q = { id, exam, subject, chapter, source, ...(year ? { year } : {}), text: get('question'), options, answer };
+    const split = (k) => get(k).split('|').map((x) => x.trim()).filter(Boolean);
+    const statements = split('statements');
+    const list1 = split('list1'), list2 = split('list2');
+    const dRaw = get('difficulty').toLowerCase();
+    const difficulty = { 1: 1, 2: 2, 3: 3, easy: 1, moderate: 2, medium: 2, hard: 3 }[dRaw];
+    let format = get('format').toLowerCase() || (list1.length ? 'match' : statements.length ? 'statements' : 'single');
+    if (!['single', 'statements', 'match', 'assertion'].includes(format)) errors.push(`${where}: format "${format}" is not single, statements, match or assertion`);
+    if (dRaw && !difficulty) errors.push(`${where}: difficulty must be 1, 2 or 3`);
+    if (format === 'match' && (!list1.length || !list2.length)) errors.push(`${where}: a match question needs list1 and list2`);
+    if ((format === 'statements' || format === 'assertion') && !statements.length) errors.push(`${where}: a ${format} question needs statements`);
+    if (format === 'assertion' && statements.length !== 2) errors.push(`${where}: an assertion question needs exactly two statements, assertion | reason`);
+
+    const q = {
+      id, exam, ...(get('paper') ? { paper: get('paper') } : exam === 'capf-ac' ? { paper: 'p1' } : {}),
+      subject, chapter, ...(get('topic') ? { topic: get('topic') } : {}), source, ...(year ? { year } : {}),
+      ...(difficulty ? { difficulty } : {}), format, text: get('question'),
+      ...(statements.length ? { statements } : {}),
+      ...(list1.length ? { lists: { left: { title: get('list1_title') || 'List I', items: list1 }, right: { title: get('list2_title') || 'List II', items: list2 } } } : {}),
+      ...(get('ask') ? { ask: get('ask') } : {}),
+      options, answer,
+    };
     if (get('explanation')) q.explanation = get('explanation');
     if (index.has(id)) { bank[index.get(id)] = q; replaced++; }
     else { index.set(id, bank.length); bank.push(q); added++; }

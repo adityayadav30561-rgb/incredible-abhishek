@@ -1,1 +1,4 @@
-id,exam,subject,chapter,source,year,question,a,b,c,d,answer,explanation
+id,exam,paper,subject,chapter,topic,source,year,difficulty,format,question,statements,list1_title,list1,list2_title,list2,ask,a,b,c,d,answer,explanation
+,capf-ac,p1,polity,parliament,Money bills,pyq,2019,2,single,Who decides whether a bill is a Money Bill?,,,,,,,The President,The Speaker of the Lok Sabha,The Chairman of the Rajya Sabha,The Finance Minister,B,Article 110(3): the Speaker's decision is final.
+,capf-ac,p1,geography,climate,,mcq,,2,statements,Consider the following statements about the monsoon:,It reaches Kerala around 1 June.|The retreating monsoon brings rain to Tamil Nadu.,,,,,Which of the statements given above is/are correct?,1 only,2 only,Both 1 and 2,Neither 1 nor 2,C,
+,capf-ac,p1,history,freedom,,mcq,,2,match,Match List I with List II:,,Movement,Non-Cooperation|Civil Disobedience|Quit India,Year,1942|1920|1930,Select the correct answer using the code given below:,A-2 B-3 C-1,A-1 B-2 C-3,A-3 B-1 C-2,A-2 B-1 C-3,A

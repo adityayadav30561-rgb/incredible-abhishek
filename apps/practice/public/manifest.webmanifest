@@ -1,0 +1,14 @@
+{
+  "name": "Incredible Abhishek · CAPF AC Practice",
+  "short_name": "CAPF Practice",
+  "description": "PYQs, MCQs, sectional and full tests, revision and Paper 2 writing for CAPF AC.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2eee3",
+  "theme_color": "#0b1530",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
