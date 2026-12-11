@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
-import { byId, chapterName, mainExam, paperById, qCode, subjectById } from '../content/bank';
+import { byId, chapterName, mainExam, paperById, pyqTag, subjectById } from '../content/bank';
 import { CATEGORIES, cutoffs, type Category } from '../content/cutoffs';
 import { sections } from '../content/taxonomy';
 import { TimeColumns } from '../components/Charts';
@@ -12,6 +12,7 @@ import { actions, scoreTest, useStore, type Confidence, type State, type TestSes
 import { toast } from '../lib/toast';
 
 type Filter = 'all' | 'wrong' | 'skipped' | 'marked' | 'guess';
+const LETTERS = 'ABCDEF';
 const CONF_NAME: Record<Confidence, string> = { sure: 'Sure', likely: 'Fairly sure', guess: 'Guessing' };
 
 export function TestResult() {
@@ -81,7 +82,7 @@ export function TestResult() {
       </section>
 
       <section className="card" style={{ marginBottom: 20 }}>
-        <div className="card-head"><h3>By section</h3><span className="code">Marks and time</span></div>
+        <div className="card-head"><h3>By section</h3></div>
         <div style={{ overflowX: 'auto' }}>
           <table className="chap-table sec-table">
             <thead><tr><th>Section</th><th className="r">Qs</th><th className="r">Right</th><th className="r">Wrong</th><th className="r">Blank</th><th className="r">Marks</th><th className="r">Time</th></tr></thead>
@@ -105,23 +106,20 @@ export function TestResult() {
       </section>
 
       <section className="card" style={{ marginBottom: 20 }}>
-        <div className="card-head">
-          <h3>How sure you were</h3>
-          <span className="code">From the confidence you tagged</span>
-        </div>
+        <div className="card-head"><h3>How sure you were</h3></div>
         <div className="conf-grid">
           {(['sure', 'likely', 'guess'] as Confidence[]).map((c) => {
             const v = conf[c];
             return (
               <div key={c}>
-                <span className="code">{CONF_NAME[c]} · {plural(v.n, 'answer')}</span>
+                <span className="conf-k">{CONF_NAME[c]}<span className="tag fmt num">{plural(v.n, 'answer')}</span></span>
                 <b className="num">{v.n ? `${pct(v.right, v.n)}%` : '—'}</b>
                 <p>{v.n ? `${v.right} right, ${v.n - v.right} wrong. Net ${v.net >= 0 ? '+' : ''}${v.net} marks.` : 'None tagged.'}</p>
               </div>
             );
           })}
           <div>
-            <span className="code">After striking out 2+ · {plural(struck.n, 'answer')}</span>
+            <span className="conf-k">After striking out 2+<span className="tag fmt num">{plural(struck.n, 'answer')}</span></span>
             <b className="num">{struck.n ? `${pct(struck.right, struck.n)}%` : '—'}</b>
             <p>{struck.n ? `${struck.right} right, ${struck.n - struck.right} wrong. Net ${struck.net >= 0 ? '+' : ''}${struck.net} marks. A 50:50 guess pays when you are right more than ${Math.round(breakEven(t) * 100)}% of the time.` : 'Strike out options you can rule out (Shift + letter) to see how your eliminations pay.'}</p>
           </div>
@@ -167,10 +165,11 @@ export function TestResult() {
                   <div>
                     <div className="q-t">{q.text}</div>
                     <div className="q-meta">
-                      <span className="tag">{chapterName(q.subject, q.chapter)}</span>
-                      {q.source === 'pyq' && <span className="tag pyq">{qCode(q)}</span>}
+                      {q.source === 'pyq' && <span className="tag pyq">{pyqTag(q)}{q.number && q.number !== i + 1 ? ` · Q${q.number}` : ''}</span>}
+                      <span className="tag">{subjectById.get(q.subject)?.short} · {chapterName(q.subject, q.chapter)}</span>
+                      {st === 'wrong' && <span className="tag miss">You {LETTERS[a!]} · Answer {LETTERS[q.answer]}</span>}
                       {t.conf[qid] && <span className="tag fmt">{CONF_NAME[t.conf[qid]]}</span>}
-                      {t.spent[qid] ? <span className="tag fmt num">{Math.round(t.spent[qid] / 1000)}s</span> : null}
+                      {t.spent[qid] ? <span className="tag fmt num"><Icon name="clock" size={12} />{Math.round(t.spent[qid] / 1000)}s</span> : null}
                     </div>
                   </div>
                   <span className="end">

@@ -879,3 +879,6 @@ a.list-row:hover { background: var(--surface-2); }
 [data-theme='dark'] :is(.q-meta, .qhead .meta) .tag.pyq { color: #9db4f0; }
 .qhead .meta .code { margin-right: 4px; }
 .q-row .qn { font-size: 11px; letter-spacing: .02em; }
+:is(.q-meta, .qhead .meta) .tag.miss { background: color-mix(in srgb, var(--red) 12%, transparent); border-color: transparent; color: var(--red); font-weight: 600; }
+.conf-k { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--fg); }
+.conf-k .tag { padding: 1px 7px; border-radius: 4px; border: 1px solid var(--line); font: 500 11.5px/1.4 var(--f-body); color: var(--fg-2); text-transform: none; letter-spacing: 0; }
