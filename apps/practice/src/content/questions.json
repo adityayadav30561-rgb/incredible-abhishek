@@ -268,8 +268,8 @@
  {
   "id": "sample-015",
   "exam": "capf-ac",
-  "subject": "history",
-  "chapter": "colonial",
+  "subject": "modern-history",
+  "chapter": "company",
   "source": "sample",
   "text": "The Battle of Plassey was fought in:",
   "options": [
@@ -287,8 +287,8 @@
  {
   "id": "sample-016",
   "exam": "capf-ac",
-  "subject": "history",
-  "chapter": "freedom",
+  "subject": "modern-history",
+  "chapter": "early-nationalism",
   "source": "sample",
   "text": "Who organised the first session of the Indian National Congress in 1885?",
   "options": [
@@ -306,8 +306,8 @@
  {
   "id": "sample-017",
   "exam": "capf-ac",
-  "subject": "history",
-  "chapter": "freedom",
+  "subject": "modern-history",
+  "chapter": "gandhian",
   "source": "sample",
   "text": "The Non-Cooperation Movement was called off after which incident?",
   "options": [
@@ -325,8 +325,8 @@
  {
   "id": "sample-018",
   "exam": "capf-ac",
-  "subject": "history",
-  "chapter": "freedom",
+  "subject": "modern-history",
+  "chapter": "gandhian",
   "source": "sample",
   "text": "Gandhi began the Dandi March in 1930 from:",
   "options": [
@@ -344,8 +344,8 @@
  {
   "id": "sample-019",
   "exam": "capf-ac",
-  "subject": "history",
-  "chapter": "freedom",
+  "subject": "modern-history",
+  "chapter": "gandhian",
   "source": "sample",
   "text": "The Quit India Movement was launched in:",
   "options": [
@@ -363,8 +363,8 @@
  {
   "id": "sample-020",
   "exam": "capf-ac",
-  "subject": "history",
-  "chapter": "colonial",
+  "subject": "modern-history",
+  "chapter": "company",
   "source": "sample",
   "text": "Who introduced the Permanent Settlement in Bengal?",
   "options": [
@@ -382,8 +382,8 @@
  {
   "id": "sample-021",
   "exam": "capf-ac",
-  "subject": "history",
-  "chapter": "freedom",
+  "subject": "modern-history",
+  "chapter": "early-nationalism",
   "source": "sample",
   "text": "Who wrote 'Gita Rahasya'?",
   "options": [
@@ -401,8 +401,8 @@
  {
   "id": "sample-022",
   "exam": "capf-ac",
-  "subject": "history",
-  "chapter": "ancient",
+  "subject": "ancient-history",
+  "chapter": "prehistory",
   "source": "sample",
   "text": "Which Harappan site has a dockyard?",
   "options": [
@@ -420,8 +420,8 @@
  {
   "id": "sample-023",
   "exam": "capf-ac",
-  "subject": "history",
-  "chapter": "ancient",
+  "subject": "ancient-history",
+  "chapter": "mauryas",
   "source": "sample",
   "text": "Which of Ashoka's edicts describes the Kalinga war?",
   "options": [
@@ -439,8 +439,8 @@
  {
   "id": "sample-024",
   "exam": "capf-ac",
-  "subject": "history",
-  "chapter": "medieval",
+  "subject": "medieval-history",
+  "chapter": "mughals",
   "source": "sample",
   "text": "Din-i-Ilahi was started by:",
   "options": [
@@ -458,8 +458,8 @@
  {
   "id": "sample-025",
   "exam": "capf-ac",
-  "subject": "geography",
-  "chapter": "india-physical",
+  "subject": "indian-geography",
+  "chapter": "physiography",
   "source": "sample",
   "text": "The Tropic of Cancer does NOT pass through which state?",
   "options": [
@@ -477,7 +477,7 @@
  {
   "id": "sample-026",
   "exam": "capf-ac",
-  "subject": "geography",
+  "subject": "indian-geography",
   "chapter": "maps",
   "source": "sample",
   "text": "The Palk Strait separates India from:",
@@ -496,8 +496,8 @@
  {
   "id": "sample-027",
   "exam": "capf-ac",
-  "subject": "geography",
-  "chapter": "india-physical",
+  "subject": "indian-geography",
+  "chapter": "physiography",
   "source": "sample",
   "text": "Which is the highest peak in peninsular India?",
   "options": [
@@ -515,7 +515,7 @@
  {
   "id": "sample-028",
   "exam": "capf-ac",
-  "subject": "geography",
+  "subject": "indian-geography",
   "chapter": "drainage",
   "source": "sample",
   "text": "Which river flows west through a rift valley into the Arabian Sea?",
@@ -534,8 +534,8 @@
  {
   "id": "sample-029",
   "exam": "capf-ac",
-  "subject": "geography",
-  "chapter": "india-physical",
+  "subject": "indian-geography",
+  "chapter": "physiography",
   "source": "sample",
   "text": "India's Standard Time is based on which meridian?",
   "options": [
@@ -553,8 +553,8 @@
  {
   "id": "sample-030",
   "exam": "capf-ac",
-  "subject": "geography",
-  "chapter": "resources",
+  "subject": "indian-geography",
+  "chapter": "soils",
   "source": "sample",
   "text": "Black soil is also called:",
   "options": [
@@ -572,7 +572,7 @@
  {
   "id": "sample-031",
   "exam": "capf-ac",
-  "subject": "geography",
+  "subject": "indian-geography",
   "chapter": "drainage",
   "source": "sample",
   "text": "Which is often cited as India's largest freshwater lake?",
@@ -591,8 +591,8 @@
  {
   "id": "sample-032",
   "exam": "capf-ac",
-  "subject": "geography",
-  "chapter": "maps",
+  "subject": "world-geography",
+  "chapter": "places",
   "source": "sample",
   "text": "The Strait of Gibraltar connects the Mediterranean Sea with:",
   "options": [
@@ -610,8 +610,8 @@
  {
   "id": "sample-033",
   "exam": "capf-ac",
-  "subject": "science",
-  "chapter": "health",
+  "subject": "biology",
+  "chapter": "nutrition",
   "source": "sample",
   "text": "Scurvy is caused by a deficiency of:",
   "options": [
@@ -629,8 +629,8 @@
  {
   "id": "sample-034",
   "exam": "capf-ac",
-  "subject": "science",
-  "chapter": "health",
+  "subject": "biology",
+  "chapter": "human-body",
   "source": "sample",
   "text": "Which blood group is called the universal donor?",
   "options": [
@@ -648,8 +648,8 @@
  {
   "id": "sample-035",
   "exam": "capf-ac",
-  "subject": "science",
-  "chapter": "biology",
+  "subject": "biology",
+  "chapter": "human-body",
   "source": "sample",
   "text": "Which part of the eye controls how much light enters it?",
   "options": [
@@ -667,8 +667,8 @@
  {
   "id": "sample-036",
   "exam": "capf-ac",
-  "subject": "science",
-  "chapter": "physics",
+  "subject": "physics",
+  "chapter": "units",
   "source": "sample",
   "text": "The SI unit of electrical resistance is:",
   "options": [
@@ -686,8 +686,8 @@
  {
   "id": "sample-037",
   "exam": "capf-ac",
-  "subject": "science",
-  "chapter": "physics",
+  "subject": "physics",
+  "chapter": "units",
   "source": "sample",
   "text": "The SI unit of force is:",
   "options": [
@@ -705,8 +705,8 @@
  {
   "id": "sample-038",
   "exam": "capf-ac",
-  "subject": "science",
-  "chapter": "physics",
+  "subject": "physics",
+  "chapter": "sound-light",
   "source": "sample",
   "text": "Sound travels fastest through:",
   "options": [
@@ -724,8 +724,8 @@
  {
   "id": "sample-039",
   "exam": "capf-ac",
-  "subject": "science",
-  "chapter": "chemistry",
+  "subject": "chemistry",
+  "chapter": "carbon",
   "source": "sample",
   "text": "The main constituent of natural gas is:",
   "options": [
@@ -743,7 +743,7 @@
  {
   "id": "sample-040",
   "exam": "capf-ac",
-  "subject": "mental-ability",
+  "subject": "reasoning",
   "chapter": "series",
   "source": "sample",
   "text": "What comes next: 2, 6, 12, 20, 30, ?",
@@ -762,7 +762,7 @@
  {
   "id": "sample-041",
   "exam": "capf-ac",
-  "subject": "mental-ability",
+  "subject": "quant",
   "chapter": "arithmetic",
   "source": "sample",
   "text": "If A is 20% more than B, by what percentage is B less than A?",
@@ -781,7 +781,7 @@
  {
   "id": "sample-042",
   "exam": "capf-ac",
-  "subject": "mental-ability",
+  "subject": "quant",
   "chapter": "time-work",
   "source": "sample",
   "text": "A train 200 m long runs at 72 km/h. How long does it take to pass a pole?",
@@ -800,7 +800,7 @@
  {
   "id": "sample-043",
   "exam": "capf-ac",
-  "subject": "mental-ability",
+  "subject": "quant",
   "chapter": "arithmetic",
   "source": "sample",
   "text": "What is the average of the first ten natural numbers?",
@@ -819,7 +819,7 @@
  {
   "id": "sample-044",
   "exam": "capf-ac",
-  "subject": "mental-ability",
+  "subject": "reasoning",
   "chapter": "clocks",
   "source": "sample",
   "text": "What is the angle between the hands of a clock at 3:30?",
@@ -864,7 +864,7 @@
   "id": "sample-046",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "geography",
+  "subject": "indian-geography",
   "chapter": "climate",
   "source": "sample",
   "difficulty": 2,
@@ -888,8 +888,8 @@
   "id": "sample-047",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "science",
-  "chapter": "physics",
+  "subject": "physics",
+  "chapter": "sound-light",
   "source": "sample",
   "difficulty": 1,
   "format": "statements",
@@ -936,8 +936,8 @@
   "id": "sample-049",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "history",
-  "chapter": "freedom",
+  "subject": "modern-history",
+  "chapter": "gandhian",
   "source": "sample",
   "difficulty": 2,
   "format": "match",
@@ -1014,7 +1014,7 @@
   "id": "sample-051",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "geography",
+  "subject": "indian-geography",
   "chapter": "maps",
   "source": "sample",
   "difficulty": 3,
@@ -1053,7 +1053,7 @@
   "id": "sample-052",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "geography",
+  "subject": "indian-geography",
   "chapter": "climate",
   "source": "sample",
   "difficulty": 1,
@@ -1076,8 +1076,8 @@
   "id": "sample-053",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "science",
-  "chapter": "physics",
+  "subject": "physics",
+  "chapter": "matter",
   "source": "sample",
   "difficulty": 1,
   "format": "assertion",
@@ -1122,7 +1122,7 @@
   "id": "sample-055",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "mental-ability",
+  "subject": "reasoning",
   "chapter": "coding",
   "source": "sample",
   "difficulty": 1,
@@ -1141,7 +1141,7 @@
   "id": "sample-056",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "mental-ability",
+  "subject": "reasoning",
   "chapter": "directions",
   "source": "sample",
   "difficulty": 2,
@@ -1160,8 +1160,8 @@
   "id": "sample-057",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "science",
-  "chapter": "environment",
+  "subject": "environment",
+  "chapter": "climate-change",
   "source": "sample",
   "difficulty": 1,
   "format": "single",
@@ -1179,8 +1179,8 @@
   "id": "sample-058",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "science",
-  "chapter": "space-defence",
+  "subject": "sci-tech",
+  "chapter": "space",
   "source": "sample",
   "difficulty": 1,
   "format": "single",
@@ -1236,8 +1236,8 @@
   "id": "sample-061",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "history",
-  "chapter": "freedom",
+  "subject": "modern-history",
+  "chapter": "early-nationalism",
   "source": "sample",
   "difficulty": 1,
   "format": "single",
@@ -1255,8 +1255,8 @@
   "id": "sample-062",
   "exam": "capf-ac",
   "paper": "p1",
-  "subject": "history",
-  "chapter": "art-culture",
+  "subject": "art-culture",
+  "chapter": "painting",
   "source": "sample",
   "difficulty": 2,
   "format": "single",

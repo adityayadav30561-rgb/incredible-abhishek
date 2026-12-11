@@ -1,8 +1,8 @@
 import { Fragment, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { archive, filterQuestions, mockPapers, trends } from '../content/bank';
-import { subjects } from '../content/taxonomy';
-import { Ring, StackBar } from '../components/Charts';
+import { sections, subjects } from '../content/taxonomy';
+import { StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
 import { SampleNotice } from '../components/SampleNotice';
 import { pct } from '../lib/format';
@@ -32,7 +32,7 @@ export function Bank() {
       <div className="page-head">
         <div>
           <h1>Question bank</h1>
-          <p>Every question sorted by subject and chapter, by year, and by how often UPSC asks it. Answer one anywhere and it shows as attempted everywhere.</p>
+          <p>Pick a subject to see its topics. Answer a question anywhere and it shows as attempted everywhere.</p>
         </div>
         <Link to="/bank/list" className="btn btn-line"><Icon name="filter" size={16} />All questions with filters</Link>
       </div>
@@ -61,34 +61,43 @@ export function Bank() {
 
 function Subjects({ s }: { s: State }) {
   const rows = useMemo(
-    () => subjects.map((sub) => ({
-      sub,
-      all: tally(s, filterQuestions({ subject: [sub.id] })),
-      chapters: sub.chapters.map((ch) => ({ ch, ...tally(s, filterQuestions({ subject: [sub.id], chapter: [ch.id] })) })),
-    })),
+    () => subjects.map((sub) => {
+      const qs = filterQuestions({ subject: [sub.id] });
+      return {
+        sub,
+        ...tally(s, qs),
+        pyq: qs.filter((q) => q.source === 'pyq').length,
+        topics: sub.chapters.filter((ch) => qs.some((q) => q.chapter === ch.id)).length,
+      };
+    }),
     [s],
   );
   return (
-    <div className="subject-grid">
-      {rows.map(({ sub, all, chapters }) => (
-        <div key={sub.id} className="card subject-card">
-          <header>
-            <span className="code">{sub.code} · {all.total} questions · {sub.chapters.length} chapters</span>
-            <Link to={`/bank/list?subject=${sub.id}`}><h3>{sub.name}</h3></Link>
-            <span className="pct num" title="Accuracy">{all.done ? `${pct(all.c, all.done)}%` : '–'}</span>
-            <StackBar correct={all.c} wrong={all.w} total={Math.max(1, all.total)} />
-          </header>
-          {chapters.map(({ ch, total, done, c: right }) => (
-            <Link key={ch.id} to={`/bank/list?subject=${sub.id}&chapter=${ch.id}`} className={`chap${total ? '' : ' none'}`}>
-              <span>{ch.name}</span>
-              <span className="mono num">{total ? `${done}/${total}` : 'Soon'}</span>
-              {total ? (
-                <Ring value={done / total} size={18} stroke={3} color={done && right / done >= 0.6 ? 'var(--green)' : 'var(--brass)'} track="var(--line)" />
-              ) : <span style={{ width: 18 }} />}
-            </Link>
-          ))}
-        </div>
-      ))}
+    <div className="stack bank-subjects" style={{ gap: 30 }}>
+      {sections.map((sec) => {
+        const mine = rows.filter((r) => r.sub.section === sec.id);
+        const n = mine.reduce((a, r) => a + r.total, 0);
+        return (
+          <section key={sec.id}>
+            <div className="sec-label"><h2>{sec.name}</h2><span className="mono num">{n} {n === 1 ? 'question' : 'questions'}</span></div>
+            <div className="subj-grid">
+              {mine.map(({ sub, total, done, c, w, pyq, topics }) => (
+                <Link key={sub.id} to={`/bank/s/${sub.id}`} className={`card subj${total ? '' : ' empty-subj'}`}>
+                  <span className="code-box">{sub.code}</span>
+                  <div className="subj-main">
+                    <h3>{sub.name}</h3>
+                    <span className="mono num">
+                      {total ? `${total} Qs · ${topics} of ${sub.chapters.length} topics${pyq ? ` · ${pyq} PYQs` : ''}` : `${sub.chapters.length} topics · questions coming`}
+                    </span>
+                  </div>
+                  <span className="subj-pct num" title="Accuracy">{done ? `${pct(c, done)}%` : ''}</span>
+                  {total > 0 && <StackBar correct={c} wrong={w} total={total} />}
+                </Link>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

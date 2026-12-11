@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { archive, chapterName, filterQuestions, formatOf, paramsToSet, qCode, questions, subjectById } from '../content/bank';
+import { chapterName, filterQuestions, formatOf, paramsToSet, qCode, questions, subjectById } from '../content/bank';
 import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Format } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
@@ -16,7 +16,6 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(PAGE);
-  const [expanded, setExpanded] = useState<string | null>(params.get('subject')?.split(',')[0] ?? null);
   const [search, setSearch] = useState(params.get('search') ?? '');
 
   const effective = useMemo(() => {
@@ -63,6 +62,16 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
     return { bySub, byChap };
   }, []);
 
+  const allSubjects = new URLSearchParams([...params].filter(([k]) => k !== 'subject' && k !== 'chapter')).toString();
+  const scoped = subjects.filter((x) => f.subject?.includes(x.id));
+  const years = useMemo(() => {
+    const m = new Map<number, number>();
+    for (const q of filterQuestions({ subject: f.subject, chapter: f.chapter, source: 'pyq' })) if (q.year) m.set(q.year, (m.get(q.year) ?? 0) + 1);
+    // A year that is already ticked stays visible even if a later filter empties it.
+    for (const y of f.year ?? []) if (!m.has(y)) m.set(y, 0);
+    return [...m.entries()].sort((a, b) => b[0] - a[0]);
+  }, [params.get('subject'), params.get('chapter'), params.get('year')]);
+
   const play = (id: string) => `/play?${set.query}&q=${id}`;
   const firstNew = set.questions.find((q) => statusOf(s, q.id) === 'new') ?? set.questions[0];
   const testLink = `/tests?tab=custom&${new URLSearchParams([...params].filter(([k]) => ['subject', 'chapter', 'year', 'format', 'difficulty', 'source'].includes(k))).toString()}`;
@@ -70,7 +79,9 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
   return (
     <div className="page">
       <div className="crumbs" style={{ marginBottom: 10 }}>
-        {bookmarks ? <span>Practice</span> : <Link to="/bank">Question bank</Link>}<span>/</span><span>{set.title}</span>
+        {bookmarks ? <span>Practice</span> : <Link to="/bank">Question bank</Link>}
+        {scoped.length === 1 && <><span>/</span><Link to={`/bank/s/${scoped[0].id}`}>{scoped[0].name}</Link></>}
+        <span>/</span><span>{scoped.length === 1 && !f.chapter?.length && !f.search ? 'All questions' : set.title}</span>
       </div>
       <div className="page-head" style={{ marginBottom: 18 }}>
         <div>
@@ -111,63 +122,53 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
               ))}
             </div>
           </div>
-          <div className="f-sec tree">
-            <h4>Subject and chapter</h4>
-            {subjects.map((sub) => {
-              const on = f.subject?.includes(sub.id);
-              const isOpen = expanded === sub.id;
-              return (
+          {scoped.length > 0 ? (
+            <div className="f-sec tree">
+              <h4>Topic</h4>
+              {scoped.map((sub) => (
                 <div key={sub.id}>
-                  <div className="row" style={{ gap: 0 }}>
-                    <button className="caret" style={{ width: 22, padding: 0 }} onClick={() => setExpanded(isOpen ? null : sub.id)} aria-label={`${isOpen ? 'Hide' : 'Show'} ${sub.short} chapters`}>
-                      <span style={{ transform: isOpen ? 'rotate(90deg)' : 'none', display: 'inline-flex', transition: 'transform .15s' }}><Icon name="chevronRight" size={14} /></span>
-                    </button>
-                    <button className={on ? 'on' : ''} onClick={() => toggle('subject', sub.id)}>
-                      <span className="box">{on && <Icon name="check" size={12} stroke={3} />}</span>
-                      {sub.short}
-                      <span className="n">{counts.bySub.get(sub.id) ?? 0}</span>
-                    </button>
+                  <div className="scope-sub">
+                    <span>{sub.name}</span>
+                    {scoped.length === 1 && <Link to={`/bank/list?${allSubjects}`} replace>All subjects</Link>}
                   </div>
-                  {isOpen && (
-                    <div className="kids">
-                      {sub.chapters.map((c) => {
-                        const n = counts.byChap.get(`${sub.id}/${c.id}`) ?? 0;
-                        const con = f.chapter?.includes(c.id);
-                        return (
-                          <button key={c.id} className={con ? 'on' : ''} disabled={!n} style={!n ? { opacity: 0.45 } : undefined}
-                            onClick={() => {
-                              const p = new URLSearchParams(params);
-                              const subs = p.get('subject')?.split(',').filter(Boolean) ?? [];
-                              if (!subs.includes(sub.id)) p.set('subject', [...subs, sub.id].join(','));
-                              const ch = p.get('chapter')?.split(',').filter(Boolean) ?? [];
-                              const next = ch.includes(c.id) ? ch.filter((x) => x !== c.id) : [...ch, c.id];
-                              if (next.length) p.set('chapter', next.join(','));
-                              else p.delete('chapter');
-                              setParams(p, { replace: true });
-                            }}>
-                            <span className="box">{con && <Icon name="check" size={12} stroke={3} />}</span>
-                            {c.name}
-                            <span className="n">{n}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
+                  <div className="kids" style={{ paddingLeft: 0 }}>
+                    {sub.chapters.filter((c) => counts.byChap.get(`${sub.id}/${c.id}`)).map((c) => {
+                      const n = counts.byChap.get(`${sub.id}/${c.id}`) ?? 0;
+                      const con = f.chapter?.includes(c.id);
+                      return (
+                        <button key={c.id} className={con ? 'on' : ''} onClick={() => toggle('chapter', c.id)}>
+                          <span className="box">{con && <Icon name="check" size={12} stroke={3} />}</span>
+                          {c.name}
+                          <span className="n">{n}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              );
-            })}
-          </div>
-          <div className="f-sec">
-            <h4>Year</h4>
-            <div className="toggles">
-              {archive.map((a) => (
-                <button key={a.year} className={f.year?.includes(a.year) ? 'on' : ''} disabled={!a.questions.length} style={!a.questions.length ? { opacity: 0.4 } : undefined}
-                  onClick={() => toggle('year', String(a.year))} title={a.questions.length ? `${a.questions.length} PYQs` : 'Not loaded yet'}>
-                  {a.year}
+              ))}
+            </div>
+          ) : (
+            <div className="f-sec tree">
+              <h4>Subject</h4>
+              {subjects.filter((sub) => counts.bySub.get(sub.id)).map((sub) => (
+                <button key={sub.id} onClick={() => toggle('subject', sub.id)}>
+                  <span className="box" />
+                  {sub.name}
+                  <span className="n">{counts.bySub.get(sub.id)}</span>
                 </button>
               ))}
             </div>
-          </div>
+          )}
+          {years.length > 0 && (
+            <div className="f-sec">
+              <h4>Year</h4>
+              <div className="toggles">
+                {years.map(([y, n]) => (
+                  <button key={y} className={f.year?.includes(y) ? 'on' : ''} onClick={() => toggle('year', String(y))} title={`${n} PYQs`}>{y}</button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="f-sec">
             <h4>Format</h4>
             <div className="toggles">

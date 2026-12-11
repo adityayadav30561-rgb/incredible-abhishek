@@ -1,4 +1,4 @@
-import type { Exam, Subject } from './types';
+import type { Exam, Section, Subject } from './types';
 
 export const exams: Exam[] = [
   {
@@ -13,12 +13,24 @@ export const exams: Exam[] = [
 ];
 
 /**
- * The CAPF AC Paper 1 syllabus, split into chapters. `code` is the short tag shown on question
- * cards. Add a chapter here before using it in the question bank; never rename an id that is in use.
+ * The six sections of the CAPF AC Paper 1 syllabus. Subjects are grouped under them on the bank page.
+ */
+export const sections: Section[] = [
+  { id: 'polity-economy', name: 'Indian Polity and Economy' },
+  { id: 'history', name: 'History of India' },
+  { id: 'geography', name: 'Indian and World Geography' },
+  { id: 'science', name: 'General Science' },
+  { id: 'mental-ability', name: 'General Mental Ability' },
+  { id: 'current', name: 'Current Events' },
+];
+
+/**
+ * The subjects of Paper 1, each split into topics (`chapters`). `code` is the short tag shown on
+ * question cards. Add a topic here before using it in the question bank; never rename an id in use.
  */
 export const subjects: Subject[] = [
   {
-    id: 'polity', name: 'Indian Polity', short: 'Polity', code: 'POL',
+    id: 'polity', name: 'Indian Polity', short: 'Polity', code: 'POL', section: 'polity-economy',
     chapters: [
       { id: 'constitution', name: 'Making and Features of the Constitution' },
       { id: 'rights-duties', name: 'Rights, Duties and Directive Principles' },
@@ -33,7 +45,7 @@ export const subjects: Subject[] = [
     ],
   },
   {
-    id: 'economy', name: 'Indian Economy', short: 'Economy', code: 'ECO',
+    id: 'economy', name: 'Indian Economy', short: 'Economy', code: 'ECO', section: 'polity-economy',
     chapters: [
       { id: 'basics', name: 'National Income and Growth' },
       { id: 'money-banking', name: 'Money and Banking' },
@@ -46,56 +58,147 @@ export const subjects: Subject[] = [
     ],
   },
   {
-    id: 'history', name: 'History of India', short: 'History', code: 'HIS',
+    id: 'ancient-history', name: 'Ancient History', short: 'Ancient', code: 'ANC', section: 'history',
     chapters: [
-      { id: 'ancient', name: 'Ancient India' },
-      { id: 'art-culture', name: 'Art and Culture' },
-      { id: 'medieval', name: 'Medieval India' },
-      { id: 'colonial', name: 'Company and Crown Rule' },
+      { id: 'prehistory', name: 'Prehistory and the Harappan Civilisation' },
+      { id: 'vedic', name: 'The Vedic Age' },
+      { id: 'buddhism-jainism', name: 'Buddhism and Jainism' },
+      { id: 'mauryas', name: 'Mahajanapadas and the Mauryas' },
+      { id: 'guptas', name: 'Post-Mauryan and Gupta Age' },
+      { id: 'south', name: 'South India and the Sangam Age' },
+    ],
+  },
+  {
+    id: 'medieval-history', name: 'Medieval History', short: 'Medieval', code: 'MED', section: 'history',
+    chapters: [
+      { id: 'regional', name: 'Rajputs and Regional Kingdoms' },
+      { id: 'sultanate', name: 'The Delhi Sultanate' },
+      { id: 'vijayanagara', name: 'Vijayanagara and the Bahmanis' },
+      { id: 'mughals', name: 'The Mughals' },
+      { id: 'bhakti-sufi', name: 'Bhakti and Sufi Movements' },
+      { id: 'marathas', name: 'The Marathas' },
+    ],
+  },
+  {
+    id: 'modern-history', name: 'Modern History', short: 'Modern', code: 'MOD', section: 'history',
+    chapters: [
+      { id: 'europeans', name: 'Arrival of the Europeans' },
+      { id: 'company', name: 'Expansion of Company Rule' },
+      { id: 'revolt-1857', name: 'The Revolt of 1857' },
       { id: 'reform', name: 'Social and Religious Reform' },
-      { id: 'freedom', name: 'The National Movement' },
+      { id: 'early-nationalism', name: 'Rise of Nationalism, 1885 to 1919' },
+      { id: 'gandhian', name: 'The Gandhian Era, 1919 to 1947' },
       { id: 'post-1947', name: 'India after Independence' },
     ],
   },
   {
-    id: 'geography', name: 'Indian and World Geography', short: 'Geography', code: 'GEO',
+    id: 'art-culture', name: 'Art and Culture', short: 'Art & Culture', code: 'ART', section: 'history',
     chapters: [
-      { id: 'india-physical', name: 'Physical Geography of India' },
-      { id: 'drainage', name: 'Rivers, Lakes and Drainage' },
+      { id: 'architecture', name: 'Architecture and Sculpture' },
+      { id: 'painting', name: 'Painting' },
+      { id: 'performing', name: 'Music, Dance and Theatre' },
+      { id: 'literature', name: 'Literature and Languages' },
+      { id: 'heritage', name: 'Fairs, Festivals and Heritage' },
+    ],
+  },
+  {
+    id: 'indian-geography', name: 'Indian Geography', short: 'Indian Geo', code: 'IGE', section: 'geography',
+    chapters: [
+      { id: 'physiography', name: 'Physiography' },
+      { id: 'drainage', name: 'Rivers and Lakes' },
       { id: 'climate', name: 'Climate and the Monsoon' },
-      { id: 'resources', name: 'Soils, Minerals and Resources' },
-      { id: 'human', name: 'Population and Human Geography' },
-      { id: 'world', name: 'World Physical Geography' },
+      { id: 'soils', name: 'Soils and Vegetation' },
+      { id: 'resources', name: 'Minerals, Energy and Industry' },
+      { id: 'population', name: 'Population and Settlement' },
       { id: 'maps', name: 'Places, Passes and Borders' },
     ],
   },
   {
-    id: 'science', name: 'General Science', short: 'Science', code: 'SCI',
+    id: 'world-geography', name: 'World and Physical Geography', short: 'World Geo', code: 'WGE', section: 'geography',
     chapters: [
-      { id: 'physics', name: 'Physics' },
-      { id: 'chemistry', name: 'Chemistry' },
-      { id: 'biology', name: 'Biology' },
-      { id: 'health', name: 'Human Body and Health' },
-      { id: 'environment', name: 'Environment and Ecology' },
-      { id: 'space-defence', name: 'Space and Defence Technology' },
-      { id: 'it-biotech', name: 'IT and Biotechnology' },
+      { id: 'landforms', name: 'The Earth and its Landforms' },
+      { id: 'atmosphere', name: 'Atmosphere and Climate' },
+      { id: 'oceans', name: 'Oceans' },
+      { id: 'regions', name: 'Continents and Regions' },
+      { id: 'places', name: 'Straits, Ports and Places' },
     ],
   },
   {
-    id: 'mental-ability', name: 'General Mental Ability', short: 'Mental Ability', code: 'GMA',
+    id: 'physics', name: 'Physics', short: 'Physics', code: 'PHY', section: 'science',
+    chapters: [
+      { id: 'units', name: 'Units and Measurement' },
+      { id: 'mechanics', name: 'Motion, Force and Work' },
+      { id: 'matter', name: 'Properties of Matter' },
+      { id: 'heat', name: 'Heat and Thermodynamics' },
+      { id: 'sound-light', name: 'Sound and Light' },
+      { id: 'electricity', name: 'Electricity and Magnetism' },
+      { id: 'modern-physics', name: 'Modern Physics' },
+    ],
+  },
+  {
+    id: 'chemistry', name: 'Chemistry', short: 'Chemistry', code: 'CHE', section: 'science',
+    chapters: [
+      { id: 'matter', name: 'Matter and its Nature' },
+      { id: 'atoms', name: 'Atoms and the Periodic Table' },
+      { id: 'reactions', name: 'Acids, Bases and Reactions' },
+      { id: 'metals', name: 'Metals and Non-metals' },
+      { id: 'carbon', name: 'Carbon and its Compounds' },
+      { id: 'everyday', name: 'Chemistry in Everyday Life' },
+    ],
+  },
+  {
+    id: 'biology', name: 'Biology', short: 'Biology', code: 'BIO', section: 'science',
+    chapters: [
+      { id: 'cell', name: 'Cells and Genetics' },
+      { id: 'plants', name: 'The Plant Kingdom' },
+      { id: 'animals', name: 'The Animal Kingdom' },
+      { id: 'human-body', name: 'The Human Body' },
+      { id: 'nutrition', name: 'Nutrition and Diseases' },
+      { id: 'biotech', name: 'Biotechnology' },
+    ],
+  },
+  {
+    id: 'environment', name: 'Environment and Ecology', short: 'Environment', code: 'ENV', section: 'science',
+    chapters: [
+      { id: 'ecology', name: 'Ecosystems and Biodiversity' },
+      { id: 'climate-change', name: 'Climate Change and Pollution' },
+      { id: 'conservation', name: 'Conservation and Protected Areas' },
+      { id: 'agreements', name: 'Environmental Laws and Agreements' },
+    ],
+  },
+  {
+    id: 'sci-tech', name: 'Science and Technology', short: 'Sci & Tech', code: 'SNT', section: 'science',
+    chapters: [
+      { id: 'space', name: 'Space' },
+      { id: 'defence-tech', name: 'Defence Technology' },
+      { id: 'it', name: 'IT and Communication' },
+      { id: 'energy', name: 'Nuclear and Energy' },
+    ],
+  },
+  {
+    id: 'reasoning', name: 'Reasoning', short: 'Reasoning', code: 'RSN', section: 'mental-ability',
     chapters: [
       { id: 'series', name: 'Series and Analogies' },
       { id: 'coding', name: 'Coding and Decoding' },
       { id: 'directions', name: 'Directions and Blood Relations' },
       { id: 'puzzles', name: 'Seating and Puzzles' },
-      { id: 'arithmetic', name: 'Percentages, Ratios and Averages' },
-      { id: 'time-work', name: 'Time, Speed and Work' },
+      { id: 'syllogism', name: 'Statements and Syllogisms' },
       { id: 'clocks', name: 'Clocks and Calendars' },
+    ],
+  },
+  {
+    id: 'quant', name: 'Quantitative Aptitude', short: 'Quant', code: 'QNT', section: 'mental-ability',
+    chapters: [
+      { id: 'numbers', name: 'Numbers and Simplification' },
+      { id: 'arithmetic', name: 'Percentages, Ratios and Averages' },
+      { id: 'profit-interest', name: 'Profit, Loss and Interest' },
+      { id: 'time-work', name: 'Time, Speed, Work and Distance' },
+      { id: 'mensuration', name: 'Mensuration' },
       { id: 'data', name: 'Data Interpretation' },
     ],
   },
   {
-    id: 'current', name: 'Current Events', short: 'Current Events', code: 'CUR',
+    id: 'current', name: 'Current Events', short: 'Current Events', code: 'CUR', section: 'current',
     chapters: [
       { id: 'national', name: 'National' },
       { id: 'international', name: 'International' },

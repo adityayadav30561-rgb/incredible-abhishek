@@ -161,7 +161,7 @@ export function Dashboard() {
               const r = st.bySub.get(sub.id) ?? { total: 0, c: 0, w: 0 };
               const att = r.c + r.w;
               return (
-                <Link key={sub.id} to={`/bank/list?subject=${sub.id}`} className="mastery-row">
+                <Link key={sub.id} to={`/bank/s/${sub.id}`} className="mastery-row">
                   <span className="code-box">{sub.code}</span>
                   <div>
                     <b>{sub.name}</b>

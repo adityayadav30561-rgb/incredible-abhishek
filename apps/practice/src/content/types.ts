@@ -45,7 +45,8 @@ export type Paper = {
 };
 
 export type Chapter = { id: string; name: string };
-export type Subject = { id: string; name: string; short: string; code: string; chapters: Chapter[] };
+export type Section = { id: string; name: string };
+export type Subject = { id: string; name: string; short: string; code: string; section: string; chapters: Chapter[] };
 export type Exam = {
   id: string;
   name: string;
