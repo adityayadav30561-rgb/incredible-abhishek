@@ -1,6 +1,6 @@
 ---
 import { examChips } from '../../data/chips';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { coverFor } from '../../data/covers';
 import { courses, faqs, site, inr, type Course } from '../../data/site';
@@ -11,10 +11,11 @@ export function getStaticPaths() {
 
 const { course } = Astro.props as { course: Course };
 const cover = coverFor(course.slug);
+const ogCover = cover ? await getImage({ src: cover, width: 1200, format: 'jpg', quality: 82 }) : null;
 const other = courses.find((c) => c.slug !== course.slug);
 const otherCover = other ? coverFor(other.slug) : undefined;
 ---
-<Base title={course.short} description={course.summary}>
+<Base title={course.short} description={course.summary} image={ogCover?.src}>
   <section class="c-hero">
     <div class="wrap c-hero-grid">
       <div class="c-intro">

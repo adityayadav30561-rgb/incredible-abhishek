@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { courses, site } from '../data/site';
+---
+<Base title="Page not found" description="This page does not exist on the Incredible Abhishek site.">
+  <section class="section nf">
+    <div class="wrap">
+      <h1>Page not found</h1>
+      <p class="lead">The link may be old or mistyped. These are the places people usually look for:</p>
+      <ul>
+        <li><a href="/">Home</a></li>
+        {courses.map((c) => <li><a href={`/courses/${c.slug}/`}>{c.short}</a></li>)}
+        <li><a href={site.practiceUrl}>Practice platform</a></li>
+        <li><a href={site.telegram}>Ace Defence on Telegram</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 60vh; }
+  .nf ul { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 10px; }
+  .nf a { font-weight: 600; color: var(--blue); }
+</style>
