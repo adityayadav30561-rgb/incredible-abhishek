@@ -436,14 +436,14 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
   .hero-player { max-width: 580px; justify-self: end; width: 100%; }
   .frame { padding: 14px; color: var(--brass); }
-  .frame-cap { margin-top: 10px; padding-left: 14px; font: 400 12px var(--mono-f); letter-spacing: 0.03em; color: rgba(255, 255, 255, 0.5); }
+  .frame-cap { margin-top: 10px; padding-left: 14px; font: 400 13px var(--body); color: rgba(255, 255, 255, 0.5); }
   .brief { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; margin: clamp(48px, 6vw, 80px) 0 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
   .brief > div { padding: 24px 20px 34px 0; }
   .brief > div + div { padding-left: 22px; border-left: 1px solid rgba(255, 255, 255, 0.12); }
   .brief dt { display: flex; align-items: baseline; gap: 10px; }
   .brief .stencil { font-size: clamp(36px, 4vw, 52px); line-height: 0.9; color: #fff; }
   .brief .cd .stencil { color: var(--brass); font-size: clamp(48px, 5.5vw, 72px); }
-  .brief .unit { font: 500 13px var(--mono-f); text-transform: uppercase; letter-spacing: 0.08em; color: var(--brass-300); }
+  .brief .unit { font: 500 14px var(--body); color: var(--brass-300); }
   .brief dd { margin: 10px 0 0; font-size: 14px; line-height: 1.4; color: rgba(255, 255, 255, 0.62); max-width: 20em; }
 
   /* Exam */
@@ -457,13 +457,13 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .stage-what { font-size: 14.5px; color: var(--ink-2); min-height: 3em; }
   .stage-marks { display: flex; align-items: baseline; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .stage-marks b { font-size: 40px; line-height: 0.9; }
-  .stage-marks > span:not(.chip) { font: 500 11.5px var(--mono-f); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+  .stage-marks > span:not(.chip) { font: 500 13px var(--body); color: var(--ink-3); }
   .stage-marks .chip { margin-left: auto; align-self: center; }
   .stage ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
   .stage ul li { padding-left: 14px; position: relative; }
   .stage ul li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 6px; height: 2px; background: var(--brass); }
   .merit { margin: clamp(40px, 5vw, 64px) 0 0; }
-  .merit figcaption { font: 500 12.5px var(--mono-f); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 12px; }
+  .merit figcaption { font: 500 13.5px var(--body); color: var(--ink-3); margin-bottom: 12px; }
   .merit-bar { display: flex; gap: 2px; height: 64px; }
   .merit-bar .seg { display: flex; flex-direction: column; justify-content: center; padding: 0 16px; color: #fff; font-size: 13.5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .merit-bar .seg:first-child { border-radius: var(--radius) 0 0 var(--radius); }
@@ -502,7 +502,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .d-facts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 10px 0 6px; border: 1px solid var(--line); border-radius: var(--radius); }
   .d-facts div { padding: 10px 12px; }
   .d-facts div + div { border-left: 1px solid var(--line); }
-  .d-facts dt { font: 500 10.5px var(--mono-f); text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-3); }
+  .d-facts dt { font: 500 12.5px var(--body); color: var(--ink-3); }
   .d-facts dd { margin: 4px 0 0; font-size: 24px; line-height: 1; }
   .d-foot { margin-top: auto; padding-top: 18px; border-top: 1px dashed var(--line-strong); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
   .d-actions { display: flex; gap: 8px; }
@@ -529,7 +529,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .f-lead { margin-top: 12px; font-size: 1.1rem; max-width: 30em; }
   .redact { margin: 22px 0 0; display: grid; gap: 10px; font-family: var(--mono-f); font-size: 14px; }
   .redact div { display: flex; gap: 16px; align-items: center; }
-  .redact dt { width: 70px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; opacity: 0.7; }
+  .redact dt { width: 70px; font: 500 13px var(--body); opacity: 0.75; }
   .redact dd { margin: 0; }
   .redact i { display: block; height: 16px; background: #1b160a; }
   .f-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
@@ -604,7 +604,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .ladder li { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 4px 12px; border-radius: var(--radius); text-align: center; transition: background 0.2s; }
   .ladder li:hover { background: rgba(255, 255, 255, 0.06); }
   .ladder li img { width: 44px; height: 44px; }
-  .ladder li span { font: 500 10px/1.3 var(--mono-f); letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+  .ladder li span { font: 500 11.5px/1.3 var(--body); color: rgba(255, 255, 255, 0.6); }
   .ladder li.gz { background: rgba(201, 162, 74, 0.12); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.5); }
   .ladder li.gz span { color: var(--brass-300); }
 
@@ -647,7 +647,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .clock { display: flex; gap: clamp(18px, 3vw, 36px); margin-top: 26px; }
   .clock div { display: grid; }
   .clock b { font-size: clamp(48px, 7vw, 88px); line-height: 0.9; color: var(--brass); font-variant-numeric: tabular-nums; }
-  .clock span { font: 500 12px var(--mono-f); letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); margin-top: 6px; }
+  .clock span { font: 500 14px var(--body); color: rgba(255, 255, 255, 0.55); margin-top: 6px; }
   .closing-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
 
   @media (max-width: 1100px) {
