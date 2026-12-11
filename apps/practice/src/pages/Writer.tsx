@@ -47,13 +47,20 @@ export function Writer() {
     return () => { clearInterval(t); };
   }, [running]);
 
-  // Autosave two seconds after the last change, and on leaving.
+  // Autosave two seconds after the last keystroke (not reset by the clock's tick), and on
+  // leaving the page, hiding the tab or closing it.
   useEffect(() => {
     if (saved) return;
     const t = setTimeout(save, 2000);
     return () => { clearTimeout(t); };
-  }); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { if (draftRef.current && (draftRef.current.text || getState().drafts[id])) actions.saveDraft({ ...draftRef.current, savedAt: Date.now() }); }, [id]);
+  }, [saved, text]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const flush = () => { if (draftRef.current && (draftRef.current.text || getState().drafts[id])) actions.saveDraft({ ...draftRef.current, savedAt: Date.now() }); };
+    const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onHide);
+    return () => { window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', onHide); flush(); };
+  }, [id]);
 
   if (!prompt && !existing) return <Navigate to="/writing" replace />;
 
