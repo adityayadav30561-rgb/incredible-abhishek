@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router';
 import { Shell } from './components/Shell';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { useStore } from './lib/store';
 import { Account } from './pages/Account';
 import { Analytics } from './pages/Analytics';
@@ -53,7 +54,7 @@ export function App() {
       <ScrollTop />
       <Theme />
       <Routes>
-        <Route path="/tests/run/:id" element={<TestRun />} />
+        <Route path="/tests/run/:id" element={<ErrorBoundary><TestRun /></ErrorBoundary>} />
         <Route element={<Shell />}>
           <Route index element={<Dashboard />} />
           <Route path="bank" element={<Bank />} />

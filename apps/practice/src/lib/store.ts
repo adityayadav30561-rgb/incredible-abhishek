@@ -92,7 +92,14 @@ const repo: ProgressRepo = {
   load() {
     try {
       const raw = localStorage.getItem(KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        // Unreadable: keep a copy aside before a fresh start overwrites it, so it can be recovered.
+        localStorage.setItem(`${KEY}-unreadable-${Date.now()}`, raw);
+        return null;
+      }
     } catch {
       return null;
     }
@@ -123,16 +130,101 @@ export function migrate(raw: unknown): State {
     // v1 kept days as a list of dates and tests without confidence, timings or strikes.
     const days = Array.isArray(r.days) ? (r.days as string[]) : [];
     s.days = Object.fromEntries(days.map((d) => [d, 1]));
-    for (const t of Object.values(s.tests)) Object.assign(t, { conf: t.conf ?? {}, struck: t.struck ?? {}, spent: t.spent ?? {}, omr: t.omr ?? false });
+    for (const t of Object.values(isObj(s.tests) ? s.tests : {})) if (isObj(t)) Object.assign(t, { conf: t.conf ?? {}, struck: t.struck ?? {}, spent: t.spent ?? {}, omr: t.omr ?? false });
     // Wrong answers from before go into the revision queue, due today.
-    for (const [id, list] of Object.entries(s.attempts)) if (list[0] && !list[0].correct) s.review[id] = { box: 1, due: today() };
+    if (!isObj(s.review)) s.review = {};
+    for (const [id, list] of Object.entries(isObj(s.attempts) ? s.attempts : {})) if (Array.isArray(list) && list[0] && !list[0].correct) s.review[id] = { box: 1, due: today() };
   }
   s.v = 2;
-  return s;
+  return sanitize(s);
+}
+
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const num = (x: unknown, d = 0) => (typeof x === 'number' && Number.isFinite(x) ? x : d);
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+function pick<T>(o: unknown, keep: (k: string, v: unknown) => T | undefined): Record<string, T> {
+  const out: Record<string, T> = {};
+  if (isObj(o)) for (const [k, v] of Object.entries(o)) { const x = keep(k, v); if (x !== undefined) out[k] = x; }
+  return out;
+}
+
+/**
+ * Repairs anything malformed (a damaged backup, an edited file, an old bug) so one bad value
+ * cannot break a page. Tests keep only questions still in the bank; attempts, bookmarks and
+ * the revision queue keep every id, so a question that comes back finds its history.
+ */
+function sanitize(s: State): State {
+  const p: Record<string, unknown> = isObj(s.profile) ? s.profile : {};
+  const base = empty().profile;
+  const profile: Profile = {
+    name: typeof p.name === 'string' ? p.name.slice(0, 40) : '',
+    state: typeof p.state === 'string' ? p.state : '',
+    target: num(p.target, base.target) > 0 ? num(p.target, base.target) : base.target,
+    examDate: typeof p.examDate === 'string' && DAY.test(p.examDate) ? p.examDate : base.examDate,
+    theme: p.theme === 'dark' ? 'dark' : 'light',
+  };
+  const attempts = pick<Attempt[]>(s.attempts, (_, v) => {
+    if (!Array.isArray(v)) return undefined;
+    const list = v.filter((a): a is Attempt => isObj(a) && typeof a.choice === 'number' && typeof a.correct === 'boolean').map((a) => ({ ...a, at: num(a.at) }));
+    return list.length ? list : undefined;
+  });
+  const tests = pick<TestSession>(s.tests, (k, v) => {
+    if (!isObj(v) || !Array.isArray(v.questionIds) || !isObj(v.marking)) return undefined;
+    const questionIds = (v.questionIds as unknown[]).filter((id): id is string => typeof id === 'string' && byId.has(id));
+    if (!questionIds.length) return undefined;
+    const keepIds = <T,>(o: unknown, ok: (x: unknown) => x is T) => pick<T>(o, (id, x) => (questionIds.includes(id) && ok(x) ? x : undefined));
+    const t = v as unknown as TestSession;
+    return {
+      ...t,
+      id: k,
+      kind: (['full', 'sectional', 'custom', 'retake'] as const).includes(t.kind) ? t.kind : 'custom',
+      title: typeof t.title === 'string' ? t.title : 'Test',
+      questionIds,
+      durationSec: Math.max(0, num(t.durationSec)),
+      marking: { correct: num(t.marking.correct, 2), wrong: num(t.marking.wrong, 0) },
+      startedAt: num(t.startedAt, Date.now()),
+      answers: keepIds(t.answers, (x): x is number => typeof x === 'number'),
+      conf: keepIds(t.conf, (x): x is Confidence => x === 'sure' || x === 'likely' || x === 'guess'),
+      review: keepIds(t.review, (x): x is true => x === true),
+      struck: keepIds(t.struck, (x): x is number[] => Array.isArray(x) && x.every((n) => typeof n === 'number')),
+      spent: keepIds(t.spent, (x): x is number => typeof x === 'number'),
+      current: Math.min(Math.max(0, num(t.current)), questionIds.length - 1),
+      omr: !!t.omr,
+      submittedAt: t.submittedAt === undefined ? undefined : num(t.submittedAt, Date.now()),
+      xp: t.xp === undefined ? undefined : num(t.xp),
+    };
+  });
+  return {
+    ...s,
+    profile,
+    attempts,
+    tests,
+    bookmarks: pick(s.bookmarks, (_, v) => (typeof v === 'number' ? v : undefined)),
+    notes: pick(s.notes, (_, v) => (typeof v === 'string' && v.trim() ? v : undefined)),
+    review: pick<Review>(s.review, (_, v) => (isObj(v) && typeof v.box === 'number' && typeof v.due === 'string' && DAY.test(v.due) ? { box: v.box, due: v.due } : undefined)),
+    daily: pick(s.daily, (k, v) => (DAY.test(k) && isObj(v) && isObj(v.answers) ? { answers: pick(v.answers, (_, c) => (typeof c === 'number' ? c : undefined)), done: !!v.done } : undefined)),
+    drafts: pick<Draft>(s.drafts, (k, v) => (isObj(v) && typeof v.text === 'string' ? { ...(v as unknown as Draft), id: k, checks: Array.isArray(v.checks) ? (v.checks as string[]) : [], seconds: num(v.seconds), startedAt: num(v.startedAt, Date.now()), savedAt: num(v.savedAt, Date.now()) } : undefined)),
+    xp: Math.max(0, Math.round(num(s.xp))),
+    days: pick(s.days, (k, v) => (DAY.test(k) && typeof v === 'number' && v > 0 ? v : undefined)),
+  };
 }
 
 let state: State = migrate(repo.load());
 const listeners = new Set<() => void>();
+
+// With the app open in two tabs, each would otherwise save its own copy over the other's work.
+// Take the other tab's saves as they happen, so both stay the same.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY || !e.newValue) return;
+    try {
+      state = migrate(JSON.parse(e.newValue));
+      listeners.forEach((l) => l());
+    } catch {
+      /* a half-written value; the next save brings it right */
+    }
+  });
+}
 
 function set(next: State) {
   state = next;

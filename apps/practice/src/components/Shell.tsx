@@ -8,6 +8,7 @@ import { useToast } from '../lib/toast';
 import { Icon, type IconName } from './Icon';
 import { Insignia } from './Insignia';
 import { Search } from './Search';
+import { ErrorBoundary } from './ErrorBoundary';
 
 // Inside the main site (during development) the way back is '/'; on its own subdomain, the full address.
 export const LANDING = import.meta.env.BASE_URL === '/' ? 'https://incredibleabhishek.com' : '/';
@@ -116,7 +117,7 @@ export function Shell() {
       </header>
 
       <main className="main">
-        <Outlet />
+        <ErrorBoundary key={pathname}><Outlet /></ErrorBoundary>
       </main>
 
       <nav className="tabbar">
