@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
-import { byId, chapterName, qCode, subjectById } from '../content/bank';
+import { byId, chapterName, mainExam, paperById, qCode, subjectById } from '../content/bank';
+import { CATEGORIES, cutoffs, type Category } from '../content/cutoffs';
+import { sections } from '../content/taxonomy';
 import { TimeColumns } from '../components/Charts';
 import { Icon } from '../components/Icon';
 import { Explanation, Options, Stem } from '../components/QuestionView';
@@ -23,7 +25,9 @@ export function TestResult() {
   const data = useMemo(() => (t ? analyse(t, s) : null), [t, s]);
   if (!t) return <Navigate to="/tests" replace />;
   if (!t.submittedAt) return <Navigate to={`/tests/run/${t.id}`} replace />;
-  const { sc, bySubject, conf, items, insights, previous } = data!;
+  const { sc, bySection, conf, struck, items, insights, previous } = data!;
+  const paper = t.paperId ? paperById.get(t.paperId) : undefined;
+  const full = t.questionIds.length === mainExam.paper!.questions && t.marking.correct === mainExam.paper!.marking.correct;
 
   const retake = (ids: string[], title: string) => {
     const nid = actions.startTest({ kind: 'retake', title, questionIds: ids, durationSec: t.durationSec ? Math.max(60, Math.round((t.durationSec / t.questionIds.length) * ids.length)) : 0, marking: t.marking, omr: t.omr });
@@ -76,36 +80,29 @@ export function TestResult() {
         </div>
       </section>
 
-      <div className="two" style={{ marginBottom: 20 }}>
-        <section className="card">
-          <div className="card-head"><h3>What this test says</h3></div>
-          {insights.map((x, i) => (
-            <div key={i} className="insight">
-              <span className="ico"><Icon name={x.icon} size={18} /></span>
-              <div><b>{x.title}</b><p>{x.body}</p></div>
-            </div>
-          ))}
-        </section>
-        <section className="card">
-          <div className="card-head"><h3>By subject</h3></div>
-          <div style={{ overflowX: 'auto' }}>
-            <table className="chap-table">
-              <thead><tr><th>Subject</th><th className="r">Qs</th><th className="r">Right</th><th className="r">Wrong</th><th className="r">Marks</th></tr></thead>
-              <tbody>
-                {bySubject.map((r) => (
-                  <tr key={r.id}>
-                    <td style={{ fontWeight: 600 }}>{r.name}</td>
-                    <td className="r num">{r.n}</td>
-                    <td className="r num">{r.correct}</td>
-                    <td className="r num">{r.wrong}</td>
-                    <td className="r num"><b>{r.marks}</b></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <section className="card" style={{ marginBottom: 20 }}>
+        <div className="card-head"><h3>By section</h3><span className="code">Marks and time</span></div>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="chap-table sec-table">
+            <thead><tr><th>Section</th><th className="r">Qs</th><th className="r">Right</th><th className="r">Wrong</th><th className="r">Blank</th><th className="r">Marks</th><th className="r">Time</th></tr></thead>
+            <tbody>
+              {bySection.map((sec) => (
+                <SectionRows key={sec.id} sec={sec} multi={sec.subjects.length > 1} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="card" style={{ marginBottom: 20 }}>
+        <div className="card-head"><h3>What this test says</h3></div>
+        {insights.map((x, i) => (
+          <div key={i} className="insight">
+            <span className="ico"><Icon name={x.icon} size={18} /></span>
+            <div><b>{x.title}</b><p>{x.body}</p></div>
           </div>
-        </section>
-      </div>
+        ))}
+      </section>
 
       <section className="card" style={{ marginBottom: 20 }}>
         <div className="card-head">
@@ -123,8 +120,15 @@ export function TestResult() {
               </div>
             );
           })}
+          <div>
+            <span className="code">After striking out 2+ · {plural(struck.n, 'answer')}</span>
+            <b className="num">{struck.n ? `${pct(struck.right, struck.n)}%` : '—'}</b>
+            <p>{struck.n ? `${struck.right} right, ${struck.n - struck.right} wrong. Net ${struck.net >= 0 ? '+' : ''}${struck.net} marks. A 50:50 guess pays when you are right more than ${Math.round(breakEven(t) * 100)}% of the time.` : 'Strike out options you can rule out (Shift + letter) to see how your eliminations pay.'}</p>
+          </div>
         </div>
       </section>
+
+      {full && <CutoffCard score={sc.score} year={paper?.kind === 'pyq' ? paper.year : undefined} />}
 
       <section className="card pad" style={{ marginBottom: 20 }}>
         <div className="row between wrap" style={{ marginBottom: 14, gap: 10 }}>
@@ -194,6 +198,104 @@ export function TestResult() {
   );
 }
 
+type Row = { id: string; name: string; n: number; correct: number; wrong: number; marks: number; ms: number };
+type SectionRow = Row & { subjects: Row[] };
+
+/** The share of right answers above which a guess earns marks under this marking. */
+const breakEven = (t: TestSession) => Math.abs(t.marking.wrong) / (t.marking.correct + Math.abs(t.marking.wrong));
+const mins = (ms: number) => (ms < 60000 ? `${Math.round(ms / 1000)}s` : `${Math.round(ms / 60000)} min`);
+
+function SectionRows({ sec, multi }: { sec: SectionRow; multi: boolean }) {
+  const cells = (r: Row) => (
+    <>
+      <td className="r num">{r.n}</td>
+      <td className="r num">{r.correct}</td>
+      <td className="r num">{r.wrong}</td>
+      <td className="r num">{r.n - r.correct - r.wrong}</td>
+      <td className="r num"><b>{r.marks}</b></td>
+      <td className="r num">{r.ms ? mins(r.ms) : '–'}</td>
+    </>
+  );
+  return (
+    <>
+      <tr className="sec-row"><td>{sec.name}</td>{cells(sec)}</tr>
+      {multi && sec.subjects.map((r) => <tr key={r.id} className="sub-row"><td>{r.name}</td>{cells(r)}</tr>)}
+    </>
+  );
+}
+
+const CAT_KEY = 'ia-category';
+
+/** A full Paper 1 score next to the Paper 1 cut-offs UPSC published for past years. */
+function CutoffCard({ score, year }: { score: number; year?: number }) {
+  const [cat, setCat] = useState<Category>(() => (localStorage.getItem(CAT_KEY) as Category) || 'gen');
+  const choose = (c: Category) => { setCat(c); localStorage.setItem(CAT_KEY, c); };
+  const rows = [...cutoffs].reverse().map((c) => ({ year: c.year, v: c.paper1[cat], pdf: c.pdf })).filter((r): r is { year: number; v: number; pdf: string } => r.v !== undefined);
+  const cleared = rows.filter((r) => score >= r.v).length;
+  const same = year ? rows.find((r) => r.year === year) : undefined;
+  const hi = Math.max(...rows.map((r) => r.v));
+  const lo = Math.min(...rows.map((r) => r.v));
+  const name = CATEGORIES.find((c) => c.id === cat)!.name;
+
+  // Chart: one column per year, the cut-off as its height; your score as a single line across.
+  const W = 640, H = 200, pad = { l: 34, r: 8, t: 14, b: 26 };
+  const top = Math.ceil(Math.max(hi, score, 0) / 25) * 25 + 10;
+  const y = (v: number) => pad.t + (1 - Math.max(0, v) / top) * (H - pad.t - pad.b);
+  const step = (W - pad.l - pad.r) / rows.length;
+  const bw = Math.min(26, step * 0.56);
+  const ticks = [0, 50, 100, 150, 200, 250].filter((v) => v <= top);
+
+  return (
+    <section className="card pad cutoff" style={{ marginBottom: 20 }}>
+      <div className="row between wrap" style={{ gap: 12, marginBottom: 6 }}>
+        <h3>Against UPSC's Paper 1 cut-offs</h3>
+        <label className="sect-field cut-cat">
+          <span>Category</span>
+          <select className="select-sm" value={cat} onChange={(e) => choose(e.target.value as Category)}>
+            {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="cut-verdict">
+        Your <b className="num">{score}</b> clears the {name} Paper 1 cut-off of <b className="num">{cleared} of {rows.length}</b> years since {rows[0].year}.
+        {same && <> In {same.year} itself, the cut-off was <b className="num">{same.v}</b>: {score >= same.v ? `you were ${Math.round((score - same.v) * 100) / 100} above it` : `you were ${Math.round((same.v - score) * 100) / 100} short`}.</>}
+        {' '}Cut-offs ranged from {lo} to {hi} out of 250.
+      </p>
+      <svg viewBox={`0 0 ${W} ${H}`} className="cut-chart" role="img" aria-label={`${name} Paper 1 cut-off by year, with your score of ${score}`}>
+        {ticks.map((v) => (
+          <g key={v}>
+            <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} className="grid" />
+            <text x={pad.l - 6} y={y(v) + 3.5} className="ax" textAnchor="end">{v}</text>
+          </g>
+        ))}
+        {rows.map((r, i) => {
+          const cx = pad.l + step * i + step / 2;
+          const ok = score >= r.v;
+          return (
+            <g key={r.year} className={`col${ok ? ' ok' : ''}${r.year === year ? ' this' : ''}`}>
+              <title>{`${r.year}: cut-off ${r.v} · ${ok ? 'cleared' : `short by ${Math.round((r.v - score) * 100) / 100}`}`}</title>
+              <rect x={cx - step / 2} y={pad.t} width={step} height={H - pad.t - pad.b} className="hit" />
+              <path d={`M${cx - bw / 2},${y(0)} V${y(r.v) + 4} q0,-4 4,-4 h${bw - 8} q4,0 4,4 V${y(0)} Z`} className="bar" />
+              <text x={cx} y={H - 8} className="ax" textAnchor="middle">{String(r.year).slice(2)}</text>
+            </g>
+          );
+        })}
+        <line x1={pad.l} x2={W - pad.r} y1={y(score)} y2={y(score)} className="you" />
+        <text x={W - pad.r} y={y(score) - 6} className="you-l" textAnchor="end">You · {score}</text>
+      </svg>
+      <div className="legend" style={{ marginTop: 8 }}>
+        <span><i className="cut-ok" />Cut-off you clear</span>
+        <span><i className="cut-no" />Cut-off above you</span>
+        <span><i className="cut-you" />Your score</span>
+      </div>
+      <p className="cut-note">
+        UPSC marks Paper 2 only for candidates who clear Paper 1, and the written stage then needs at least 50 of 200 in Paper 2 and the combined cut-off out of 450 (General {cutoffs[0].written.gen} in {cutoffs[0].year}).
+        Figures from <a href={cutoffs[0].pdf} target="_blank" rel="noreferrer">UPSC's cut-off notices</a>.
+      </p>
+    </section>
+  );
+}
+
 type Insight = { icon: 'target' | 'alert' | 'clock' | 'bolt' | 'chart' | 'check'; title: string; body: string };
 
 function analyse(t: TestSession, s: State) {
@@ -201,17 +303,20 @@ function analyse(t: TestSession, s: State) {
   const mark = (right: boolean) => (right ? t.marking.correct : t.marking.wrong);
   const r2 = (n: number) => Math.round(n * 100) / 100;
 
-  const subj = new Map<string, { id: string; name: string; n: number; correct: number; wrong: number; marks: number }>();
+  const subj = new Map<string, Row>();
+  const struck = { n: 0, right: 0, net: 0 };
   const conf: Record<Confidence, { n: number; right: number; net: number }> = { sure: { n: 0, right: 0, net: 0 }, likely: { n: 0, right: 0, net: 0 }, guess: { n: 0, right: 0, net: 0 } };
   const items = t.questionIds.map((qid, i) => {
     const q = byId.get(qid)!;
     const a = t.answers[qid];
-    const row = subj.get(q.subject) ?? { id: q.subject, name: subjectById.get(q.subject)?.name ?? q.subject, n: 0, correct: 0, wrong: 0, marks: 0 };
+    const row = subj.get(q.subject) ?? { id: q.subject, name: subjectById.get(q.subject)?.name ?? q.subject, n: 0, correct: 0, wrong: 0, marks: 0, ms: 0 };
     row.n++;
+    row.ms += t.spent[qid] ?? 0;
     if (a !== undefined) {
       const right = a === q.answer;
       if (right) row.correct++; else row.wrong++;
       row.marks = r2(row.marks + mark(right));
+      if ((t.struck[qid]?.length ?? 0) >= 2) { struck.n++; if (right) struck.right++; struck.net = r2(struck.net + mark(right)); }
       const c = t.conf[qid];
       if (c) { conf[c].n++; if (right) conf[c].right++; conf[c].net = r2(conf[c].net + mark(right)); }
     }
@@ -219,6 +324,11 @@ function analyse(t: TestSession, s: State) {
     return { n: i + 1, sec: Math.round((t.spent[qid] ?? 0) / 1000), status: (a === undefined ? 'skipped' : a === q.answer ? 'correct' : 'wrong') as 'correct' | 'wrong' | 'skipped' };
   });
   const bySubject = [...subj.values()].sort((a, b) => b.n - a.n);
+  const bySection = sections.map((sec) => {
+    const list = bySubject.filter((r) => subjectById.get(r.id)?.section === sec.id);
+    const sum = (k: 'n' | 'correct' | 'wrong' | 'ms') => list.reduce((x, r) => x + r[k], 0);
+    return { id: sec.id, name: sec.name, subjects: list, n: sum('n'), correct: sum('correct'), wrong: sum('wrong'), ms: sum('ms'), marks: r2(list.reduce((x, r) => x + r.marks, 0)) };
+  }).filter((x) => x.n);
 
   const insights: Insight[] = [];
   const penalty = Math.abs(t.marking.wrong);
@@ -249,7 +359,7 @@ function analyse(t: TestSession, s: State) {
 
   const prior = Object.values(s.tests).filter((x) => x.submittedAt && x.id !== t.id && x.paperId && x.paperId === t.paperId && x.submittedAt < t.submittedAt!).sort((a, b) => b.submittedAt! - a.submittedAt!);
   const previous = prior.length ? scoreTest(prior[0]).score : null;
-  return { sc, bySubject, conf, items, insights, previous };
+  return { sc, bySection, conf, struck, items, insights, previous };
 }
 
 /** Draws a shareable result card and shares or downloads it. */

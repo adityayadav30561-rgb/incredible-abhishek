@@ -80,7 +80,7 @@ export function Subject() {
               <div className="t-main">
                 {total ? <Link to={`/play?subject=${sub.id}&chapter=${ch.id}&q=${q.id}`}><h3>{ch.name}</h3></Link> : <h3>{ch.name}</h3>}
                 <span className="mono num">
-                  {total ? `${total} ${total === 1 ? 'question' : 'questions'}${pyq ? ` · ${pyq} PYQs` : ''} · ${done} answered` : 'Coming soon'}
+                  {total ? <>{total} {total === 1 ? 'question' : 'questions'}{pyq ? <> · <Link className="t-pyq" to={`/bank/s/${sub.id}/pyqs?topic=${ch.id}`}>{pyq} {pyq === 1 ? 'PYQ' : 'PYQs'}</Link></> : null} · {done} answered</> : 'Coming soon'}
                 </span>
               </div>
               {total > 0 && (
@@ -88,6 +88,9 @@ export function Subject() {
                   <div className="t-bar"><StackBar correct={c} wrong={w} total={total} /></div>
                   <span className="t-pct num" title="Accuracy">{done ? `${pct(c, done)}%` : '–'}</span>
                   <div className="t-act">
+                    {pyq > 0
+                      ? <Link className="icon-btn plain" to={`/bank/s/${sub.id}/pyqs?topic=${ch.id}`} title="PYQs year by year" aria-label={`${ch.name} PYQs, year by year`}><Icon name="calendar" size={17} /></Link>
+                      : <span className="icon-btn plain" aria-hidden="true" style={{ visibility: 'hidden' }} />}
                     <Link className="icon-btn plain" to={`/bank/list?subject=${sub.id}&chapter=${ch.id}`} title="See the questions" aria-label={`See the ${ch.name} questions`}><Icon name="list" size={17} /></Link>
                     <Link className="btn btn-line btn-sm" to={`/tests?tab=custom&subject=${sub.id}&chapter=${ch.id}`}>Test</Link>
                     <Link className="btn btn-primary btn-sm" to={`/play?subject=${sub.id}&chapter=${ch.id}&q=${q.id}`}>{done ? (done < total ? 'Continue' : 'Again') : 'Practise'}</Link>
@@ -101,7 +104,7 @@ export function Subject() {
 
       {years.length > 0 && (
         <section className="section">
-          <div className="sec-head"><h2>PYQs by year</h2></div>
+          <div className="sec-head"><h2>PYQs by year</h2><Link to={`/bank/s/${sub.id}/pyqs`}>All {sum.pyq} in order</Link></div>
           <div className="year-chips">
             {years.map((y) => {
               const n = all.filter((q) => q.source === 'pyq' && q.year === y).length;

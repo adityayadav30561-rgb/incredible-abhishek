@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { chapterName, filterQuestions, formatOf, paramsToSet, qCode, questions, subjectById } from '../content/bank';
+import { chapterName, filterQuestions, formatOf, paramsToSet, qCode, questions, subjectById, pyqTag, pyqExams } from '../content/bank';
 import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Format } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
@@ -67,15 +67,15 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
   const scoped = subjects.filter((x) => f.subject?.includes(x.id));
   const years = useMemo(() => {
     const m = new Map<number, number>();
-    for (const q of filterQuestions({ subject: f.subject, chapter: f.chapter, source: 'pyq' })) if (q.year) m.set(q.year, (m.get(q.year) ?? 0) + 1);
+    for (const q of filterQuestions({ exam: f.exam, subject: f.subject, chapter: f.chapter, source: 'pyq' })) if (q.year) m.set(q.year, (m.get(q.year) ?? 0) + 1);
     // A year that is already ticked stays visible even if a later filter empties it.
     for (const y of f.year ?? []) if (!m.has(y)) m.set(y, 0);
     return [...m.entries()].sort((a, b) => b[0] - a[0]);
-  }, [params.get('subject'), params.get('chapter'), params.get('year')]);
+  }, [params.get('exam'), params.get('subject'), params.get('chapter'), params.get('year')]);
 
   const play = (id: string) => `/play?${set.query}&q=${id}`;
   const firstNew = set.questions.find((q) => statusOf(s, q.id) === 'new') ?? set.questions[0];
-  const testLink = `/tests?tab=custom&${new URLSearchParams([...params].filter(([k]) => ['subject', 'chapter', 'year', 'format', 'difficulty', 'source'].includes(k))).toString()}`;
+  const testLink = `/tests?tab=custom&${new URLSearchParams([...params].filter(([k]) => ['exam', 'subject', 'chapter', 'year', 'format', 'difficulty', 'source'].includes(k))).toString()}`;
 
   return (
     <div className="page">
@@ -161,6 +161,16 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
               ))}
             </div>
           )}
+          {pyqExams.length > 1 && (
+            <div className="f-sec">
+              <h4>Asked in</h4>
+              <div className="toggles">
+                {pyqExams.map((e) => (
+                  <button key={e.id} className={f.exam?.includes(e.id) ? 'on' : ''} onClick={() => toggle('exam', e.id)} title={e.long}>{e.name}</button>
+                ))}
+              </div>
+            </div>
+          )}
           {years.length > 0 && (
             <div className="f-sec">
               <h4>Year</h4>
@@ -217,7 +227,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
                     <p className="q-t">{q.text}{q.statements && formatOf(q) !== 'assertion' ? ` ${q.statements.map((x, i) => `${i + 1}. ${x}`).join(' ')}` : ''}{formatOf(q) === 'assertion' && q.statements ? ` A: ${q.statements[0]}` : ''}</p>
                     <div className="q-meta">
                       <span className="tag">{subjectById.get(q.subject)?.short} · {chapterName(q.subject, q.chapter)}</span>
-                      {q.source === 'pyq' && <span className="tag pyq">PYQ {q.year}</span>}
+                      {q.source === 'pyq' && <span className="tag pyq">{pyqTag(q)}</span>}
                       {formatOf(q) !== 'single' && <span className="tag">{FORMAT_NAMES[formatOf(q)]}</span>}
                       <Pips n={q.difficulty} />
                     </div>

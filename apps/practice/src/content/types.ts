@@ -30,6 +30,8 @@ export type Question = {
   /** Index into `options` of the correct answer, starting at 0. */
   answer: number;
   explanation?: string;
+  /** Which sitting, for exams held more than once a year: 'I' or 'II' for CDS and NDA. */
+  sitting?: string;
   /** Question number in the printed paper (booklet series A). */
   number?: number;
   /** A figure, as a path under public/, e.g. q/2026-068.svg. */
@@ -42,10 +44,26 @@ export type Question = {
 
 export type Marking = { correct: number; wrong: number };
 
+/**
+ * pyq        a year's paper, built from the bank (never listed in papers.json)
+ * mock       a full-length mock, the same paper for everyone, numbered 1, 2, 3...
+ * sectional  a fixed test on one subject (and optionally one topic), numbered within it
+ */
+export type PaperKind = 'pyq' | 'mock' | 'sectional';
+
 export type Paper = {
   id: string;
   exam: string;
+  kind: PaperKind;
   title: string;
+  /** Mock 1, 2, 3... For a sectional, numbered within its subject. */
+  number?: number;
+  subject?: string;
+  chapter?: string;
+  /** Link to the discussion video, once there is one. */
+  video?: string;
+  /** Made of placeholder questions. */
+  sample?: boolean;
   year?: number;
   durationMin: number;
   marking: Marking;
@@ -58,10 +76,17 @@ export type Subject = { id: string; name: string; short: string; code: string; s
 export type Exam = {
   id: string;
   name: string;
+  /** The full name, as UPSC writes it. */
+  long: string;
+  /**
+   * The exam this platform prepares for. Only it gets full papers, a By year archive and
+   * cut-offs. PYQs of every other exam are shown topic by topic, tagged "asked in".
+   */
+  main?: boolean;
   /** First year in the PYQ archive. Years from here to the latest are listed even before they're loaded. */
-  archiveFrom: number;
-  archiveTo: number;
-  paper: { id: string; label: string; questions: number; durationMin: number; marking: Marking };
+  archiveFrom?: number;
+  archiveTo?: number;
+  paper?: { id: string; label: string; questions: number; durationMin: number; marking: Marking };
 };
 
 export type Prompt = {

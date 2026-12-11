@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { byId, chapterName, dailyIds, formatOf, qCode, subjectById } from '../content/bank';
+import { byId, chapterName, dailyIds, formatOf, qCode, subjectById, pyqTag } from '../content/bank';
 import { FORMAT_NAMES } from '../content/taxonomy';
 import type { Question } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
@@ -127,7 +127,7 @@ export function Player() {
             <div className="meta">
               <span className="code">{qCode(q)}</span>
               <span className="tag">{subjectById.get(q.subject)?.short} · {chapterName(q.subject, q.chapter)}</span>
-              {q.source === 'pyq' && <span className="tag pyq">PYQ {q.year}</span>}
+              {q.source === 'pyq' && <span className="tag pyq">{pyqTag(q)}</span>}
               {formatOf(q) !== 'single' && <span className="tag">{FORMAT_NAMES[formatOf(q)]}</span>}
               <Pips n={q.difficulty} />
             </div>

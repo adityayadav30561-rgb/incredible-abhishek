@@ -45,8 +45,9 @@ a question's id** once it is live.
 
 ## Adding questions
 
-The bank is `src/content/questions.json`. It holds 62 sample questions for now
-(`source: "sample"`); a notice says so on every page until they are replaced.
+The bank is `src/content/questions.json`. It holds the CAPF AC 2025 and 2026 papers (250
+questions, transcribed from UPSC's question papers) and 62 sample questions (`source: "sample"`);
+a notice says so on every page until the samples are replaced.
 
 Fill in `scripts/questions-template.csv` (one row per question) and import it:
 
@@ -57,7 +58,9 @@ npm run import:csv -- path/to/questions.csv --drop-samples
 | column | |
 |---|---|
 | id | optional; made from the question text when empty |
-| exam | `capf-ac` |
+| exam | `capf-ac`, or for PYQs of other exams `cse`, `cds`, `nda`, `geo`, `epfo`, `cms`, `ese`, `ifos`, `state-psc` |
+| sitting | optional; `I` or `II` for exams held twice a year |
+| number | optional; the question's number in the printed paper |
 | paper | `p1` (default) or `p2` |
 | subject, chapter | ids from `src/content/taxonomy.ts`, e.g. `polity`, `parliament` |
 | topic | optional, free text |
@@ -72,12 +75,24 @@ npm run import:csv -- path/to/questions.csv --drop-samples
 | a, b, c, d | the options (e, f too, if needed) |
 | answer | the letter of the correct option |
 | explanation | optional |
+| mock | optional; a number: the row goes into Full Mock *n*, in sheet order |
+| sectional | optional; a number: the row goes into "*Subject* Sectional *n*" |
+| test_title, test_topic, minutes, video | optional; the mock or sectional's title, `yes` if it covers only the row's chapter, its time limit, and a link to its discussion video |
 
 Nothing is written if any row has a problem; the importer lists every problem with its row number.
 Importing a sheet again replaces questions with the same id, so corrections are just a re-import.
 
-Every year of PYQs becomes a full-length paper on its own. Mock papers are listed in
-`src/content/papers.json` by question id. New subjects or chapters go in `src/content/taxonomy.ts`.
+Every year of CAPF AC PYQs becomes a full-length paper on its own (PYQ papers in the Test centre,
+and By year in the bank). PYQs of other exams never become papers: they appear topic by topic,
+tagged with the exam they were asked in, and on each topic's "PYQs year by year" page.
+
+Full mocks (`kind: "mock"`, numbered) and set sectionals (`kind: "sectional"`, numbered within a
+`subject`, optionally one `chapter`) live in `src/content/papers.json`, listed by question id; the
+`mock` and `sectional` columns above build them from a sheet. Give one a `video` link and its
+discussion shows next to it. New subjects or chapters go in `src/content/taxonomy.ts`.
+
+UPSC's CAPF AC cut-offs (2013 onwards) are in `src/content/cutoffs.ts`; add each year's from its
+cut-off notice on upsc.gov.in when the final result is out.
 
 ## Writing prompts
 

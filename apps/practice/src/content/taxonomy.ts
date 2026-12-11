@@ -4,13 +4,26 @@ export const exams: Exam[] = [
   {
     id: 'capf-ac',
     name: 'CAPF AC',
+    long: 'Central Armed Police Forces (Assistant Commandants) Examination',
+    main: true,
     archiveFrom: 2013,
     archiveTo: 2026,
     // Paper 1, General Ability and Intelligence: 125 questions, 250 marks, 2 hours,
     // one third of a question's marks deducted for a wrong answer.
     paper: { id: 'p1', label: 'Paper 1', questions: 125, durationMin: 120, marking: { correct: 2, wrong: -2 / 3 } },
   },
+  // PYQs from these are added topic by topic, never as full papers.
+  { id: 'cse', name: 'CSE Prelims', long: 'Civil Services (Preliminary) Examination' },
+  { id: 'cds', name: 'CDS', long: 'Combined Defence Services Examination' },
+  { id: 'nda', name: 'NDA', long: 'National Defence Academy and Naval Academy Examination' },
+  { id: 'geo', name: 'Geo-Scientist', long: 'Combined Geo-Scientist Examination' },
+  { id: 'epfo', name: 'EPFO', long: 'EPFO Enforcement Officer / APFC Examination' },
+  { id: 'cms', name: 'CMS', long: 'Combined Medical Services Examination' },
+  { id: 'ese', name: 'ESE', long: 'Engineering Services Examination' },
+  { id: 'ifos', name: 'IFoS', long: 'Indian Forest Service Examination' },
+  { id: 'state-psc', name: 'State PSC', long: 'State Public Service Commission examinations' },
 ];
+
 
 /** What we know about each year's paper: when it was held and where UPSC publishes it. */
 export const paperInfo: Record<number, { date: string; pdf: string; series: string }> = {

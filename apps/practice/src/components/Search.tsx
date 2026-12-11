@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { chapterName, matchesSearch, qCode, questions, subjectById } from '../content/bank';
+import { chapterName, matchesSearch, qCode, questions, subjectById, pyqTag } from '../content/bank';
 import { Icon } from './Icon';
 
 /** Ctrl+K search across every question's text, statements, options and explanation. */
@@ -37,7 +37,7 @@ export function Search({ onClose }: { onClose: () => void }) {
             <button key={q.id} className={`res${i === sel ? ' sel' : ''}`} style={{ width: '100%', textAlign: 'left', background: 'none', border: 0 }} onMouseEnter={() => setSel(i)} onClick={() => open(q.id)}>
               <p>{q.text}{q.statements ? ` ${q.statements[0]}` : ''}</p>
               <span className="code">{qCode(q)}</span>
-              <span className="code" style={{ gridColumn: '1 / -1' }}>{subjectById.get(q.subject)?.short} · {chapterName(q.subject, q.chapter)}{q.year ? ` · PYQ ${q.year}` : ''}</span>
+              <span className="code" style={{ gridColumn: '1 / -1' }}>{subjectById.get(q.subject)?.short} · {chapterName(q.subject, q.chapter)}{q.source === 'pyq' ? ` · ${pyqTag(q)}` : ''}</span>
             </button>
           ))}
         </div>

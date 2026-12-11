@@ -55,7 +55,7 @@ export function YearPaper() {
         <div>
           <h1>{entry.exam.name} {year}</h1>
           <p className="num">
-            {entry.exam.paper.label}, General Ability and Intelligence · {qs.length} questions{info ? ` · held on ${info.date}` : ''}
+            {entry.exam.paper!.label}, General Ability and Intelligence · {qs.length} questions{info ? ` · held on ${info.date}` : ''}
           </p>
         </div>
         <div className="row wrap">
@@ -86,7 +86,7 @@ export function YearPaper() {
           <div><h3>Complete paper</h3><p>All {qs.length} questions in the printed order, {entry.paper?.durationMin ?? 120} minutes, with negative marking, as in the exam hall.</p></div>
           <Icon name="arrowRight" size={18} />
         </Link>
-        <Link to={`/play?year=${year}&source=pyq&q=${qs[0].id}`} className="way">
+        <Link to={`/play?year=${year}&source=pyq&exam=capf-ac&q=${qs[0].id}`} className="way">
           <Icon name="play" size={22} />
           <div><h3>Practise in order</h3><p>Question 1 to {qs.length}, untimed, with the answer and explanation after each.</p></div>
           <Icon name="arrowRight" size={18} />
@@ -108,15 +108,15 @@ export function YearPaper() {
                     <div key={sub.id} className="topic">
                       <span className="t-n t-code">{sub.code}</span>
                       <div className="t-main">
-                        <Link to={`/play?subject=${sub.id}&year=${year}&source=pyq&q=${next.id}`}><h3>{sub.name}</h3></Link>
+                        <Link to={`/play?subject=${sub.id}&year=${year}&source=pyq&exam=capf-ac&q=${next.id}`}><h3>{sub.name}</h3></Link>
                         <span className="mono num">{total} {total === 1 ? 'question' : 'questions'} · {done} answered</span>
                       </div>
                       <div className="t-bar"><StackBar correct={c} wrong={w} total={total} /></div>
                       <span className="t-pct num" title="Accuracy">{done ? `${pct(c, done)}%` : '–'}</span>
                       <div className="t-act">
-                        <Link className="icon-btn plain" to={`/bank/list?subject=${sub.id}&year=${year}&source=pyq`} title="See the questions" aria-label={`See the ${sub.name} questions from ${year}`}><Icon name="list" size={17} /></Link>
-                        <Link className="btn btn-line btn-sm" to={`/tests?tab=custom&subject=${sub.id}&year=${year}&source=pyq`}>Test</Link>
-                        <Link className="btn btn-primary btn-sm" to={`/play?subject=${sub.id}&year=${year}&source=pyq&q=${next.id}`}>{done ? (done < total ? 'Continue' : 'Again') : 'Practise'}</Link>
+                        <Link className="icon-btn plain" to={`/bank/list?subject=${sub.id}&year=${year}&source=pyq&exam=capf-ac`} title="See the questions" aria-label={`See the ${sub.name} questions from ${year}`}><Icon name="list" size={17} /></Link>
+                        <Link className="btn btn-line btn-sm" to={`/tests?tab=custom&subject=${sub.id}&year=${year}&source=pyq&exam=capf-ac`}>Test</Link>
+                        <Link className="btn btn-primary btn-sm" to={`/play?subject=${sub.id}&year=${year}&source=pyq&exam=capf-ac&q=${next.id}`}>{done ? (done < total ? 'Continue' : 'Again') : 'Practise'}</Link>
                       </div>
                     </div>
                   ))}

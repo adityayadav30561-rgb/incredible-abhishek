@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
-import { byId, qCode, subjectById } from '../content/bank';
+import { byId, qCode, subjectById, pyqTag } from '../content/bank';
 import { Icon, Pips } from '../components/Icon';
 import { KEYS, Options, Stem } from '../components/QuestionView';
 import { clock } from '../lib/format';
@@ -221,7 +221,7 @@ export function TestRun() {
               <div className="meta">
                 <span className="code">{qCode(q)}</span>
                 <span className="tag">{sub?.short}</span>
-                {q.year && <span className="tag pyq">PYQ {q.year}</span>}
+                {q.source === 'pyq' && <span className="tag pyq">{pyqTag(q)}</span>}
                 {q.difficulty && <Pips n={q.difficulty} />}
               </div>
               <div className="tools">

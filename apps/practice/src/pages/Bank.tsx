@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { archive, filterQuestions, mockPapers, trends } from '../content/bank';
+import { archive, filterQuestions, trends } from '../content/bank';
 import { sections, subjects } from '../content/taxonomy';
 import { StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
@@ -121,7 +121,7 @@ function Years({ s }: { s: State }) {
           const b = best(a.paper?.id);
           return a.questions.length ? (
             <div key={a.year} className="card year loaded topo">
-              <span className="code">{a.exam.name} · {a.exam.paper.label}</span>
+              <span className="code">{a.exam.name} · {a.exam.paper!.label}</span>
               <span className="stencil">{a.year}</span>
               <span className="y-meta">{a.questions.length} Qs · {t.done} done{b ? ` · best ${b.score}/${b.max}` : ''}</span>
               <StackBar correct={t.c} wrong={t.w} total={a.questions.length} />
@@ -132,35 +132,13 @@ function Years({ s }: { s: State }) {
             </div>
           ) : (
             <div key={a.year} className="card year blank">
-              <span className="code">{a.exam.name} · {a.exam.paper.label}</span>
+              <span className="code">{a.exam.name} · {a.exam.paper!.label}</span>
               <span className="stencil">{a.year}</span>
               <span className="y-meta">Not loaded yet</span>
             </div>
           );
         })}
       </div>
-      {mockPapers.length > 0 && (
-        <section className="section">
-          <div className="sec-head"><h2>Mock papers</h2><Link to="/tests">Test centre</Link></div>
-          <div className="years">
-            {mockPapers.map((p) => {
-              const t = tally(s, p.questions.map((id) => ({ id })));
-              return (
-                <div key={p.id} className="card year loaded topo">
-                  <span className="code">Mock · {p.durationMin} min</span>
-                  <h3 style={{ fontSize: 26, textTransform: 'uppercase' }}>{p.title}</h3>
-                  <span className="y-meta">{p.questions.length} Qs · {t.done} done</span>
-                  <StackBar correct={t.c} wrong={t.w} total={p.questions.length} />
-                  <div className="y-actions">
-                    <Link className="btn btn-line btn-sm" to={`/play?ids=${p.questions.join(',')}&title=${encodeURIComponent(p.title)}&back=/bank?view=years&q=${p.questions[0]}`}>Practise</Link>
-                    <Link className="btn btn-primary btn-sm" to={`/tests?paper=${p.id}`}>Take test</Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
     </>
   );
 }

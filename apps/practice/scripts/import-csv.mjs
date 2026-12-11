@@ -24,6 +24,20 @@
  *   list1_title, list1, list2_title, list2
  *               for match-the-list questions: each list's items separated by |
  *   ask         the closing line, e.g. "Which of the statements given above is/are correct?"
+ *   sitting     optional; I or II, for exams held twice a year (CDS, NDA)
+ *   number      optional; the question's number in the printed paper
+ *
+ * PYQs of any exam in taxonomy.ts can be added (capf-ac, cse, cds, nda, geo, epfo, cms,
+ * ese, ifos, state-psc). Only CAPF AC years become full papers; the others are shown topic
+ * by topic and tagged with the exam they were asked in.
+ *
+ * Fixed tests, the same for every student (columns optional):
+ *   mock        a number: the row goes into Full Mock <number>, in sheet order
+ *   sectional   a number: the row goes into "<Subject> Sectional <number>"
+ *   test_title  a title for that mock or sectional, e.g. "Indian Polity Sectional 2: Parliament"
+ *   test_topic  yes, if that sectional covers only this row's chapter
+ *   minutes     the test's time limit; about a minute a question when empty
+ *   video       a link to the test's discussion video
  *
  * A row whose id already exists replaces that question, so a corrected sheet can be
  * imported again. Nothing is written if any row has an error.
@@ -87,6 +101,7 @@ const index = new Map(bank.map((q, i) => [q.id, i]));
 const errors = [];
 let added = 0, replaced = 0;
 const seenThisRun = new Set();
+const tests = new Map();
 
 for (const file of files) {
   const [head, ...rows] = parseCsv(readFileSync(file, 'utf8'));
@@ -107,7 +122,11 @@ for (const file of files) {
     const letter = get('answer').toLowerCase();
     const answer = LETTERS.indexOf(letter);
     const hash = createHash('sha1').update(get('question').toLowerCase().replace(/\s+/g, ' ')).digest('hex').slice(0, 8);
-    const id = get('id') || `${exam}-${source}${year ? `-${year}` : ''}-${hash}`;
+    const sitting = get('sitting').toUpperCase();
+    const id = get('id') || `${exam}-${source}${year ? `-${year}` : ''}${sitting ? `-${sitting.toLowerCase()}` : ''}-${hash}`;
+    const number = get('number') ? Number(get('number')) : undefined;
+    if (number !== undefined && !(number > 0)) errors.push(`${where}: number must be a positive number`);
+    if (sitting && !['I', 'II', 'III'].includes(sitting)) errors.push(`${where}: sitting must be I or II`);
 
     if (!examIds.has(exam)) errors.push(`${where}: unknown exam "${exam}"`);
     if (!chaptersOf.has(subject)) errors.push(`${where}: unknown subject "${subject}"`);
@@ -135,6 +154,7 @@ for (const file of files) {
     const q = {
       id, exam, ...(get('paper') ? { paper: get('paper') } : exam === 'capf-ac' ? { paper: 'p1' } : {}),
       subject, chapter, ...(get('topic') ? { topic: get('topic') } : {}), source, ...(year ? { year } : {}),
+      ...(sitting ? { sitting } : {}), ...(number ? { number } : {}),
       ...(difficulty ? { difficulty } : {}), format, text: get('question'),
       ...(statements.length ? { statements } : {}),
       ...(list1.length ? { lists: { left: { title: get('list1_title') || 'List I', items: list1 }, right: { title: get('list2_title') || 'List II', items: list2 } } } : {}),
@@ -142,9 +162,39 @@ for (const file of files) {
       options, answer,
     };
     if (get('explanation')) q.explanation = get('explanation');
+    for (const kind of ['mock', 'sectional']) {
+      const raw = get(kind);
+      if (!raw) continue;
+      const n = Number(raw);
+      if (!(n > 0)) { errors.push(`${where}: ${kind} must be a test number`); continue; }
+      const sub = subjects.find((x) => x.id === subject);
+      const topic = kind === 'sectional' && /^y(es)?$/i.test(get('test_topic')) ? chapter : undefined;
+      const pid = kind === 'mock' ? `mock-${n}` : `sec-${subject}-${n}`;
+      let t = tests.get(pid);
+      if (!t) {
+        t = papers.find((p) => p.id === pid);
+        if (t) t.questions = []; // a sheet that names a test rebuilds it
+        else {
+          t = { id: pid, exam, kind, number: n, ...(kind === 'sectional' ? { subject } : {}), title: kind === 'mock' ? `Full Mock ${n}` : `${sub?.name ?? subject} Sectional ${n}`, durationMin: 0, marking: { correct: 2, wrong: -2 / 3 }, questions: [] };
+          papers.push(t);
+        }
+        delete t.sample;
+        tests.set(pid, t);
+      }
+      if (get('test_title')) t.title = get('test_title');
+      if (topic) t.chapter = topic;
+      if (get('video')) t.video = get('video');
+      if (get('minutes')) t.minutesSet = Number(get('minutes'));
+      t.questions.push(id);
+    }
     if (index.has(id)) { bank[index.get(id)] = q; replaced++; }
     else { index.set(id, bank.length); bank.push(q); added++; }
   });
+}
+
+for (const t of tests.values()) {
+  t.durationMin = t.minutesSet || Math.max(1, Math.round((t.questions.length * 120) / 125));
+  delete t.minutesSet;
 }
 
 if (errors.length) {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { archive, examById, filterQuestions, papers, paramsToSet } from '../content/bank';
+import { archive, filterQuestions, fixedSectionals, mainExam, mockPapers, papers, paramsToSet, pyqExams, pyqPapers } from '../content/bank';
 import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Difficulty, Format, Marking, Paper, Question, Subject } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
@@ -8,8 +8,8 @@ import { SampleNotice } from '../components/SampleNotice';
 import { day, duration, plural } from '../lib/format';
 import { actions, scoreTest, statusOf, useStore } from '../lib/store';
 
-type Tab = 'papers' | 'sectional' | 'custom' | 'history';
-const exam = examById.get('capf-ac')!;
+type Tab = 'pyq' | 'mocks' | 'sectional' | 'custom' | 'history';
+const exam = { ...mainExam, paper: mainExam.paper! };
 const PER_Q = exam.paper.durationMin / exam.paper.questions;
 const marks = (m: Marking) => `+${m.correct} / −${Math.round(Math.abs(m.wrong) * 100) / 100}`;
 
@@ -25,7 +25,10 @@ function shuffle<T>(a: T[]): T[] {
 export function Tests() {
   const s = useStore();
   const [params, setParams] = useSearchParams();
-  const tab = (params.get('tab') as Tab) || (params.get('subject') || params.get('year') ? 'custom' : 'papers');
+  const highlight = params.get('paper');
+  const hp = highlight ? papers.find((p) => p.id === highlight) : undefined;
+  const raw = params.get('tab');
+  const tab: Tab = raw === 'papers' ? 'pyq' : (raw as Tab) || (hp ? (hp.kind === 'pyq' ? 'pyq' : hp.kind === 'mock' ? 'mocks' : 'sectional') : params.get('subject') || params.get('year') ? 'custom' : 'pyq');
   const open = Object.values(s.tests).filter((t) => !t.submittedAt).sort((a, b) => b.startedAt - a.startedAt);
   const done = Object.values(s.tests).filter((t) => t.submittedAt).length;
 
@@ -57,64 +60,85 @@ export function Tests() {
       )}
 
       <div className="seg test-tabs" role="tablist">
-        {([['papers', 'Full papers'], ['sectional', 'Sectional'], ['custom', 'Build a test'], ['history', `History${done ? ` (${done})` : ''}`]] as [Tab, string][]).map(([t, label]) => (
+        {([['pyq', 'PYQ papers'], ['mocks', 'Full mocks'], ['sectional', 'Sectional'], ['custom', 'Build a test'], ['history', `History${done ? ` (${done})` : ''}`]] as [Tab, string][]).map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setParams({ tab: t })}>{label}</button>
         ))}
       </div>
 
-      {tab === 'papers' && <Papers highlight={params.get('paper')} />}
-      {tab === 'sectional' && <Sectional />}
+      {tab === 'pyq' && <PyqPapers highlight={highlight} />}
+      {tab === 'mocks' && <Mocks highlight={highlight} />}
+      {tab === 'sectional' && <Sectional highlight={highlight} />}
       {tab === 'custom' && <Builder />}
       {tab === 'history' && <History />}
     </div>
   );
 }
 
-function Papers({ highlight }: { highlight: string | null }) {
-  const s = useStore();
+/** Timed or untimed, OMR or not: chosen once above a list of papers. */
+function useStartPaper() {
   const navigate = useNavigate();
   const [timed, setTimed] = useState(true);
   const [omr, setOmr] = useState(false);
-  const tests = Object.values(s.tests).filter((t) => t.submittedAt);
   const start = (p: Paper) => {
-    const id = actions.startTest({ kind: 'full', title: p.title, paperId: p.id, questionIds: p.questions, durationSec: timed ? p.durationMin * 60 : 0, marking: p.marking, omr });
+    const id = actions.startTest({ kind: p.kind === 'sectional' ? 'sectional' : 'full', title: p.title, paperId: p.id, questionIds: p.questions, durationSec: timed ? p.durationMin * 60 : 0, marking: p.marking, omr });
     navigate(`/tests/run/${id}`);
   };
-  const missing = archive.filter((a) => !a.questions.length).length;
+  const controls = (
+    <div className="row wrap" style={{ gap: 16, marginBottom: 16 }}>
+      <div className="seg">
+        <button className={timed ? 'on' : ''} onClick={() => setTimed(true)}>Timed</button>
+        <button className={!timed ? 'on' : ''} onClick={() => setTimed(false)}>Untimed</button>
+      </div>
+      <label className="check"><input type="checkbox" checked={omr} onChange={(e) => setOmr(e.target.checked)} />Mark answers on an OMR sheet, as in the exam hall</label>
+    </div>
+  );
+  return { start, controls, timed };
+}
+
+function useAttempts(p: Paper) {
+  const s = useStore();
+  const mine = Object.values(s.tests).filter((t) => t.submittedAt && t.paperId === p.id).map(scoreTest);
+  const best = mine.length ? mine.reduce((a, b) => (b.score > a.score ? b : a)) : null;
+  const seen = p.questions.filter((id) => statusOf(s, id) !== 'new').length;
+  return { n: mine.length, best, seen };
+}
+
+function useScrollTo(highlight: string | null) {
   useEffect(() => {
     if (highlight) document.getElementById(`paper-${highlight}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [highlight]);
+}
 
+function PaperCard({ p, label, highlight, onStart, timed }: { p: Paper; label: string; highlight: string | null; onStart: (p: Paper) => void; timed: boolean }) {
+  const { n, best, seen } = useAttempts(p);
+  return (
+    <div id={`paper-${p.id}`} className={`card paper${highlight === p.id ? ' brackets' : ''}`}>
+      <span className="code">{label}{p.sample ? ' · sample' : ''}</span>
+      <h3>{p.title}</h3>
+      <div className="specs">
+        <div><b className="num">{p.questions.length}</b><span>Questions</span></div>
+        <div><b className="num">{p.durationMin}</b><span>Minutes</span></div>
+        <div><b className="num">{p.questions.length * p.marking.correct}</b><span>Marks</span></div>
+      </div>
+      <span className="code">{best ? `Best ${best.score}/${best.max} · ${n} ${n === 1 ? 'attempt' : 'attempts'}` : `${seen} of ${p.questions.length} already seen in practice`}</span>
+      <div className="row wrap" style={{ gap: 8 }}>
+        <button className="btn btn-primary" onClick={() => onStart(p)}>Start {timed ? `· ${p.durationMin} min` : 'untimed'}</button>
+        {p.video && <a className="btn btn-line" href={p.video} target="_blank" rel="noreferrer"><Icon name="play" size={15} />Discussion</a>}
+      </div>
+    </div>
+  );
+}
+
+function PyqPapers({ highlight }: { highlight: string | null }) {
+  const { start, controls, timed } = useStartPaper();
+  useScrollTo(highlight);
+  const missing = archive.filter((a) => !a.questions.length).length;
   return (
     <>
-      <div className="row wrap between" style={{ marginBottom: 16 }}>
-        <div className="row wrap" style={{ gap: 16 }}>
-          <div className="seg">
-            <button className={timed ? 'on' : ''} onClick={() => setTimed(true)}>Timed</button>
-            <button className={!timed ? 'on' : ''} onClick={() => setTimed(false)}>Untimed</button>
-          </div>
-          <label className="check"><input type="checkbox" checked={omr} onChange={(e) => setOmr(e.target.checked)} />Mark answers on an OMR sheet, as in the exam hall</label>
-        </div>
-      </div>
+      <p className="dim" style={{ marginBottom: 14 }}>The real {exam.name} {exam.paper.label} of each year, all {exam.paper.questions} questions in the printed order. Subject by subject, they're in Question bank, By year.</p>
+      {controls}
       <div className="paper-grid">
-        {papers.map((p) => {
-          const mine = tests.filter((t) => t.paperId === p.id).map(scoreTest);
-          const best = mine.length ? mine.reduce((a, b) => (b.score > a.score ? b : a)) : null;
-          const attempted = p.questions.filter((id) => statusOf(s, id) !== 'new').length;
-          return (
-            <div key={p.id} id={`paper-${p.id}`} className={`card paper${highlight === p.id ? ' brackets' : ''}`}>
-              <span className="code">{p.year ? `PYQ · ${exam.name}` : 'Mock paper'}</span>
-              <h3>{p.title}</h3>
-              <div className="specs">
-                <div><b className="num">{p.questions.length}</b><span>Questions</span></div>
-                <div><b className="num">{p.durationMin}</b><span>Minutes</span></div>
-                <div><b className="num">{p.questions.length * p.marking.correct}</b><span>Marks</span></div>
-              </div>
-              <span className="code">{best ? `Best ${best.score}/${best.max} · ${mine.length} ${mine.length === 1 ? 'attempt' : 'attempts'}` : `${attempted} of ${p.questions.length} already seen in practice`}</span>
-              <button className="btn btn-primary" onClick={() => start(p)}>Start {timed ? `· ${p.durationMin} min` : 'untimed'}</button>
-            </div>
-          );
-        })}
+        {pyqPapers.map((p) => <PaperCard key={p.id} p={p} label={`PYQ · ${exam.name} ${p.year}`} highlight={highlight} onStart={start} timed={timed} />)}
         {missing > 0 && (
           <div className="card paper" style={{ borderStyle: 'dashed', background: 'transparent', boxShadow: 'none' }}>
             <span className="code">Previous year papers</span>
@@ -127,24 +151,79 @@ function Papers({ highlight }: { highlight: string | null }) {
   );
 }
 
+function Mocks({ highlight }: { highlight: string | null }) {
+  const { start, controls, timed } = useStartPaper();
+  useScrollTo(highlight);
+  return (
+    <>
+      <p className="dim" style={{ marginBottom: 14 }}>Full-length mocks set by Abhishek sir, numbered in the order they come out. Every student gets the same paper, so scores can be compared and each mock has its own discussion.</p>
+      {controls}
+      <div className="paper-grid">
+        {mockPapers.map((p) => <PaperCard key={p.id} p={p} label={`Full mock · ${String(p.number ?? 0).padStart(2, '0')}`} highlight={highlight} onStart={start} timed={timed} />)}
+        {mockPapers.length === 0 && <div className="card empty"><p>The first mock is on its way.</p></div>}
+      </div>
+    </>
+  );
+}
+
+function FixedRow({ p, highlight, onStart }: { p: Paper; highlight: string | null; onStart: (p: Paper) => void }) {
+  const { n, best, seen } = useAttempts(p);
+  const ch = p.chapter ? subjects.find((x) => x.id === p.subject)?.chapters.find((c) => c.id === p.chapter) : undefined;
+  return (
+    <div id={`paper-${p.id}`} className={`fs-row${highlight === p.id ? ' on' : ''}`}>
+      <span className="fs-n stencil num">{String(p.number ?? 0).padStart(2, '0')}</span>
+      <div className="fs-main">
+        <b>{p.title}</b>
+        <span className="mono num">{p.questions.length} Qs · {p.durationMin} min · {ch ? ch.name : 'all topics'}{p.sample ? ' · sample' : ''}</span>
+      </div>
+      <span className="fs-best mono num">{best ? `Best ${best.score}/${best.max} · ${n}×` : seen ? `${seen} seen` : ''}</span>
+      <div className="fs-act">
+        {p.video && <a className="icon-btn plain" href={p.video} target="_blank" rel="noreferrer" title="Discussion video" aria-label={`Discussion video for ${p.title}`}><Icon name="play" size={16} /></a>}
+        <button className="btn btn-primary btn-sm" onClick={() => onStart(p)}>{n ? 'Retake' : 'Start'}</button>
+      </div>
+    </div>
+  );
+}
+
 type Kind = '' | 'pyq' | 'practice';
 const KINDS: [Kind, string][] = [['', 'All'], ['pyq', 'PYQs'], ['practice', 'Practice MCQs']];
 
 /** The sizes offered for a pool of n questions: 10, 25 and 50, cut to what the pool holds, never twice the same. */
 const sizesFor = (n: number) => [...new Set([10, 25, 50].map((k) => Math.min(k, n)))].filter((k) => k > 0);
 
-function Sectional() {
+function Sectional({ highlight }: { highlight: string | null }) {
   const s = useStore();
   const navigate = useNavigate();
+  const paper = useStartPaper();
+  useScrollTo(highlight);
   const start = (title: string, pool: Question[], n: number) => {
     const fresh = pool.filter((q) => statusOf(s, q.id) === 'new');
     const picked = [...shuffle(fresh), ...shuffle(pool.filter((q) => statusOf(s, q.id) !== 'new'))].slice(0, n);
     const id = actions.startTest({ kind: 'sectional', title, questionIds: picked.map((q) => q.id), durationSec: Math.max(1, Math.round(picked.length * PER_Q)) * 60, marking: exam.paper.marking });
     navigate(`/tests/run/${id}`);
   };
+  const fixed = subjects.map((sub) => ({ sub, list: fixedSectionals.filter((p) => p.subject === sub.id) })).filter((x) => x.list.length);
   return (
     <>
-      <p className="dim" style={{ marginBottom: 16 }}>One subject at exam pace, about a minute a question. Take one topic or all of its topics mixed, and choose PYQs, practice MCQs or both. Questions you haven't attempted come first.</p>
+      <section style={{ marginBottom: 34 }}>
+        <div className="sec-head"><h2>Set sectionals</h2></div>
+        <p className="dim" style={{ margin: '-4px 0 14px' }}>Fixed tests set by Abhishek sir, numbered within each subject. Everyone gets the same questions, so you can compare scores and retake one later to see how far you've come.</p>
+        {paper.controls}
+        {fixed.length ? (
+          <div className="card fixed-sect">
+            {fixed.map(({ sub, list }) => (
+              <div key={sub.id} className="fs-sub">
+                <div className="fs-head"><span className="code">{sub.code}</span><h3>{sub.name}</h3></div>
+                <div className="fs-list">
+                  {list.map((p) => <FixedRow key={p.id} p={p} highlight={highlight} onStart={paper.start} />)}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : <div className="card empty"><p>The first set sectionals are on their way.</p></div>}
+      </section>
+      <div className="sec-head"><h2>Make your own</h2></div>
+      <p className="dim" style={{ margin: '-4px 0 16px' }}>One subject at exam pace, about a minute a question. Take one topic or all of its topics mixed, and choose PYQs, practice MCQs or both. Questions you haven't attempted come first.</p>
       <div className="paper-grid">
         {subjects.map((sub) => <SectionalCard key={sub.id} sub={sub} onStart={start} />)}
       </div>
@@ -199,6 +278,7 @@ function Builder() {
   const [formats, setFormats] = useState<Format[]>(init.format ?? []);
   const [diffs, setDiffs] = useState<Difficulty[]>(init.difficulty ?? []);
   const [source, setSource] = useState(init.source ?? '');
+  const [examsF, setExamsF] = useState<string[]>(init.exam ?? []);
   const [status, setStatus] = useState<'any' | 'new' | 'wrong' | 'saved'>('any');
   const [count, setCount] = useState(25);
   const [timing, setTiming] = useState<'exam' | 'custom' | 'none'>('exam');
@@ -210,12 +290,12 @@ function Builder() {
   const flip = <T,>(list: T[], v: T, set: (x: T[]) => void) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const pool = useMemo(() => {
-    let qs = filterQuestions({ subject: subs, chapter: chaps, year: years, format: formats, difficulty: diffs, source: source || undefined });
+    let qs = filterQuestions({ exam: examsF, subject: subs, chapter: chaps, year: years, format: formats, difficulty: diffs, source: source || undefined });
     if (status === 'new') qs = qs.filter((q) => statusOf(s, q.id) === 'new');
     if (status === 'wrong') qs = qs.filter((q) => statusOf(s, q.id) === 'wrong');
     if (status === 'saved') qs = qs.filter((q) => s.bookmarks[q.id]);
     return qs;
-  }, [subs, chaps, years, formats, diffs, source, status, s]);
+  }, [examsF, subs, chaps, years, formats, diffs, source, status, s]);
 
   const n = Math.min(count, pool.length);
   const mins = timing === 'exam' ? Math.max(1, Math.round(n * PER_Q)) : timing === 'custom' ? minutes : 0;
@@ -257,6 +337,11 @@ function Builder() {
           <div className="seg" style={{ marginBottom: 10 }}>
             {[['', 'Everything'], ['pyq', 'PYQs only'], ['mcq', 'Practice MCQs']].map(([v, l]) => <button key={v} className={source === v ? 'on' : ''} onClick={() => setSource(v)}>{l}</button>)}
           </div>
+          {pyqExams.length > 1 && (
+            <div className="toggles" style={{ marginBottom: 10 }} aria-label="Asked in">
+              {pyqExams.map((e) => <button key={e.id} className={examsF.includes(e.id) ? 'on' : ''} onClick={() => flip(examsF, e.id, setExamsF)}>{e.name}</button>)}
+            </div>
+          )}
           <div className="toggles">
             {archive.map((a) => <button key={a.year} disabled={!a.questions.length} style={!a.questions.length ? { opacity: 0.4 } : undefined} className={years.includes(a.year) ? 'on' : ''} onClick={() => flip(years, a.year, setYears)}>{a.year}</button>)}
           </div>

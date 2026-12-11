@@ -16,28 +16,43 @@ export const subjectById = new Map(subjects.map((s) => [s.id, s]));
 export const chapterName = (subject: string, chapter: string) =>
   subjectById.get(subject)?.chapters.find((c) => c.id === chapter)?.name ?? chapter;
 export const formatOf = (q: Question): Format => q.format ?? 'single';
+/** The exam this platform prepares for: CAPF AC. */
+export const mainExam = exams.find((e) => e.main)!;
+/** "CDS II 2023", "CAPF AC 2025": where a PYQ was asked. */
+export const askedIn = (q: Question) => {
+  if (q.source !== 'pyq') return '';
+  const e = examById.get(q.exam);
+  return [e?.name ?? q.exam, q.sitting, q.year].filter(Boolean).join(' ');
+};
+/** The short tag shown on a question: "PYQ 2025" for CAPF, "CDS II 2023" for other exams. */
+export const pyqTag = (q: Question) => (q.exam === mainExam.id ? `PYQ ${q.year}` : askedIn(q));
 export const qCode = (q: Question) =>
-  q.year && q.number ? `${q.year}·Q${q.number}` : `${subjectById.get(q.subject)?.code ?? 'Q'}·${q.id.replace(/^\D+/, '').replace(/^0+/, '') || q.id}`;
+  q.year && q.number ? `${q.exam === mainExam.id ? '' : `${examById.get(q.exam)?.name ?? q.exam} `}${q.year}${q.sitting ? ` ${q.sitting}` : ''}·Q${q.number}` : `${subjectById.get(q.subject)?.code ?? 'Q'}·${q.id.replace(/^\D+/, '').replace(/^0+/, '') || q.id}`;
 
-/** Every year of PYQs becomes a paper, in bank order, plus mock papers from papers.json. */
+/**
+ * Every year of the main exam's PYQs becomes a paper, in printed order, plus the mocks and
+ * fixed sectionals in papers.json. Other exams' PYQs never make papers.
+ */
 function buildPapers(): Paper[] {
   const pyq = new Map<string, Question[]>();
   for (const q of questions) {
-    if (q.source !== 'pyq' || !q.year) continue;
+    if (q.source !== 'pyq' || !q.year || !examById.get(q.exam)?.main) continue;
     const key = `${q.exam}-${q.year}`;
     pyq.set(key, [...(pyq.get(key) ?? []), q]);
   }
   const fromPyq: Paper[] = [...pyq.entries()].map(([key, unsorted]) => {
     const qs = [...unsorted].sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
     const exam = examById.get(qs[0].exam)!;
-    const minutes = Math.round((exam.paper.durationMin * qs.length) / exam.paper.questions);
+    const ep = exam.paper!;
+    const minutes = Math.round((ep.durationMin * qs.length) / ep.questions);
     return {
       id: `pyq-${key}`,
       exam: exam.id,
-      title: `${exam.name} ${qs[0].year} ${exam.paper.label}`,
+      kind: 'pyq' as const,
+      title: `${exam.name} ${qs[0].year} ${ep.label}`,
       year: qs[0].year,
-      durationMin: Math.max(1, Math.min(exam.paper.durationMin, minutes)),
-      marking: exam.paper.marking,
+      durationMin: Math.max(1, Math.min(ep.durationMin, minutes)),
+      marking: ep.marking,
       questions: qs.map((q) => q.id),
     };
   });
@@ -46,12 +61,14 @@ function buildPapers(): Paper[] {
 }
 export const papers = buildPapers();
 export const paperById = new Map(papers.map((p) => [p.id, p]));
-export const mockPapers = papers.filter((p) => !p.year);
+export const pyqPapers = papers.filter((p) => p.kind === 'pyq');
+export const mockPapers = papers.filter((p) => p.kind === 'mock').sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
+export const fixedSectionals = papers.filter((p) => p.kind === 'sectional').sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
 
 /** The archive: every exam year from archiveFrom to archiveTo, with whatever is loaded for it. */
-export const archive = exams.flatMap((e) => {
+export const archive = exams.filter((e) => e.main).flatMap((e) => {
   const out = [];
-  for (let y = e.archiveTo; y >= e.archiveFrom; y--) {
+  for (let y = e.archiveTo!; y >= e.archiveFrom!; y--) {
     const qs = questions.filter((q) => q.exam === e.id && q.source === 'pyq' && q.year === y);
     out.push({ exam: e, year: y, questions: qs, paper: papers.find((p) => p.exam === e.id && p.year === y) });
   }
@@ -63,18 +80,22 @@ export function trends() {
   const years = archive.map((a) => a.year);
   const grid = subjects.map((s) => ({
     subject: s,
-    counts: years.map((y) => questions.filter((q) => q.source === 'pyq' && q.year === y && q.subject === s.id).length),
+    counts: years.map((y) => questions.filter((q) => q.source === 'pyq' && q.exam === mainExam.id && q.year === y && q.subject === s.id).length),
     chapters: s.chapters.map((c) => ({
       chapter: c,
-      counts: years.map((y) => questions.filter((q) => q.source === 'pyq' && q.year === y && q.subject === s.id && q.chapter === c.id).length),
+      counts: years.map((y) => questions.filter((q) => q.source === 'pyq' && q.exam === mainExam.id && q.year === y && q.subject === s.id && q.chapter === c.id).length),
     })),
   }));
-  return { years, grid, total: questions.filter((q) => q.source === 'pyq').length };
+  return { years, grid, total: questions.filter((q) => q.source === 'pyq' && q.exam === mainExam.id).length };
 }
+
+/** Exams that have PYQs in the bank, the main exam first. */
+export const pyqExams = exams.filter((e) => questions.some((q) => q.source === 'pyq' && q.exam === e.id));
 
 /** A set is a filter over the bank. Every list, player and custom test is driven by one. */
 export type SetFilter = {
-  exam?: string;
+  /** Which exams' questions; PYQs are tagged with the exam they were asked in. */
+  exam?: string[];
   subject?: string[];
   chapter?: string[];
   year?: number[];
@@ -98,7 +119,7 @@ export function matchesSearch(q: Question, search: string) {
 export function filterQuestions(f: SetFilter): Question[] {
   return questions.filter(
     (q) =>
-      (!f.exam || q.exam === f.exam) &&
+      (!f.exam?.length || f.exam.includes(q.exam)) &&
       (!f.subject?.length || f.subject.includes(q.subject)) &&
       (!f.chapter?.length || f.chapter.includes(q.chapter)) &&
       (!f.year?.length || (q.year !== undefined && f.year.includes(q.year))) &&
@@ -109,11 +130,10 @@ export function filterQuestions(f: SetFilter): Question[] {
   );
 }
 
-const LIST_KEYS = ['subject', 'chapter', 'year', 'format', 'difficulty'] as const;
+const LIST_KEYS = ['exam', 'subject', 'chapter', 'year', 'format', 'difficulty'] as const;
 
 export function setToParams(f: SetFilter): URLSearchParams {
   const p = new URLSearchParams();
-  if (f.exam) p.set('exam', f.exam);
   if (f.source) p.set('source', f.source);
   if (f.search) p.set('search', f.search);
   for (const k of LIST_KEYS) {
@@ -126,7 +146,7 @@ export function setToParams(f: SetFilter): URLSearchParams {
 export function paramsToSet(p: URLSearchParams): SetFilter {
   const list = (k: string) => p.get(k)?.split(',').filter(Boolean);
   return {
-    exam: p.get('exam') ?? undefined,
+    exam: list('exam'),
     source: p.get('source') ?? undefined,
     search: p.get('search') ?? undefined,
     subject: list('subject'),
@@ -141,7 +161,7 @@ export function setTitle(f: SetFilter): string {
   if (f.search) return `“${f.search}”`;
   if (f.chapter?.length === 1 && f.subject?.length === 1) return chapterName(f.subject[0], f.chapter[0]);
   if (f.subject?.length === 1 && !f.chapter?.length) return subjectById.get(f.subject[0])?.name ?? f.subject[0];
-  if (f.year?.length === 1 && !f.subject?.length) return `${examById.get(f.exam ?? 'capf-ac')?.name ?? ''} ${f.year[0]} PYQs`.trim();
+  if (f.year?.length === 1 && !f.subject?.length) return `${examById.get(f.exam?.[0] ?? mainExam.id)?.name ?? ''} ${f.year[0]} PYQs`.trim();
   return 'Question bank';
 }
 
