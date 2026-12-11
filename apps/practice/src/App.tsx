@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router';
+import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router';
 import { Shell } from './components/Shell';
 import { Dashboard } from './pages/Dashboard';
 import { Practice } from './pages/Practice';
@@ -22,9 +22,14 @@ function ScrollTop() {
   return null;
 }
 
+// Inside the main site (during development) the app uses hash URLs, /practice/#/tests, so a
+// reload works on any static host. On its own subdomain it uses normal paths.
+const embedded = import.meta.env.BASE_URL !== '/';
+const Router = embedded ? HashRouter : BrowserRouter;
+
 export function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <ScrollTop />
       <Routes>
         <Route path="/tests/run/:id" element={<TestRun />} />
@@ -42,6 +47,6 @@ export function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </Router>
   );
 }

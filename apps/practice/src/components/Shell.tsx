@@ -5,7 +5,8 @@ import { fmt, rankProgress } from '../lib/ranks';
 import { Icon, type IconName } from './Icon';
 import { Insignia } from './Insignia';
 
-export const LANDING = 'https://incredibleabhishek.com';
+// Inside the main site (during development) the way back is '/'; on its own subdomain, the full address.
+export const LANDING = import.meta.env.BASE_URL === '/' ? 'https://incredibleabhishek.com' : '/';
 
 const nav: { to: string; label: string; icon: IconName; later?: boolean; tab?: string }[] = [
   { to: '/', label: 'Dashboard', icon: 'home', tab: 'Home' },
@@ -54,7 +55,7 @@ export function Shell() {
           </div>
         </NavLink>
         <div className="side-foot">
-          <a href={LANDING}>← incredibleabhishek.com</a>
+          <a href={LANDING}>← Back to the main site</a>
         </div>
       </aside>
 

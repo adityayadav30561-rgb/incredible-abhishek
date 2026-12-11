@@ -6,10 +6,11 @@
 
 export const site = {
   name: 'Incredible Abhishek',
+  tagline: 'CAPF AC preparation',
   description:
     'CAPF AC preparation with Abhishek Kumar: GS Genesis for Paper 1 and Articul8 for Paper 2, on the Incredible Abhishek app.',
-  // Practice platform, served from its own subdomain. Set the final domain before launch.
-  practiceUrl: 'https://practice.incredibleabhishek.com',
+  // Served inside this site while in development. At launch: 'https://practice.incredibleabhishek.com'.
+  practiceUrl: '/practice/',
   store: 'https://fvbkdj.courses.store',
   webLogin: 'https://web.classplusapp.com/login?orgCode=fvbkdj',
   androidApp: 'https://play.google.com/store/apps/details?id=co.arya.amitm',

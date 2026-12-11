@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && npm run build:practice",
+    "build:practice": "cd ../practice && PRACTICE_BASE=/practice/ PRACTICE_OUT=../landing/dist/practice npm run build",
     "preview": "astro preview"
   },
   "dependencies": {

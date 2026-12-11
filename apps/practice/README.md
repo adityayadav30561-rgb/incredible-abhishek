@@ -8,7 +8,10 @@ npm run dev       # http://localhost:5174
 npm run build     # type-checks, then builds to dist/
 ```
 
-It is a single-page app, so the host must send every path to `index.html`.
+During development it is also built into the main site at `/practice/` (see the root README).
+There it uses hash URLs (`/practice/#/tests`) so reloading works on any static host.
+
+On its own subdomain it is a single-page app, so the host must send every path to `index.html`.
 `public/_redirects` (Netlify, Cloudflare Pages) and `vercel.json` already do that.
 
 ## What works now

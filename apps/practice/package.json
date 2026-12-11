@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "import:csv": "node scripts/import-csv.mjs"
+    "import:csv": "node scripts/import-csv.mjs",
+    "dev:embedded": "PRACTICE_BASE=/practice/ vite"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

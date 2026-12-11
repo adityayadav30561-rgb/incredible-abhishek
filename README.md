@@ -40,3 +40,8 @@ npm run dev      # http://localhost:5174
 ```
 
 See `apps/practice/README.md` for what is built and how to add questions.
+
+While in development, the practice app is also served inside the main site at `/practice/`,
+so the Practice tab opens it. `npm run build` in `apps/landing` builds both (install
+dependencies in both apps first). For `npm run dev`, also run `npm run dev:embedded` in
+`apps/practice`. At launch, set `practiceUrl` in `site.ts` to the subdomain.
