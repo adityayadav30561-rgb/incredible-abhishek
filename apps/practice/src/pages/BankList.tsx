@@ -5,6 +5,7 @@ import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Format } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
 import { SampleNotice } from '../components/SampleNotice';
+import { ViewSwitch } from '../components/ViewSwitch';
 import { resolveSet, type Status } from '../lib/sets';
 import { actions, statusOf, useStore } from '../lib/store';
 
@@ -96,6 +97,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
         )}
       </div>
       {!bookmarks && <SampleNotice />}
+      {!bookmarks && scoped.length === 1 && <ViewSwitch subject={scoped[0].id} view="questions" />}
 
       <div className="bank-layout">
         <aside className={`card filters${open ? ' open' : ''}`} aria-label="Filters">

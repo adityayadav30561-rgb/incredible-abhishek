@@ -764,3 +764,7 @@ a.list-row:hover { background: var(--surface-2); }
   .subj-strip b { font-size: 26px; }
   .subj-strip span { font-size: 9.5px; }
 }
+.view-switch { margin-bottom: 18px; }
+.view-switch a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 4px; font: 600 13px var(--f-body); color: var(--fg-2); white-space: nowrap; }
+.view-switch a:hover { color: var(--fg); }
+.view-switch a.on { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }

@@ -6,6 +6,7 @@ import type { Question } from '../content/types';
 import { StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
 import { SampleNotice } from '../components/SampleNotice';
+import { ViewSwitch } from '../components/ViewSwitch';
 import { pct } from '../lib/format';
 import { statusOf, useStore, type State } from '../lib/store';
 
@@ -59,6 +60,7 @@ export function Subject() {
         )}
       </div>
       <SampleNotice />
+      {all.length > 0 && <ViewSwitch subject={sub.id} view="topics" />}
 
       <div className="card stat-strip subj-strip">
         <div><b className="num">{sum.total}</b><span>Questions</span></div>
@@ -70,7 +72,6 @@ export function Subject() {
       <section className="section">
         <div className="sec-head">
           <h2>Topics</h2>
-          {all.length > 0 && <Link to={`/bank/list?subject=${sub.id}`}>See every question</Link>}
         </div>
         <div className="card topics">
           {topics.map(({ ch, total, done, c, w, pyq, next: q }, i) => (
