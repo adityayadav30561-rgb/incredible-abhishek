@@ -113,6 +113,9 @@ const repo: ProgressRepo = {
   },
 };
 
+/** When a timed test's time runs out, or null for an untimed one. */
+export const deadline = (t: Pick<TestSession, 'durationSec' | 'startedAt'>) => (t.durationSec ? t.startedAt + t.durationSec * 1000 : null);
+
 export const DEFAULT_EXAM_DATE = '2027-07-04';
 const empty = (): State => ({
   v: 2,
@@ -332,16 +335,21 @@ export const actions = {
   updateTest(id: string, patch: Partial<Pick<TestSession, 'answers' | 'conf' | 'review' | 'struck' | 'spent' | 'current' | 'omr'>>) {
     const t = state.tests[id];
     if (!t || t.submittedAt) return;
+    // Once time is up the sheet is closed, whatever the screen still shows.
+    if (deadline(t) !== null && Date.now() > deadline(t)! + 1000 && (patch.answers || patch.struck || patch.conf)) return;
     set({ ...state, tests: { ...state.tests, [id]: { ...t, ...patch } } });
   },
 
+  /** Submits a test; one whose time ran out is dated at its deadline. */
   submitTest(id: string) {
     const t = state.tests[id];
     if (!t || t.submittedAt) return;
+    const end = deadline(t);
+    const at = end !== null && Date.now() > end ? end : Date.now();
     const entries = Object.entries(t.answers).filter(([qid]) => t.questionIds.includes(qid)).map(([qid, choice]) => ({ id: qid, choice, ms: t.spent[qid], conf: t.conf[qid] }));
     const bonus = earnsTestBonus(state, t) ? XP.test : 0;
     const { s, xp } = record(state, entries, 'test');
-    set({ ...s, xp: s.xp + bonus, tests: { ...s.tests, [id]: { ...t, submittedAt: Date.now(), xp: xp + bonus } } });
+    set({ ...s, xp: s.xp + bonus, tests: { ...s.tests, [id]: { ...t, submittedAt: at, xp: xp + bonus } } });
     return xp + bonus;
   },
 
@@ -385,6 +393,13 @@ export const actions = {
     set(empty());
   },
 };
+
+// A timed test left open past its time (tab closed, phone locked) is handed in when the app
+// opens, as the hall would, so it does not sit in Unfinished tests with the clock past zero.
+for (const t of Object.values(state.tests)) {
+  const end = deadline(t);
+  if (!t.submittedAt && end !== null && Date.now() > end) actions.submitTest(t.id);
+}
 
 // ---------- Derived values ----------
 
