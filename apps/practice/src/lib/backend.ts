@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 /*
  * The server for accounts and chat is a Supabase project, set with two variables at build time:
@@ -12,12 +12,16 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-export const supabase: SupabaseClient | null = url && key
-  ? createClient(url, key, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
-  : null;
-
 export type BackendMode = 'server' | 'local' | 'off';
-export const backendMode: BackendMode = supabase ? 'server' : import.meta.env.DEV ? 'local' : 'off';
+export const backendMode: BackendMode = url && key ? 'server' : import.meta.env.DEV ? 'local' : 'off';
+
+/** The Supabase client, loaded on first use so the library is not in the first download. */
+let client: Promise<SupabaseClient> | null = null;
+export function getSupabase(): Promise<SupabaseClient> {
+  client ??= import('@supabase/supabase-js').then(({ createClient }) =>
+    createClient(url!, key!, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }));
+  return client;
+}
 
 /** The room a state's students share, the same as public.state_room() in the database. */
 export const stateRoom = (state: string) => `state:${state.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-+|-+$/g, '')}`;

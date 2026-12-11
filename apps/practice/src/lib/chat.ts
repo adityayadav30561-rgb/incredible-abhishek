@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getAccount, type Role } from './account';
-import { backendMode, explain, stateRoom, supabase } from './backend';
+import { backendMode, explain, getSupabase, stateRoom } from './backend';
 
 /*
  * Chat rooms: 'global' for everyone, and one room per state ('state:bihar'). Who may read and
@@ -51,7 +51,7 @@ async function withAuthor(m: Message): Promise<Message> {
   if (m.author) { authors.set(m.userId, m.author); return m; }
   let a = authors.get(m.userId);
   if (!a) {
-    const { data } = await supabase!.from('profiles').select('name,state,role').eq('id', m.userId).maybeSingle();
+    const { data } = await (await getSupabase()).from('profiles').select('name,state,role').eq('id', m.userId).maybeSingle();
     if (data) { a = data as Author; authors.set(m.userId, a); }
   }
   return { ...m, author: a };
@@ -59,7 +59,7 @@ async function withAuthor(m: Message): Promise<Message> {
 
 const server: ChatBackend = {
   async history(room, before) {
-    let q = supabase!.from('messages').select(COLS).eq('room', room).order('created_at', { ascending: false }).limit(PAGE);
+    let q = (await getSupabase()).from('messages').select(COLS).eq('room', room).order('created_at', { ascending: false }).limit(PAGE);
     if (before) q = q.lt('created_at', new Date(before).toISOString());
     const { data, error } = await q;
     if (error) throw new Error(explain(error));
@@ -68,25 +68,31 @@ const server: ChatBackend = {
     return list;
   },
   subscribe(room, onMessage, onLive) {
-    const ch = supabase!
+    let stop = false;
+    let off = () => { stop = true; };
+    getSupabase().then((sb) => {
+      if (stop) return;
+      const ch = sb
       .channel(`chat:${room}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `room=eq.${room}` }, (p) => {
         if (p.new && 'id' in p.new) withAuthor(fromRow(p.new as Row)).then(onMessage);
       })
       .subscribe((s) => onLive(s === 'SUBSCRIBED' ? 'live' : s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED' ? 'offline' : 'connecting'));
-    return () => { supabase!.removeChannel(ch); };
+      off = () => { sb.removeChannel(ch); };
+    }).catch(() => onLive('offline'));
+    return () => off();
   },
   async send(room, body, replyTo) {
-    const { data, error } = await supabase!.from('messages').insert({ room, body, reply_to: replyTo ? Number(replyTo) : null }).select(COLS).single();
+    const { data, error } = await (await getSupabase()).from('messages').insert({ room, body, reply_to: replyTo ? Number(replyTo) : null }).select(COLS).single();
     if (error) throw new Error(explain(error));
     return fromRow(data as unknown as Row);
   },
   async remove(id) {
-    const { error } = await supabase!.from('messages').update({ deleted_at: new Date().toISOString() }).eq('id', Number(id));
+    const { error } = await (await getSupabase()).from('messages').update({ deleted_at: new Date().toISOString() }).eq('id', Number(id));
     if (error) throw new Error(explain(error));
   },
   async report(id, reason) {
-    const { error } = await supabase!.from('reports').insert({ message_id: Number(id), reason });
+    const { error } = await (await getSupabase()).from('reports').insert({ message_id: Number(id), reason });
     if (error && error.code !== '23505') throw new Error(explain(error)); // 23505: already reported
   },
 };

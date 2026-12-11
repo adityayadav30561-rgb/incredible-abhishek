@@ -1,30 +1,63 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router';
 import { Shell } from './components/Shell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useStore } from './lib/store';
-import { Account } from './pages/Account';
-import { Analytics } from './pages/Analytics';
-import { Chat } from './pages/Chat';
-import { Bank } from './pages/Bank';
-import { Subject } from './pages/Subject';
-import { YearPaper } from './pages/YearPaper';
-import { TopicPyqs } from './pages/TopicPyqs';
-import { BankList } from './pages/BankList';
-import { Daily } from './pages/Daily';
 import { Dashboard } from './pages/Dashboard';
-import { Duels } from './pages/Duels';
-import { Leaderboard } from './pages/Leaderboard';
 import { NotFound } from './pages/NotFound';
-import { Player } from './pages/Player';
-import { Ranks } from './pages/Ranks';
-import { Revision } from './pages/Revision';
-import { Settings } from './pages/Settings';
-import { TestResult } from './pages/TestResult';
-import { TestRun } from './pages/TestRun';
-import { Tests } from './pages/Tests';
-import { Writer } from './pages/Writer';
-import { Writing } from './pages/Writing';
+
+// Pages other than the command centre load on first visit, and in the background once the app is idle.
+const pages = {
+  Account: () => import('./pages/Account').then((m) => ({ default: m.Account })),
+  Analytics: () => import('./pages/Analytics').then((m) => ({ default: m.Analytics })),
+  Chat: () => import('./pages/Chat').then((m) => ({ default: m.Chat })),
+  Bank: () => import('./pages/Bank').then((m) => ({ default: m.Bank })),
+  Subject: () => import('./pages/Subject').then((m) => ({ default: m.Subject })),
+  YearPaper: () => import('./pages/YearPaper').then((m) => ({ default: m.YearPaper })),
+  TopicPyqs: () => import('./pages/TopicPyqs').then((m) => ({ default: m.TopicPyqs })),
+  BankList: () => import('./pages/BankList').then((m) => ({ default: m.BankList })),
+  Daily: () => import('./pages/Daily').then((m) => ({ default: m.Daily })),
+  Duels: () => import('./pages/Duels').then((m) => ({ default: m.Duels })),
+  Leaderboard: () => import('./pages/Leaderboard').then((m) => ({ default: m.Leaderboard })),
+  Player: () => import('./pages/Player').then((m) => ({ default: m.Player })),
+  Ranks: () => import('./pages/Ranks').then((m) => ({ default: m.Ranks })),
+  Revision: () => import('./pages/Revision').then((m) => ({ default: m.Revision })),
+  Settings: () => import('./pages/Settings').then((m) => ({ default: m.Settings })),
+  TestResult: () => import('./pages/TestResult').then((m) => ({ default: m.TestResult })),
+  TestRun: () => import('./pages/TestRun').then((m) => ({ default: m.TestRun })),
+  Tests: () => import('./pages/Tests').then((m) => ({ default: m.Tests })),
+  Writer: () => import('./pages/Writer').then((m) => ({ default: m.Writer })),
+  Writing: () => import('./pages/Writing').then((m) => ({ default: m.Writing })),
+};
+const Account = lazy(pages.Account);
+const Analytics = lazy(pages.Analytics);
+const Chat = lazy(pages.Chat);
+const Bank = lazy(pages.Bank);
+const Subject = lazy(pages.Subject);
+const YearPaper = lazy(pages.YearPaper);
+const TopicPyqs = lazy(pages.TopicPyqs);
+const BankList = lazy(pages.BankList);
+const Daily = lazy(pages.Daily);
+const Duels = lazy(pages.Duels);
+const Leaderboard = lazy(pages.Leaderboard);
+const Player = lazy(pages.Player);
+const Ranks = lazy(pages.Ranks);
+const Revision = lazy(pages.Revision);
+const Settings = lazy(pages.Settings);
+const TestResult = lazy(pages.TestResult);
+const TestRun = lazy(pages.TestRun);
+const Tests = lazy(pages.Tests);
+const Writer = lazy(pages.Writer);
+const Writing = lazy(pages.Writing);
+
+function Preload() {
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500));
+    const id = idle(() => { for (const load of Object.values(pages)) load().catch(() => {}); });
+    return () => (window.cancelIdleCallback ?? window.clearTimeout)(id);
+  }, []);
+  return null;
+}
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -53,8 +86,9 @@ export function App() {
     <Router>
       <ScrollTop />
       <Theme />
+      <Preload />
       <Routes>
-        <Route path="/tests/run/:id" element={<ErrorBoundary><TestRun /></ErrorBoundary>} />
+        <Route path="/tests/run/:id" element={<ErrorBoundary><Suspense fallback={<div className="page-loading" />}><TestRun /></Suspense></ErrorBoundary>} />
         <Route element={<Shell />}>
           <Route index element={<Dashboard />} />
           <Route path="bank" element={<Bank />} />

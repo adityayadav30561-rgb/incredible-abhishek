@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { backendMode, explain, supabase } from './backend';
+import { backendMode, explain, getSupabase } from './backend';
 import { actions, getState } from './store';
 
 /*
@@ -74,8 +74,8 @@ interface AccountBackend {
 // Server: Supabase Auth with email codes, and the profiles table.
 
 const server: AccountBackend = {
-  start() {
-    const sb = supabase!;
+  async start() {
+    const sb = await getSupabase();
     const load = async (id: string, email: string) => {
       const { data, error } = await sb.from('profiles').select('id,name,state,role,state_changed_at,banned_until').eq('id', id).maybeSingle();
       if (error) { console.warn('profile', error); setStatus({ kind: 'needs-profile', id, email }); return; }
@@ -93,30 +93,30 @@ const server: AccountBackend = {
   },
   async sendCode(email) {
     const redirect = location.origin + location.pathname;
-    const { error } = await supabase!.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: redirect } });
+    const { error } = await (await getSupabase()).auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: redirect } });
     if (error) throw new Error(explain(error));
     return {};
   },
   async verify(email, code) {
-    const { error } = await supabase!.auth.verifyOtp({ email, token: code, type: 'email' });
+    const { error } = await (await getSupabase()).auth.verifyOtp({ email, token: code, type: 'email' });
     if (error) throw new Error(explain(error));
   },
   async createProfile(name, state) {
     if (status.kind !== 'needs-profile') return;
     const { id, email } = status;
-    const { data, error } = await supabase!.from('profiles').insert({ id, name: name.trim(), state }).select('id,name,state,role,state_changed_at,banned_until').single();
+    const { data, error } = await (await getSupabase()).from('profiles').insert({ id, name: name.trim(), state }).select('id,name,state,role,state_changed_at,banned_until').single();
     if (error) throw new Error(explain(error));
     setStatus({ kind: 'ready', account: fromRow(data as Row, email) });
   },
   async update(p) {
     const a = getAccount();
     if (!a) return;
-    const { data, error } = await supabase!.from('profiles').update(p).eq('id', a.id).select('id,name,state,role,state_changed_at,banned_until').single();
+    const { data, error } = await (await getSupabase()).from('profiles').update(p).eq('id', a.id).select('id,name,state,role,state_changed_at,banned_until').single();
     if (error) throw new Error(explain(error));
     setStatus({ kind: 'ready', account: fromRow(data as Row, a.email) });
   },
   async signOut() {
-    await supabase!.auth.signOut();
+    await (await getSupabase()).auth.signOut();
     setStatus({ kind: 'signed-out' });
   },
 };

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import logo from '../assets/logo.png';
 import { useStore, dueReviews, actions } from '../lib/store';
@@ -117,7 +117,7 @@ export function Shell() {
       </header>
 
       <main className="main">
-        <ErrorBoundary key={pathname}><Outlet /></ErrorBoundary>
+        <ErrorBoundary key={pathname}><Suspense fallback={<div className="page-loading" />}><Outlet /></Suspense></ErrorBoundary>
       </main>
 
       <nav className="tabbar">

@@ -1005,3 +1005,6 @@ a.list-row:hover { background: var(--surface-2); }
   .test-tabs { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
   .test-tabs button { padding: 7px 6px; }
 }
+
+/* Shown for the moment a page loads on first visit. */
+.page-loading { min-height: 60vh; }
