@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { chapterName, filterQuestions, formatOf, paramsToSet, qCode, questions, subjectById, pyqTag, pyqExams } from '../content/bank';
+import { chapterName, filterQuestions, formatOf, paramsToSet, qCode, questions, subjectById, pyqTag, pyqExams, mockPapers, fixedSectionals, testsOf, testLabel } from '../content/bank';
 import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Format } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
@@ -73,9 +73,10 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
     return [...m.entries()].sort((a, b) => b[0] - a[0]);
   }, [params.get('exam'), params.get('subject'), params.get('chapter'), params.get('year')]);
 
+  const setTests = [...mockPapers, ...fixedSectionals];
   const play = (id: string) => `/play?${set.query}&q=${id}`;
   const firstNew = set.questions.find((q) => statusOf(s, q.id) === 'new') ?? set.questions[0];
-  const testLink = `/tests?tab=custom&${new URLSearchParams([...params].filter(([k]) => ['exam', 'subject', 'chapter', 'year', 'format', 'difficulty', 'source'].includes(k))).toString()}`;
+  const testLink = `/tests?tab=custom&${new URLSearchParams([...params].filter(([k]) => ['exam', 'test', 'subject', 'chapter', 'year', 'format', 'difficulty', 'source'].includes(k))).toString()}`;
 
   return (
     <div className="page">
@@ -116,6 +117,15 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
               ))}
             </div>
           </div>
+          {setTests.length > 0 && (
+            <div className="f-sec">
+              <h4>In a set test</h4>
+              <select className="select-sm" style={{ width: '100%' }} value={params.get('test') ?? ''} onChange={(e) => setOne('test', e.target.value || undefined)} aria-label="Only the questions of one set test">
+                <option value="">Any question</option>
+                {setTests.map((p) => <option key={p.id} value={p.id}>{p.title} ({p.questions.length})</option>)}
+              </select>
+            </div>
+          )}
           <div className="f-sec">
             <h4>Source</h4>
             <div className="seg" style={{ display: 'flex' }}>
@@ -230,6 +240,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
                       {q.source === 'pyq' && <span className="tag pyq">{pyqTag(q)}</span>}
                       {formatOf(q) !== 'single' && <span className="tag fmt">{FORMAT_NAMES[formatOf(q)]}</span>}
                       {q.difficulty && <span className="tag diff"><Pips n={q.difficulty} /></span>}
+                      {testsOf.get(q.id)?.filter((p) => p.id !== f.test).map((p) => <span key={p.id} className="tag set" title={`In ${p.title}`}><Icon name="layers" size={12} />{testLabel(p)}</span>)}
                     </div>
                   </Link>
                   <div className="end">

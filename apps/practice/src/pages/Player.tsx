@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { byId, chapterName, dailyIds, formatOf, qCode, subjectById, pyqTag } from '../content/bank';
+import { byId, chapterName, dailyIds, formatOf, qCode, subjectById, pyqTag, testsOf, testLabel } from '../content/bank';
 import { FORMAT_NAMES } from '../content/taxonomy';
 import type { Question } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
@@ -131,6 +131,7 @@ export function Player() {
               <span className="tag">{subjectById.get(q.subject)?.short} · {chapterName(q.subject, q.chapter)}</span>
               {formatOf(q) !== 'single' && <span className="tag fmt">{FORMAT_NAMES[formatOf(q)]}</span>}
               {q.difficulty && <span className="tag diff"><Pips n={q.difficulty} /></span>}
+              {testsOf.get(q.id)?.map((p) => <span key={p.id} className="tag set" title={`In ${p.title}`}><Icon name="layers" size={12} />{testLabel(p)}</span>)}
             </div>
             <div className="tools">
               <button className={`icon-btn${noting ? ' on' : ''}`} onClick={() => setNoting((x) => !x)} aria-label="Note" title="Your note on this question"><Icon name="note" size={18} /></button>

@@ -124,6 +124,7 @@ function PaperCard({ p, label, highlight, onStart, timed }: { p: Paper; label: s
       <div className="row wrap" style={{ gap: 8 }}>
         <button className="btn btn-primary" onClick={() => onStart(p)}>Start {timed ? `· ${p.durationMin} min` : 'untimed'}</button>
         {p.video && <a className="btn btn-line" href={p.video} target="_blank" rel="noreferrer"><Icon name="play" size={15} />Discussion</a>}
+        {p.kind !== 'pyq' && <Link className="btn btn-ghost" to={`/bank/list?test=${p.id}`}><Icon name="list" size={15} />Questions</Link>}
       </div>
     </div>
   );
@@ -174,10 +175,16 @@ function FixedRow({ p, highlight, onStart }: { p: Paper; highlight: string | nul
       <span className="fs-n stencil num">{String(p.number ?? 0).padStart(2, '0')}</span>
       <div className="fs-main">
         <b>{p.title}</b>
-        <span className="mono num">{p.questions.length} Qs · {p.durationMin} min · {ch ? ch.name : 'all topics'}{p.sample ? ' · sample' : ''}</span>
+        <div className="chips">
+          <span className="tag num">{p.questions.length} Qs · {p.durationMin} min</span>
+          <span className="tag">{ch ? ch.name : 'All topics'}</span>
+          {best && <span className="tag ok num">Best {best.score} / {best.max}{n > 1 ? ` · ${n} attempts` : ''}</span>}
+          {!best && seen > 0 && <span className="tag fmt num">{seen} seen in practice</span>}
+          {p.sample && <span className="tag fmt">Sample</span>}
+        </div>
       </div>
-      <span className="fs-best mono num">{best ? `Best ${best.score}/${best.max} · ${n}×` : seen ? `${seen} seen` : ''}</span>
       <div className="fs-act">
+        <Link className="icon-btn plain" to={`/bank/list?test=${p.id}`} title="Its questions in the bank" aria-label={`The questions of ${p.title} in the question bank`}><Icon name="list" size={16} /></Link>
         {p.video && <a className="icon-btn plain" href={p.video} target="_blank" rel="noreferrer" title="Discussion video" aria-label={`Discussion video for ${p.title}`}><Icon name="play" size={16} /></a>}
         <button className="btn btn-primary btn-sm" onClick={() => onStart(p)}>{n ? 'Retake' : 'Start'}</button>
       </div>

@@ -891,3 +891,7 @@ a.list-row:hover { background: var(--surface-2); }
 .mission .m-foot .tag { padding: 2px 8px; border-radius: 4px; border: 1px solid var(--line); background: var(--sunk); color: var(--fg-2); font: 500 12px/1.4 var(--f-body); text-transform: none; letter-spacing: 0; }
 .mission .m-foot .tag.due { background: var(--brass-100); border-color: transparent; color: var(--brass-700); font-weight: 600; }
 .mission.hot .m-foot .tag { background: rgba(255,255,255,.12); border-color: transparent; color: #fff; }
+:is(.q-meta, .qhead .meta, .chips) .tag.set { background: var(--olive-100); border-color: transparent; color: var(--olive-700); font-weight: 600; }
+[data-theme='dark'] :is(.q-meta, .qhead .meta, .chips) .tag.set { background: color-mix(in srgb, var(--olive-300) 18%, transparent); color: var(--olive-300); }
+.fs-row { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.fs-main .chips { margin-top: 5px; }

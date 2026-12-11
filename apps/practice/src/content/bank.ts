@@ -63,6 +63,15 @@ export const papers = buildPapers();
 export const paperById = new Map(papers.map((p) => [p.id, p]));
 export const pyqPapers = papers.filter((p) => p.kind === 'pyq');
 export const mockPapers = papers.filter((p) => p.kind === 'mock').sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
+/** A set test's short name, for a chip: "Mock 1", "POL Sectional 2". */
+export const testLabel = (p: Paper) => (p.kind === 'mock' ? `Mock ${p.number ?? ''}`.trim() : `${subjectById.get(p.subject ?? '')?.short ?? ''} Sectional ${p.number ?? ''}`.trim());
+/** The full mocks and set sectionals each question appears in. Their questions all live in the bank. */
+export const testsOf = new Map<string, Paper[]>();
+for (const p of papers) if (p.kind !== 'pyq') for (const id of p.questions) testsOf.set(id, [...(testsOf.get(id) ?? []), p]);
+if (import.meta.env.DEV) for (const p of papers) {
+  const missing = p.questions.filter((id) => !byId.has(id));
+  if (missing.length) console.warn(`${p.id} lists questions that are not in the bank:`, missing);
+}
 export const fixedSectionals = papers.filter((p) => p.kind === 'sectional').sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
 
 /** The archive: every exam year from archiveFrom to archiveTo, with whatever is loaded for it. */
@@ -96,6 +105,8 @@ export const pyqExams = exams.filter((e) => questions.some((q) => q.source === '
 export type SetFilter = {
   /** Which exams' questions; PYQs are tagged with the exam they were asked in. */
   exam?: string[];
+  /** Only the questions of this mock or set sectional, in its order. */
+  test?: string;
   subject?: string[];
   chapter?: string[];
   year?: number[];
@@ -117,7 +128,9 @@ export function matchesSearch(q: Question, search: string) {
 }
 
 export function filterQuestions(f: SetFilter): Question[] {
-  return questions.filter(
+  const inTest = f.test ? paperById.get(f.test)?.questions ?? [] : null;
+  const pool = inTest ? inTest.map((id) => byId.get(id)).filter((q): q is Question => !!q) : questions;
+  return pool.filter(
     (q) =>
       (!f.exam?.length || f.exam.includes(q.exam)) &&
       (!f.subject?.length || f.subject.includes(q.subject)) &&
@@ -134,6 +147,7 @@ const LIST_KEYS = ['exam', 'subject', 'chapter', 'year', 'format', 'difficulty']
 
 export function setToParams(f: SetFilter): URLSearchParams {
   const p = new URLSearchParams();
+  if (f.test) p.set('test', f.test);
   if (f.source) p.set('source', f.source);
   if (f.search) p.set('search', f.search);
   for (const k of LIST_KEYS) {
@@ -147,6 +161,7 @@ export function paramsToSet(p: URLSearchParams): SetFilter {
   const list = (k: string) => p.get(k)?.split(',').filter(Boolean);
   return {
     exam: list('exam'),
+    test: p.get('test') ?? undefined,
     source: p.get('source') ?? undefined,
     search: p.get('search') ?? undefined,
     subject: list('subject'),
@@ -159,6 +174,7 @@ export function paramsToSet(p: URLSearchParams): SetFilter {
 
 export function setTitle(f: SetFilter): string {
   if (f.search) return `“${f.search}”`;
+  if (f.test) return paperById.get(f.test)?.title ?? 'Test';
   if (f.chapter?.length === 1 && f.subject?.length === 1) return chapterName(f.subject[0], f.chapter[0]);
   if (f.subject?.length === 1 && !f.chapter?.length) return subjectById.get(f.subject[0])?.name ?? f.subject[0];
   if (f.year?.length === 1 && !f.subject?.length) return `${examById.get(f.exam?.[0] ?? mainExam.id)?.name ?? ''} ${f.year[0]} PYQs`.trim();
