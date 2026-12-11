@@ -768,3 +768,23 @@ a.list-row:hover { background: var(--surface-2); }
 .view-switch a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 4px; font: 600 13px var(--f-body); color: var(--fg-2); white-space: nowrap; }
 .view-switch a:hover { color: var(--fg); }
 .view-switch a.on { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+/* ---------- Year paper: two ways in ---------- */
+.topic .t-n.t-code { font: 600 11px/1 var(--f-mono); letter-spacing: .05em; color: var(--fg-2); }
+.year-ways { display: grid; grid-template-columns: 1fr 1fr; margin: 18px 0 4px; }
+.year-ways .way { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 20px 22px; color: var(--fg); }
+.year-ways .way + .way { border-left: 1px solid var(--line); }
+.year-ways .way:hover { background: var(--surface-2); }
+.year-ways .way h3 { font: 600 17px/1.3 var(--f-body); text-transform: none; letter-spacing: 0; margin-bottom: 4px; }
+.year-ways .way p { font-size: 14px; color: var(--fg-2); }
+.year-ways .way > svg:first-child { color: var(--olive-500); }
+.year-ways .way > svg:last-child { color: var(--fg-3); }
+@media (max-width: 760px) { .year-ways { grid-template-columns: 1fr; } .year-ways .way + .way { border-left: 0; border-top: 1px solid var(--line); } }
+
+/* ---------- Question figures and the answer-key note ---------- */
+.q-fig { display: block; max-width: min(100%, 520px); height: auto; margin: 14px 0 4px; padding: 12px; border-radius: var(--r); background: #fff; border: 1px solid var(--line); }
+.key-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-2); font-size: 13px; color: var(--fg-3); }
+.key-note svg { flex: none; margin-top: 2px; }
+.key-note.doubt { color: var(--brass-700); }
+[data-theme='dark'] .key-note.doubt { color: var(--brass); }
+.year-subjects .sec-head { margin-bottom: 14px; }

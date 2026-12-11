@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { archive, examById, filterQuestions, papers, paramsToSet } from '../content/bank';
 import { FORMAT_NAMES, subjects } from '../content/taxonomy';
@@ -81,6 +81,9 @@ function Papers({ highlight }: { highlight: string | null }) {
     navigate(`/tests/run/${id}`);
   };
   const missing = archive.filter((a) => !a.questions.length).length;
+  useEffect(() => {
+    if (highlight) document.getElementById(`paper-${highlight}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [highlight]);
 
   return (
     <>
@@ -99,7 +102,7 @@ function Papers({ highlight }: { highlight: string | null }) {
           const best = mine.length ? mine.reduce((a, b) => (b.score > a.score ? b : a)) : null;
           const attempted = p.questions.filter((id) => statusOf(s, id) !== 'new').length;
           return (
-            <div key={p.id} className={`card paper${highlight === p.id ? ' brackets' : ''}`}>
+            <div key={p.id} id={`paper-${p.id}`} className={`card paper${highlight === p.id ? ' brackets' : ''}`}>
               <span className="code">{p.year ? `PYQ · ${exam.name}` : 'Mock paper'}</span>
               <h3>{p.title}</h3>
               <div className="specs">

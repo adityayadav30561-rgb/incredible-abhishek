@@ -10,6 +10,7 @@ export function Stem({ q }: { q: Question }) {
   return (
     <div>
       <p className="stem">{q.text}</p>
+      {q.image && <img className="q-fig" src={`${import.meta.env.BASE_URL}${q.image}`} alt="Figure for this question" />}
       {f === 'assertion' && q.statements && (
         <ol className="stmts ar">
           <li><b>Assertion (A)</b><span>{q.statements[0]}</span></li>
@@ -84,11 +85,19 @@ export function Options({ q, picked, reveal, struck = [], onPick, onStrike, note
 }
 
 export function Explanation({ q }: { q: Question }) {
-  if (!q.explanation) return null;
+  if (!q.explanation && !q.key) return null;
   return (
     <div className="explain">
       <h4>Explanation</h4>
-      <p>{q.explanation}</p>
+      {q.explanation && <p>{q.explanation}</p>}
+      {q.key === 'unofficial' && (
+        <p className={`key-note${q.disputed ? ' doubt' : ''}`}>
+          <Icon name={q.disputed ? 'alert' : 'info'} size={15} />
+          {q.disputed
+            ? 'This answer is open to doubt. UPSC has not published the official key for this paper yet; check it once they do.'
+            : 'UPSC has not published the official key for this paper yet. The answer shown is worked out by Ace Defence.'}
+        </p>
+      )}
     </div>
   );
 }

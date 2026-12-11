@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" width="440" height="226" font-family="sans-serif" font-size="15">
+<g fill="none" stroke="#222" stroke-width="1.5">
+<rect x="5" y="5" width="430" height="216"/>
+<line x1="115" y1="5" x2="115" y2="221"/>
+<line x1="225" y1="5" x2="225" y2="221"/>
+<line x1="335" y1="5" x2="335" y2="221"/>
+<line x1="5" y1="41" x2="435" y2="41"/>
+<line x1="5" y1="77" x2="435" y2="77"/>
+<line x1="5" y1="113" x2="435" y2="113"/>
+<line x1="5" y1="149" x2="435" y2="149"/>
+<line x1="5" y1="185" x2="435" y2="185"/>
+</g><g fill="#222" text-anchor="middle">
+<text x="60.0" y="28.0" font-weight="600">Routes</text>
+<text x="170.0" y="28.0" font-weight="600">P and Q</text>
+<text x="280.0" y="28.0" font-weight="600">Q and R</text>
+<text x="390.0" y="28.0" font-weight="600">R and S</text>
+<text x="60.0" y="64.0">1</text>
+<text x="170.0" y="64.0">2</text>
+<text x="280.0" y="64.0">1</text>
+<text x="390.0" y="64.0">2</text>
+<text x="60.0" y="100.0">2</text>
+<text x="170.0" y="100.0">3</text>
+<text x="280.0" y="100.0">1·5</text>
+<text x="390.0" y="100.0">2</text>
+<text x="60.0" y="136.0">3</text>
+<text x="170.0" y="136.0">4</text>
+<text x="280.0" y="136.0">2</text>
+<text x="390.0" y="136.0">2·5</text>
+<text x="60.0" y="172.0">4</text>
+<text x="170.0" y="172.0">—</text>
+<text x="280.0" y="172.0">2</text>
+<text x="390.0" y="172.0">3</text>
+<text x="60.0" y="208.0">5</text>
+<text x="170.0" y="208.0">—</text>
+<text x="280.0" y="208.0">—</text>
+<text x="390.0" y="208.0">3·5</text>
+</g></svg>

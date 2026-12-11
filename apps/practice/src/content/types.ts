@@ -30,6 +30,14 @@ export type Question = {
   /** Index into `options` of the correct answer, starting at 0. */
   answer: number;
   explanation?: string;
+  /** Question number in the printed paper (booklet series A). */
+  number?: number;
+  /** A figure, as a path under public/, e.g. q/2026-068.svg. */
+  image?: string;
+  /** 'unofficial': UPSC has not published its key yet; the answer is worked out by us. */
+  key?: 'unofficial';
+  /** The worked-out answer is open to doubt; check it when the official key is out. */
+  disputed?: boolean;
 };
 
 export type Marking = { correct: number; wrong: number };

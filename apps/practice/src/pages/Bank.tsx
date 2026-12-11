@@ -126,7 +126,7 @@ function Years({ s }: { s: State }) {
               <span className="y-meta">{a.questions.length} Qs · {t.done} done{b ? ` · best ${b.score}/${b.max}` : ''}</span>
               <StackBar correct={t.c} wrong={t.w} total={a.questions.length} />
               <div className="y-actions">
-                <Link className="btn btn-line btn-sm" to={`/bank/list?year=${a.year}&source=pyq`}>Questions</Link>
+                <Link className="btn btn-line btn-sm" to={`/bank/y/${a.year}`}>Subject-wise</Link>
                 {a.paper && <Link className="btn btn-primary btn-sm" to={`/tests?paper=${a.paper.id}`}>Full paper</Link>}
               </div>
             </div>

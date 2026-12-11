@@ -16,7 +16,8 @@ export const subjectById = new Map(subjects.map((s) => [s.id, s]));
 export const chapterName = (subject: string, chapter: string) =>
   subjectById.get(subject)?.chapters.find((c) => c.id === chapter)?.name ?? chapter;
 export const formatOf = (q: Question): Format => q.format ?? 'single';
-export const qCode = (q: Question) => `${subjectById.get(q.subject)?.code ?? 'Q'}·${q.id.replace(/^\D+/, '').replace(/^0+/, '') || q.id}`;
+export const qCode = (q: Question) =>
+  q.year && q.number ? `${q.year}·Q${q.number}` : `${subjectById.get(q.subject)?.code ?? 'Q'}·${q.id.replace(/^\D+/, '').replace(/^0+/, '') || q.id}`;
 
 /** Every year of PYQs becomes a paper, in bank order, plus mock papers from papers.json. */
 function buildPapers(): Paper[] {
@@ -26,7 +27,8 @@ function buildPapers(): Paper[] {
     const key = `${q.exam}-${q.year}`;
     pyq.set(key, [...(pyq.get(key) ?? []), q]);
   }
-  const fromPyq: Paper[] = [...pyq.entries()].map(([key, qs]) => {
+  const fromPyq: Paper[] = [...pyq.entries()].map(([key, unsorted]) => {
+    const qs = [...unsorted].sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
     const exam = examById.get(qs[0].exam)!;
     const minutes = Math.round((exam.paper.durationMin * qs.length) / exam.paper.questions);
     return {

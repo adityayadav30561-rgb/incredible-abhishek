@@ -12,6 +12,12 @@ export const exams: Exam[] = [
   },
 ];
 
+/** What we know about each year's paper: when it was held and where UPSC publishes it. */
+export const paperInfo: Record<number, { date: string; pdf: string; series: string }> = {
+  2025: { date: '3 August 2025', series: 'A', pdf: 'https://www.upsc.gov.in/uploads/2026/07/general-ability-and-intelligence-8.pdf' },
+  2026: { date: '19 July 2026', series: 'A', pdf: 'https://www.upsc.gov.in/uploads/2026/07/QP-CAPF-Exam-2026-GENERAL-ABILITY-AND-INTELLIGENCE-200726.pdf' },
+};
+
 /**
  * The six sections of the CAPF AC Paper 1 syllabus. Subjects are grouped under them on the bank page.
  */

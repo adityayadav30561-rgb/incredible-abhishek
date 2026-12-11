@@ -5,6 +5,7 @@ import { useStore } from './lib/store';
 import { Analytics } from './pages/Analytics';
 import { Bank } from './pages/Bank';
 import { Subject } from './pages/Subject';
+import { YearPaper } from './pages/YearPaper';
 import { BankList } from './pages/BankList';
 import { Daily } from './pages/Daily';
 import { Dashboard } from './pages/Dashboard';
@@ -54,6 +55,7 @@ export function App() {
           <Route index element={<Dashboard />} />
           <Route path="bank" element={<Bank />} />
           <Route path="bank/s/:id" element={<Subject />} />
+          <Route path="bank/y/:year" element={<YearPaper />} />
           <Route path="bank/list" element={<BankList />} />
           <Route path="bookmarks" element={<BankList bookmarks />} />
           <Route path="play" element={<Player />} />
