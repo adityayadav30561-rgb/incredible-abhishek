@@ -201,9 +201,14 @@ export function useRoom(room: string | null, onNew?: (m: Message) => void) {
         return [...list, m].sort((a, b) => a.createdAt - b.createdAt);
       });
     };
+    // After a dropped connection (a phone put to sleep, a train tunnel), the newest page is read
+    // again so messages sent in the gap are not missing.
+    let connected = false;
+    const resync = () => chat!.history(room).then((list) => list.forEach(upsert)).catch(() => {});
     const unsub = chat.subscribe(room, upsert, (l) => {
       if (!alive) return;
       setLive(l);
+      if (l === 'live') { if (connected) resync(); connected = true; }
     });
     chat.history(room).then((list) => {
       if (!alive) return;
