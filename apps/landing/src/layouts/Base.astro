@@ -10,7 +10,7 @@ interface Props {
   /** The picture link previews show (WhatsApp, Telegram, X). Defaults to the site card. */
   image?: string;
 }
-const { title, description = site.description, image = '/og.png' } = Astro.props;
+const { title, description = site.description, image = '/og.jpg' } = Astro.props;
 const ogImage = new URL(image, Astro.site);
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);

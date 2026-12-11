@@ -11,7 +11,7 @@ export function getStaticPaths() {
 
 const { course } = Astro.props as { course: Course };
 const cover = coverFor(course.slug);
-const ogCover = cover ? await getImage({ src: cover, width: 1200, format: 'jpg', quality: 82 }) : null;
+const ogCover = cover ? await getImage({ src: cover, width: 1200, format: 'jpg', quality: 72 }) : null;
 const other = courses.find((c) => c.slug !== course.slug);
 const otherCover = other ? coverFor(other.slug) : undefined;
 ---
