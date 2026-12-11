@@ -871,14 +871,23 @@ a.list-row:hover { background: var(--surface-2); }
 /* ---------- Tags as quiet chips: question rows, player, exam hall ---------- */
 .q-meta { gap: 6px !important; margin-top: 8px !important; }
 .qhead .meta { gap: 6px 8px; }
-:is(.q-meta, .qhead .meta) .tag { padding: 2px 8px; min-height: 22px; border-radius: 4px; border: 1px solid var(--line); background: var(--sunk); color: var(--fg-2); font: 500 12px/1.2 var(--f-body); letter-spacing: 0; text-transform: none; }
-:is(.q-meta, .qhead .meta) .tag.pyq { background: var(--blue-100); border-color: transparent; color: var(--blue); font-weight: 600; }
-:is(.q-meta, .qhead .meta) .tag.fmt { background: transparent; }
-:is(.q-meta, .qhead .meta) .tag.diff { background: transparent; padding: 2px 6px; }
-:is(.q-meta, .qhead .meta) .tag.diff .pips { vertical-align: 0; }
-[data-theme='dark'] :is(.q-meta, .qhead .meta) .tag.pyq { color: #9db4f0; }
+:is(.q-meta, .qhead .meta, .chips) .tag { padding: 2px 8px; min-height: 22px; border-radius: 4px; border: 1px solid var(--line); background: var(--sunk); color: var(--fg-2); font: 500 12px/1.2 var(--f-body); letter-spacing: 0; text-transform: none; }
+:is(.q-meta, .qhead .meta, .chips) .tag.pyq { background: var(--blue-100); border-color: transparent; color: var(--blue); font-weight: 600; }
+:is(.q-meta, .qhead .meta, .chips) .tag.fmt { background: transparent; }
+:is(.q-meta, .qhead .meta, .chips) .tag.diff { background: transparent; padding: 2px 6px; }
+:is(.q-meta, .qhead .meta, .chips) .tag.diff .pips { vertical-align: 0; }
+[data-theme='dark'] :is(.q-meta, .qhead .meta, .chips) .tag.pyq { color: #9db4f0; }
 .qhead .meta .code { margin-right: 4px; }
 .q-row .qn { font-size: 11px; letter-spacing: .02em; }
-:is(.q-meta, .qhead .meta) .tag.miss { background: color-mix(in srgb, var(--red) 12%, transparent); border-color: transparent; color: var(--red); font-weight: 600; }
+:is(.q-meta, .qhead .meta, .chips) .tag.miss { background: color-mix(in srgb, var(--red) 12%, transparent); border-color: transparent; color: var(--red); font-weight: 600; }
 .conf-k { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--fg); }
 .conf-k .tag { padding: 1px 7px; border-radius: 4px; border: 1px solid var(--line); font: 500 11.5px/1.4 var(--f-body); color: var(--fg-2); text-transform: none; letter-spacing: 0; }
+
+/* ---------- Dashboard: chips in place of caps text ---------- */
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.chips .tag.ok { background: color-mix(in srgb, var(--green) 14%, transparent); border-color: transparent; color: var(--green); font-weight: 600; }
+.weak .chips { grid-column: 1; margin-top: 4px; }
+.mission .m-foot { font: inherit; text-transform: none; letter-spacing: 0; }
+.mission .m-foot .tag { padding: 2px 8px; border-radius: 4px; border: 1px solid var(--line); background: var(--sunk); color: var(--fg-2); font: 500 12px/1.4 var(--f-body); text-transform: none; letter-spacing: 0; }
+.mission .m-foot .tag.due { background: var(--brass-100); border-color: transparent; color: var(--brass-700); font-weight: 600; }
+.mission.hot .m-foot .tag { background: rgba(255,255,255,.12); border-color: transparent; color: #fff; }

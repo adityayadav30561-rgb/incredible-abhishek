@@ -101,7 +101,7 @@ export function Dashboard() {
           <div>
             <span className="b-label">Streak</span>
             <div className="b-big"><span className="stencil">{streak(s.days)}</span><small>{streak(s.days) === 1 ? 'day' : 'days'}</small></div>
-            <p className="mono" style={{ color: 'rgba(255,255,255,.55)', marginTop: 4 }}>Best: {bestStreak(s.days)} · Answer one question a day to keep it</p>
+            <p style={{ color: 'rgba(255,255,255,.6)', marginTop: 4, fontSize: 13 }}>Best {bestStreak(s.days)}. Answer one question a day to keep it going.</p>
           </div>
         </div>
       </section>
@@ -113,7 +113,7 @@ export function Dashboard() {
             <h3>{st.attempted ? 'Continue practising' : 'Start practising'}</h3>
             <p style={{ marginTop: 6 }}>{st.nextQ ? `${subjectById.get(st.nextQ.subject)?.short} · ${chapterName(st.nextQ.subject, st.nextQ.chapter)}` : 'Every question attempted. Revise from the bank.'}</p>
           </div>
-          <div className="m-foot"><span>{st.attempted} / {questions.length} done</span><Icon name="arrowRight" size={18} /></div>
+          <div className="m-foot"><span className="tag num">{st.attempted} of {questions.length} done</span><Icon name="arrowRight" size={18} /></div>
         </Link>
         <Link to="/daily" className="card mission">
           <div className="m-top"><span className="m-ico"><Icon name="calendar" /></span>{daily?.done && <span className="bub correct"><Icon name="check" size={13} /></span>}</div>
@@ -121,7 +121,7 @@ export function Dashboard() {
             <h3>Daily challenge</h3>
             <p style={{ marginTop: 6 }}>{daily?.done ? 'Done for today. A new set arrives at midnight.' : `Ten questions, the same for everyone today.`}</p>
           </div>
-          <div className="m-foot"><span>{dDone} / {dIds.length} answered</span><Icon name="arrowRight" size={18} /></div>
+          <div className="m-foot"><span className="tag num">{dDone} of {dIds.length} answered</span><Icon name="arrowRight" size={18} /></div>
         </Link>
         <Link to="/revision" className="card mission">
           <div className="m-top"><span className="m-ico"><Icon name="repeat" /></span></div>
@@ -129,7 +129,7 @@ export function Dashboard() {
             <h3>Revision</h3>
             <p style={{ marginTop: 6 }}>{due ? 'Questions you got wrong, back at the right interval.' : 'Nothing due. Wrong answers come back here on schedule.'}</p>
           </div>
-          <div className="m-foot"><span>{due} due today</span><Icon name="arrowRight" size={18} /></div>
+          <div className="m-foot"><span className={`tag num${due ? ' due' : ''}`}>{due} due today</span><Icon name="arrowRight" size={18} /></div>
         </Link>
       </div>
 
@@ -141,7 +141,7 @@ export function Dashboard() {
               <div key={x.id} className="list-row">
                 <div>
                   <h4>{x.title}</h4>
-                  <span className="code">Started {day(x.startedAt)} · {Object.keys(x.answers).length} of {x.questionIds.length} answered</span>
+                  <div className="chips"><span className="tag fmt">Started {day(x.startedAt)}</span><span className="tag num">{Object.keys(x.answers).length} of {x.questionIds.length} answered</span></div>
                 </div>
                 <Link className="btn btn-primary btn-sm" to={`/tests/run/${x.id}`}>Resume</Link>
               </div>
@@ -192,7 +192,7 @@ export function Dashboard() {
               {st.weak.map((w) => (
                 <Link key={`${w.sub}/${w.chap}`} to={`/bank/list?subject=${w.sub}&chapter=${w.chap}`} className="weak" style={{ display: 'grid' }}>
                   <span>{chapterName(w.sub, w.chap)}</span>
-                  <span className="mono">{subjectById.get(w.sub)?.short} · {w.c}/{w.n} right</span>
+                  <div className="chips"><span className="tag">{subjectById.get(w.sub)?.short}</span><span className="tag fmt num">{w.c} of {w.n} right</span></div>
                   <b className="num">{pct(w.c, w.n)}%</b>
                 </Link>
               ))}
@@ -211,7 +211,12 @@ export function Dashboard() {
                 <Link key={x.id} to={`/tests/result/${x.id}`} className="list-row">
                   <div>
                     <h4>{x.title}</h4>
-                    <span className="code">{day(x.submittedAt!)} · {sc.correct} right · {sc.wrong} wrong · {sc.skipped} skipped</span>
+                    <div className="chips">
+                      <span className="tag fmt">{day(x.submittedAt!)}</span>
+                      <span className="tag ok num">{sc.correct} right</span>
+                      {sc.wrong > 0 && <span className="tag miss num">{sc.wrong} wrong</span>}
+                      {sc.skipped > 0 && <span className="tag num">{sc.skipped} blank</span>}
+                    </div>
                   </div>
                   <span className="stencil" style={{ fontSize: 28 }}>{sc.score}<span className="muted" style={{ fontSize: 16 }}> / {sc.max}</span></span>
                 </Link>
