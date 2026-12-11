@@ -16,7 +16,9 @@
   --line-2: rgba(18, 26, 46, 0.2);
   --fg: var(--text);
   --fg-2: var(--text-2);
-  --fg-3: var(--text-3);
+  /* Darker than the brand token so small secondary text reads at 4.5:1 on paper and sunk backgrounds. */
+  --fg-3: #62677a;
+  --brass-700: #7a5c17;
   --accent: var(--ink-900);
   --accent-fg: #fff;
   --heat-0: #e6e1d1;
@@ -458,8 +460,10 @@ a.list-row:hover { background: var(--surface-2); }
 .opt.struck .txt { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--fg-3); }
 .opt.struck .key { opacity: .5; }
 .opt.locked { cursor: default; }
-.opt .strike { width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--r-sm); color: var(--fg-3); }
-.opt .strike:hover { background: var(--sunk); color: var(--fg); }
+.opt-wrap { position: relative; }
+.opt .strike-space { width: 30px; }
+.opt-wrap > .strike { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; display: grid; place-items: center; border: 0; background: none; border-radius: var(--r-sm); color: var(--fg-3); }
+.opt-wrap > .strike:hover { background: var(--sunk); color: var(--fg); }
 .opt .end-note { font: 500 12.5px var(--f-body); color: var(--fg-2); }
 
 .confbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line-2); }
@@ -619,6 +623,8 @@ a.list-row:hover { background: var(--surface-2); }
 .rank-tile.now { border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass), var(--shadow-2); }
 .rank-tile b { font: 700 17px/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; margin-top: 6px; }
 .rank-tile .mono { color: var(--fg-3); }
+/* A rank not reached yet: the insignia fades, the text stays readable. */
+.rank-tile.locked b { color: var(--fg-2); }
 .rank-tile .gz { font: 600 11.5px var(--f-body); color: var(--brass-700); }
 [data-theme='dark'] .rank-tile .gz { color: var(--brass); }
 .medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }

@@ -60,7 +60,7 @@ export function Pips({ n }: { n?: number }) {
   if (!n) return null;
   const star = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
   return (
-    <span className="pips" title={['', 'Easy', 'Moderate', 'Hard'][n]} aria-label={`Difficulty: ${['', 'easy', 'moderate', 'hard'][n]}`}>
+    <span className="pips" role="img" title={['', 'Easy', 'Moderate', 'Hard'][n]} aria-label={`Difficulty: ${['', 'easy', 'moderate', 'hard'][n]}`}>
       {[1, 2, 3].map((i) => (
         <svg key={i} viewBox="0 0 24 24" className={i <= n ? 'on' : 'off'}><path d={star} fill="currentColor" /></svg>
       ))}

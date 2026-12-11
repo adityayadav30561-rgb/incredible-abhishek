@@ -24,7 +24,7 @@ export function Ranks() {
         <div style={{ minWidth: 0 }}>
           <div className="chips on-dark" style={{ marginTop: 0 }}><span className="tag num">Rank {cur.n} of {RANKS.length}</span>{cur.gazetted && <span className="tag due">Gazetted</span>}</div>
           <h2>{cur.name}</h2>
-          <div className="xp-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct * 100)}><i style={{ width: `${pct * 100}%` }} /></div>
+          <div className="xp-track" role="progressbar" aria-label={next ? `Progress to ${next.name}` : 'Top rank reached'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct * 100)}><i style={{ width: `${pct * 100}%` }} /></div>
           <div className="row between wrap" style={{ marginTop: 8 }}>
             <span className="mono">{fmt(s.xp)} XP</span>
             <span className="mono">{next ? `${fmt(next.xp - s.xp)} XP to ${next.name}` : 'The summit'}</span>
@@ -44,7 +44,7 @@ export function Ranks() {
         {RANKS.map((r) => {
           const reached = s.xp >= r.xp;
           return (
-            <div key={r.id} className={`card rank-tile${r.id === cur.id ? ' now' : ''}`} style={reached ? undefined : { opacity: 0.75 }}>
+            <div key={r.id} className={`card rank-tile${r.id === cur.id ? ' now' : ''}${reached ? '' : ' locked'}`}>
               <Insignia rank={r.id} size={54} dim={!reached} />
               <b>{r.name}</b>
               <span className="mono">{r.xp ? `${fmt(r.xp)} XP` : 'Start'}</span>

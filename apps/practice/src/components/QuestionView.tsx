@@ -63,20 +63,24 @@ export function Options({ q, picked, reveal, struck = [], onPick, onStrike, note
         else if (!reveal && i === picked) cls += ' picked';
         if (struck.includes(i) && !reveal) cls += ' struck';
         if (!onPick || reveal) cls += ' locked';
+        // The strike-out button sits beside the option, not inside it: a radio cannot hold a button.
         return (
-          <div key={i} className={cls} role="radio" aria-checked={i === picked} tabIndex={onPick && !reveal ? 0 : -1}
-            onClick={() => onPick && !reveal && onPick(i)}
-            onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && onPick && !reveal) { e.preventDefault(); onPick(i); } }}>
-            <span className="key">{KEYS[i]}</span>
-            <span className="txt">{o}</span>
-            {reveal ? (
-              <span className="end-note">{i === q.answer ? 'Answer' : i === picked ? 'Yours' : notes?.[i] ?? ''}</span>
-            ) : onStrike ? (
+          <div key={i} className="opt-wrap">
+            <div className={cls} role="radio" aria-checked={i === picked} aria-disabled={!onPick || reveal || undefined} tabIndex={onPick && !reveal ? 0 : -1}
+              onClick={() => onPick && !reveal && onPick(i)}
+              onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && onPick && !reveal) { e.preventDefault(); onPick(i); } }}>
+              <span className="key">{KEYS[i]}</span>
+              <span className="txt">{o}</span>
+              {reveal
+                ? <span className="end-note">{i === q.answer ? 'Answer' : i === picked ? 'Yours' : notes?.[i] ?? ''}</span>
+                : <span className={onStrike ? 'strike-space' : undefined} />}
+            </div>
+            {!reveal && onStrike && (
               <button className="strike" title={struck.includes(i) ? 'Bring back' : 'Strike out'} aria-label={`${struck.includes(i) ? 'Restore' : 'Strike out'} option ${KEYS[i]}`}
-                onClick={(e) => { e.stopPropagation(); onStrike(i); }}>
+                onClick={() => onStrike(i)}>
                 <Icon name={struck.includes(i) ? 'repeat' : 'slash'} size={16} />
               </button>
-            ) : <span />}
+            )}
           </div>
         );
       })}

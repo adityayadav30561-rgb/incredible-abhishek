@@ -113,6 +113,7 @@ export function Player() {
 
   return (
     <div className="page">
+      <h1 className="sr">{set.title}, question {index + 1} of {set.questions.length}</h1>
       <div className="player">
         <div className="player-top">
           <div className="crumbs">
