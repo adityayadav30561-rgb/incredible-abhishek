@@ -125,11 +125,12 @@ export function Player() {
         <article className="card qcard">
           <div className="qhead">
             <div className="meta">
-              <span className="code">{qCode(q)}</span>
+              {q.source === 'pyq'
+                ? <span className="tag pyq">{pyqTag(q)}{q.number ? ` · Q${q.number}` : ''}</span>
+                : <span className="code">{qCode(q)}</span>}
               <span className="tag">{subjectById.get(q.subject)?.short} · {chapterName(q.subject, q.chapter)}</span>
-              {q.source === 'pyq' && <span className="tag pyq">{pyqTag(q)}</span>}
-              {formatOf(q) !== 'single' && <span className="tag">{FORMAT_NAMES[formatOf(q)]}</span>}
-              <Pips n={q.difficulty} />
+              {formatOf(q) !== 'single' && <span className="tag fmt">{FORMAT_NAMES[formatOf(q)]}</span>}
+              {q.difficulty && <span className="tag diff"><Pips n={q.difficulty} /></span>}
             </div>
             <div className="tools">
               <button className={`icon-btn${noting ? ' on' : ''}`} onClick={() => setNoting((x) => !x)} aria-label="Note" title="Your note on this question"><Icon name="note" size={18} /></button>

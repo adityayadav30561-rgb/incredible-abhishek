@@ -219,10 +219,11 @@ export function TestRun() {
           <div className="card qcard">
             <div className="qhead">
               <div className="meta">
-                <span className="code">{qCode(q)}</span>
-                <span className="tag">{sub?.short}</span>
-                {q.source === 'pyq' && <span className="tag pyq">{pyqTag(q)}</span>}
-                {q.difficulty && <Pips n={q.difficulty} />}
+                {q.source === 'pyq'
+                  ? <span className="tag pyq">{pyqTag(q)}{q.number ? ` · Q${q.number}` : ''}</span>
+                  : <span className="code">{qCode(q)}</span>}
+                <span className="tag">{sub?.name}</span>
+                {q.difficulty && <span className="tag diff"><Pips n={q.difficulty} /></span>}
               </div>
               <div className="tools">
                 <button className={`icon-btn${t.review[q.id] ? ' on' : ''}`} title="Mark for review (M)" aria-pressed={!!t.review[q.id]} onClick={toggleReview}><Icon name="flag" size={17} /></button>
