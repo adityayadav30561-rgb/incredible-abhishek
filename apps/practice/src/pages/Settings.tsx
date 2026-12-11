@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon';
 import { useAccount } from '../lib/account';
 import { STATES } from '../lib/format';
 import { fmt } from '../lib/ranks';
-import { actions, DEFAULT_EXAM_DATE, useStore } from '../lib/store';
+import { actions, DEFAULT_EXAM_DATE, today, useStore } from '../lib/store';
 import { toast } from '../lib/toast';
 
 export function Settings() {
@@ -19,7 +19,7 @@ export function Settings() {
     const blob = new Blob([actions.exportData()], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `capf-practice-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `capf-practice-backup-${today()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast('Backup downloaded');

@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { actions } from '../lib/store';
+import { actions, today } from '../lib/store';
 
 /**
  * If a page fails, show a way out instead of a blank screen. Progress is untouched, and the
@@ -21,7 +21,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
     const blob = new Blob([actions.exportData()], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `capf-practice-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `capf-practice-backup-${today()}.json`;
     a.click();
   };
 

@@ -67,7 +67,8 @@ export function Player() {
   const check = () => {
     if (!q || picked === null || revealed) return;
     const ms = Date.now() - shownAt.current;
-    const xp = dailyLive ? actions.answerDaily(dailyDate!, q.id, picked, ms) : actions.answer(q.id, picked, { ms, conf: conf ?? undefined, via: dailyDate ? 'practice' : set.via });
+    // Checked fresh: a set opened before midnight is yesterday's by now, and counts as practice.
+    const xp = dailyDate === today() ? actions.answerDaily(dailyDate!, q.id, picked, ms) : actions.answer(q.id, picked, { ms, conf: conf ?? undefined, via: dailyDate ? 'practice' : set.via });
     setFresh({ xp });
   };
 
