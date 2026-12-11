@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { archive, examById, filterQuestions, papers, paramsToSet } from '../content/bank';
 import { FORMAT_NAMES, subjects } from '../content/taxonomy';
-import type { Difficulty, Format, Marking, Paper } from '../content/types';
+import type { Difficulty, Format, Marking, Paper, Question, Subject } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
 import { SampleNotice } from '../components/SampleNotice';
 import { day, duration, plural } from '../lib/format';
@@ -127,37 +127,64 @@ function Papers({ highlight }: { highlight: string | null }) {
   );
 }
 
+type Kind = '' | 'pyq' | 'practice';
+const KINDS: [Kind, string][] = [['', 'All'], ['pyq', 'PYQs'], ['practice', 'Practice MCQs']];
+
+/** The sizes offered for a pool of n questions: 10, 25 and 50, cut to what the pool holds, never twice the same. */
+const sizesFor = (n: number) => [...new Set([10, 25, 50].map((k) => Math.min(k, n)))].filter((k) => k > 0);
+
 function Sectional() {
   const s = useStore();
   const navigate = useNavigate();
-  const start = (subject: string, n: number) => {
-    const pool = filterQuestions({ subject: [subject] });
+  const start = (title: string, pool: Question[], n: number) => {
     const fresh = pool.filter((q) => statusOf(s, q.id) === 'new');
     const picked = [...shuffle(fresh), ...shuffle(pool.filter((q) => statusOf(s, q.id) !== 'new'))].slice(0, n);
-    const sub = subjects.find((x) => x.id === subject)!;
-    const id = actions.startTest({ kind: 'sectional', title: `${sub.name} sectional`, questionIds: picked.map((q) => q.id), durationSec: Math.max(1, Math.round(picked.length * PER_Q)) * 60, marking: exam.paper.marking });
+    const id = actions.startTest({ kind: 'sectional', title, questionIds: picked.map((q) => q.id), durationSec: Math.max(1, Math.round(picked.length * PER_Q)) * 60, marking: exam.paper.marking });
     navigate(`/tests/run/${id}`);
   };
   return (
     <>
-      <p className="dim" style={{ marginBottom: 16 }}>One subject at exam pace (about a minute a question). Questions you haven't attempted come first.</p>
+      <p className="dim" style={{ marginBottom: 16 }}>One subject at exam pace, about a minute a question. Take one topic or all of its topics mixed, and choose PYQs, practice MCQs or both. Questions you haven't attempted come first.</p>
       <div className="paper-grid">
-        {subjects.map((sub) => {
-          const n = filterQuestions({ subject: [sub.id] }).length;
-          return (
-            <div key={sub.id} className="card paper">
-              <span className="code">{sub.code} · {n} questions in the bank</span>
-              <h3>{sub.name}</h3>
-              <div className="row wrap" style={{ gap: 8 }}>
-                {[10, 25, 50].map((k) => (
-                  <button key={k} className="btn btn-line btn-sm" disabled={n === 0} onClick={() => start(sub.id, k)}>{Math.min(k, n) || k} Qs · {Math.max(1, Math.round(Math.min(k, n || k) * PER_Q))} min</button>
-                ))}
-              </div>
-            </div>
-          );
-        })}
+        {subjects.map((sub) => <SectionalCard key={sub.id} sub={sub} onStart={start} />)}
       </div>
     </>
+  );
+}
+
+function SectionalCard({ sub, onStart }: { sub: Subject; onStart: (title: string, pool: Question[], n: number) => void }) {
+  const [topic, setTopic] = useState('');
+  const [kind, setKind] = useState<Kind>('');
+  const all = useMemo(() => filterQuestions({ subject: [sub.id] }), [sub.id]);
+  const ofKind = (qs: Question[], k: Kind) => (k === 'pyq' ? qs.filter((q) => q.source === 'pyq') : k === 'practice' ? qs.filter((q) => q.source !== 'pyq') : qs);
+  const pool = ofKind(topic ? all.filter((q) => q.chapter === topic) : all, kind);
+  const ch = sub.chapters.find((c) => c.id === topic);
+  const title = `${ch ? ch.name : sub.name}${kind === 'pyq' ? ' PYQ' : ''} sectional`;
+  return (
+    <div className="card paper sect">
+      <span className="code">{sub.code} · {all.length} questions in the bank</span>
+      <h3>{sub.name}</h3>
+      <label className="sect-field">
+        <span>Topics</span>
+        <select className="select-sm" value={topic} onChange={(e) => setTopic(e.target.value)} disabled={!all.length}>
+          <option value="">All topics, mixed ({ofKind(all, kind).length})</option>
+          {sub.chapters.map((c) => {
+            const n = ofKind(all.filter((q) => q.chapter === c.id), kind).length;
+            return <option key={c.id} value={c.id} disabled={!n}>{c.name} ({n})</option>;
+          })}
+        </select>
+      </label>
+      <div className="seg seg-sm" role="group" aria-label="Kind of question">
+        {KINDS.map(([k, label]) => (
+          <button key={k} className={kind === k ? 'on' : ''} aria-pressed={kind === k} onClick={() => setKind(k)} disabled={!ofKind(topic ? all.filter((q) => q.chapter === topic) : all, k).length}>{label}</button>
+        ))}
+      </div>
+      <div className="row wrap" style={{ gap: 8 }}>
+        {pool.length ? sizesFor(pool.length).map((k) => (
+          <button key={k} className="btn btn-line btn-sm" onClick={() => onStart(title, pool, k)}>{k === pool.length && k < 50 ? `All ${k}` : k} Qs · {Math.max(1, Math.round(k * PER_Q))} min</button>
+        )) : <span className="dim" style={{ fontSize: 13 }}>No questions here yet.</span>}
+      </div>
+    </div>
   );
 }
 
