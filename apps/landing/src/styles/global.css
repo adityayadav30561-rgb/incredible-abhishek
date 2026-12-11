@@ -1,8 +1,6 @@
 @import '@fontsource-variable/big-shoulders-display';
 @import '@fontsource-variable/big-shoulders-stencil-display';
 @import '@fontsource-variable/ibm-plex-sans';
-@import '@fontsource/ibm-plex-mono/400';
-@import '@fontsource/ibm-plex-mono/500';
 @import '../../../../packages/brand/tokens.css';
 
 :root {
@@ -26,7 +24,6 @@
 
   --display: var(--f-display);
   --body: var(--f-body);
-  --mono-f: var(--f-mono);
 
   --radius: 6px;
   --radius-lg: 10px;
@@ -88,11 +85,7 @@ p { margin: 0; text-wrap: pretty; }
 .head .lead { max-width: 32em; }
 
 /* A numbered section marker: "01 / The exam". Mono, small, sits above the heading. */
-.idx { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; font: 500 12.5px var(--mono-f); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-.idx::after { content: ''; width: 48px; height: 1px; background: currentColor; opacity: 0.5; }
-.on-dark .idx, .idx.light { color: rgba(255, 255, 255, 0.5); }
 
-.mono { font-family: var(--mono-f); }
 
 /* Buttons */
 .btn {
