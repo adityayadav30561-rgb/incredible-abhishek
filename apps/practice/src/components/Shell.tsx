@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import logo from '../assets/logo.png';
 import { useStore, dueReviews, actions } from '../lib/store';
+import { useAccount } from '../lib/account';
 import { fmt, rankProgress } from '../lib/ranks';
 import { useToast } from '../lib/toast';
 import { Icon, type IconName } from './Icon';
@@ -22,6 +23,7 @@ export function Shell() {
   const { cur, next, pct } = rankProgress(s.xp);
   const due = dueReviews(s).length;
   const dark = s.profile.theme === 'dark';
+  const acc = useAccount();
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -47,6 +49,9 @@ export function Shell() {
     { label: 'Progress', items: [
       { to: '/analytics', label: 'Analytics', icon: 'chart' },
       { to: '/ranks', label: 'Ranks & medals', icon: 'medal' },
+    ] },
+    { label: 'Community', items: [
+      { to: '/chat', label: 'Chat', icon: 'chat' },
       { to: '/leaderboard', label: 'Leaderboard', icon: 'trophy', soon: true },
       { to: '/duels', label: 'Duels', icon: 'swords' },
     ] },
@@ -90,6 +95,7 @@ export function Shell() {
             <a href={LANDING}>← Main site</a>
             <span className="row" style={{ gap: 14 }}>
               <button onClick={() => actions.setProfile({ theme: dark ? 'light' : 'dark' })} aria-label={dark ? 'Light theme' : 'Dark theme'}><Icon name={dark ? 'sun' : 'moon'} size={16} /></button>
+              {acc.kind !== 'off' && <NavLink to="/account" aria-label={acc.kind === 'ready' ? `Account: ${acc.account.name}` : 'Sign in'} title={acc.kind === 'ready' ? acc.account.name : 'Sign in'}><Icon name="user" size={16} /></NavLink>}
               <NavLink to="/settings" aria-label="Settings"><Icon name="gear" size={16} /></NavLink>
             </span>
           </div>

@@ -34,7 +34,47 @@ On its own subdomain it is a single-page app, so the host must send every path t
   or play two players on one phone.
 - **Settings**: name, state, exam date, daily target, dark theme, backup and restore, reset.
 - **Works offline** once opened (service worker, `public/sw.js`) and can be installed to the home screen.
+- **Accounts** (`/account`): sign in with a six-digit code sent by email, then a name and a state.
+  The state decides the student's regional chat room and can change once every 30 days.
+- **Chat** (`/chat`): a global room for everyone and one room per state, live. Replies, delete your own
+  message, report (spam, abusive, off-topic), block someone on your device. Mentors and admins can
+  delete any message. Limits: 500 characters, one message every 3 seconds, 15 a minute.
 - Leaderboard has its page; it goes live with accounts.
+
+## Accounts and chat: connecting the server
+
+Accounts and chat run on a [Supabase](https://supabase.com) project. The free plan is enough to start.
+
+1. Create a project. In **SQL Editor**, run `supabase/migrations/0001_accounts_and_chat.sql` once.
+   It creates the tables and every rule: who can read a state room, the 30-day state lock, message
+   limits, reports and bans. The rules are in the database, so they hold even against a modified app.
+2. **Authentication → Providers → Email**: keep it on. **Authentication → Email Templates → Magic Link**:
+   put `{{ .Token }}` in the message, so the email carries the six-digit code the app asks for.
+   **Authentication → URL Configuration**: add the site's address (for example
+   `https://practice.incredibleabhishek.com`) to the redirect URLs.
+3. For real email volume, set a custom SMTP sender under **Project Settings → Authentication**;
+   Supabase's built-in sender is limited to a few emails an hour.
+4. Set two variables where the app is built (Vercel: Project → Settings → Environment Variables):
+   ```
+   VITE_SUPABASE_URL=https://<project>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<the anon public key from Project Settings → API>
+   ```
+   The anon key is meant to be public; the database rules are what protect the data.
+
+Without the variables, `npm run dev` runs accounts and chat in a **local test mode**: everything stays in
+the browser, the sign-in code is shown on screen, and each tab can be a different student. A production
+build without the variables shows chat as not open yet.
+
+**Moderation.** Make Abhishek sir or a team member a moderator, and ban or unban, in the SQL editor:
+
+```sql
+update profiles set role = 'mentor' where id = (select id from auth.users where email = 'name@example.com');
+update profiles set banned_until = now() + interval '7 days' where name = 'Someone';
+select m.body, r.reason, count(*) from reports r join messages m on m.id = r.message_id group by 1, 2 order by 3 desc;
+update messages set hidden_at = null where id = 123;   -- show a message that reports hid
+```
+
+Three reports from different students hide a message until a moderator looks at it.
 
 ## Saved where
 

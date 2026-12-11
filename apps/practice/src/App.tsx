@@ -2,7 +2,9 @@ import { useEffect } from 'react';
 import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router';
 import { Shell } from './components/Shell';
 import { useStore } from './lib/store';
+import { Account } from './pages/Account';
 import { Analytics } from './pages/Analytics';
+import { Chat } from './pages/Chat';
 import { Bank } from './pages/Bank';
 import { Subject } from './pages/Subject';
 import { YearPaper } from './pages/YearPaper';
@@ -71,6 +73,8 @@ export function App() {
           <Route path="ranks" element={<Ranks />} />
           <Route path="leaderboard" element={<Leaderboard />} />
           <Route path="duels" element={<Duels />} />
+          <Route path="chat" element={<Chat />} />
+          <Route path="account" element={<Account />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Route>

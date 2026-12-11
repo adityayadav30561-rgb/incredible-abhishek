@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { Icon } from '../components/Icon';
+import { useAccount } from '../lib/account';
 import { STATES } from '../lib/format';
 import { fmt } from '../lib/ranks';
 import { actions, DEFAULT_EXAM_DATE, useStore } from '../lib/store';
@@ -8,6 +10,7 @@ import { toast } from '../lib/toast';
 export function Settings() {
   const s = useStore();
   const p = s.profile;
+  const acc = useAccount();
   const file = useRef<HTMLInputElement>(null);
   const [confirmReset, setConfirmReset] = useState('');
   const size = new Blob([JSON.stringify(s)]).size;
@@ -35,6 +38,12 @@ export function Settings() {
 
       <section className="card pad settings-sec">
         <h3>Profile</h3>
+        {acc.kind === 'ready' ? (
+          <div className="row wrap" style={{ gap: 12, justifyContent: 'space-between' }}>
+            <p><b>{acc.account.name}</b> <span className="dim">· {acc.account.state}</span></p>
+            <Link className="btn btn-line btn-sm" to="/account"><Icon name="user" size={15} />Edit in your account</Link>
+          </div>
+        ) : (
         <div className="form-row">
           <label className="field">Name
             <input value={p.name} maxLength={40} placeholder="As you want it on the leaderboard" onChange={(e) => actions.setProfile({ name: e.target.value })} />
@@ -46,6 +55,8 @@ export function Settings() {
             </select>
           </label>
         </div>
+        )}
+        {acc.kind === 'signed-out' && <p className="dim small" style={{ marginTop: 10 }}><Link to="/account" className="link">Create an account</Link> to join the global and state chat rooms.</p>}
       </section>
 
       <section className="card pad settings-sec">
