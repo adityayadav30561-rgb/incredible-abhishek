@@ -321,19 +321,24 @@ function analyse(t: TestSession, s: State) {
     if (a !== undefined) {
       const right = a === q.answer;
       if (right) row.correct++; else row.wrong++;
-      row.marks = r2(row.marks + mark(right));
-      if ((t.struck[qid]?.length ?? 0) >= 2) { struck.n++; if (right) struck.right++; struck.net = r2(struck.net + mark(right)); }
+      if ((t.struck[qid]?.length ?? 0) >= 2) { struck.n++; if (right) struck.right++; }
       const c = t.conf[qid];
-      if (c) { conf[c].n++; if (right) conf[c].right++; conf[c].net = r2(conf[c].net + mark(right)); }
+      if (c) { conf[c].n++; if (right) conf[c].right++; }
     }
     subj.set(q.subject, row);
     return { n: i + 1, sec: Math.round((t.spent[qid] ?? 0) / 1000), status: (a === undefined ? 'skipped' : a === q.answer ? 'correct' : 'wrong') as 'correct' | 'wrong' | 'skipped' };
   });
+  // Marks come from the counts, rounded once: adding a rounded −0.67 per wrong answer drifts
+  // (six wrong would show −4.02 where UPSC's ⅔ penalty gives exactly −4).
+  const net = (right: number, n: number) => r2(right * mark(true) + (n - right) * mark(false));
+  for (const row of subj.values()) row.marks = net(row.correct, row.correct + row.wrong);
+  struck.net = net(struck.right, struck.n);
+  for (const v of Object.values(conf)) v.net = net(v.right, v.n);
   const bySubject = [...subj.values()].sort((a, b) => b.n - a.n);
   const bySection = sections.map((sec) => {
     const list = bySubject.filter((r) => subjectById.get(r.id)?.section === sec.id);
     const sum = (k: 'n' | 'correct' | 'wrong' | 'ms') => list.reduce((x, r) => x + r[k], 0);
-    return { id: sec.id, name: sec.name, subjects: list, n: sum('n'), correct: sum('correct'), wrong: sum('wrong'), ms: sum('ms'), marks: r2(list.reduce((x, r) => x + r.marks, 0)) };
+    return { id: sec.id, name: sec.name, subjects: list, n: sum('n'), correct: sum('correct'), wrong: sum('wrong'), ms: sum('ms'), marks: net(sum('correct'), sum('correct') + sum('wrong')) };
   }).filter((x) => x.n);
 
   const insights: Insight[] = [];

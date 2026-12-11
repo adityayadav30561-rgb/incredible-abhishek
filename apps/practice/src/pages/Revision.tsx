@@ -4,7 +4,8 @@ import { Icon } from '../components/Icon';
 import { BOX_DAYS, dueReviews, today, useStore, XP } from '../lib/store';
 import { day } from '../lib/format';
 
-const BOX_NAMES = ['', 'Tomorrow', '3 days', '1 week', '2 weeks', '1 month'];
+/** When a question in each round comes back, from BOX_DAYS. */
+const BOX_NAMES = ['', 'Next day', 'After 3 days', 'After a week', 'After 2 weeks', 'After a month'];
 
 export function Revision() {
   const s = useStore();
@@ -23,7 +24,7 @@ export function Revision() {
         </div>
       </div>
 
-      <section className="brief topo" style={{ padding: '24px 28px' }}>
+      <section className="brief topo brief-pad">
         <div className="row between wrap" style={{ gap: 20 }}>
           <div>
             <span className="b-label">Due today</span>
@@ -35,12 +36,12 @@ export function Revision() {
             <span className="mono" style={{ color: 'rgba(255,255,255,.7)' }}>Nothing due. Come back tomorrow.</span>
           )}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8, marginTop: 22 }}>
+        <div className="rounds">
           {byBox.map((n, i) => (
             <div key={i} style={{ padding: '10px 12px', borderRadius: 6, background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.08)' }}>
               <span className="b-label">Round {i + 1}</span>
               <div className="stencil" style={{ fontSize: 30, marginTop: 4 }}>{n}</div>
-              <span className="mono" style={{ color: 'rgba(255,255,255,.5)' }}>every {BOX_NAMES[i + 1].toLowerCase()}</span>
+              <span className="mono" style={{ color: 'rgba(255,255,255,.55)' }}>{BOX_NAMES[i + 1]}</span>
             </div>
           ))}
         </div>

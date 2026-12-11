@@ -135,7 +135,8 @@ function PaperCard({ p, label, highlight, onStart, timed }: { p: Paper; label: s
 function PyqPapers({ highlight }: { highlight: string | null }) {
   const { start, controls, timed } = useStartPaper();
   useScrollTo(highlight);
-  const missing = archive.filter((a) => !a.questions.length).length;
+  const gaps = archive.filter((a) => !a.questions.length).map((a) => a.year).sort((x, y) => x - y);
+  const missing = gaps.length;
   return (
     <>
       <p className="dim" style={{ marginBottom: 14 }}>The real {exam.name} {exam.paper.label} of each year, all {exam.paper.questions} questions in the printed order. Subject by subject, they're in Question bank, By year.</p>
@@ -146,7 +147,7 @@ function PyqPapers({ highlight }: { highlight: string | null }) {
           <div className="card paper" style={{ borderStyle: 'dashed', background: 'transparent', boxShadow: 'none' }}>
             <span className="code">Previous year papers</span>
             <h3 className="muted">{missing} to come</h3>
-            <p className="dim" style={{ fontSize: 14 }}>Each year from {archive[archive.length - 1].year} to {archive[0].year} becomes a full paper here as it is added to the bank.</p>
+            <p className="dim" style={{ fontSize: 14 }}>{missing === 1 ? `The ${gaps[0]} paper becomes` : gaps[gaps.length - 1] - gaps[0] + 1 === missing ? `Each year from ${gaps[0]} to ${gaps[gaps.length - 1]} becomes` : `${gaps.join(', ')} each become`} a full paper here as it is added to the bank.</p>
           </div>
         )}
       </div>

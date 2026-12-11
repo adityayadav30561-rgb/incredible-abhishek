@@ -23,7 +23,7 @@ export function Daily() {
         </div>
       </div>
 
-      <section className="brief topo" style={{ padding: '24px 28px' }}>
+      <section className="brief topo brief-pad">
         <div className="row between wrap" style={{ gap: 20 }}>
           <div>
             <span className="b-label">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
