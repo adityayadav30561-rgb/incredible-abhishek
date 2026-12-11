@@ -35,6 +35,8 @@ export function explain(e: unknown): string {
   if (/state_cooldown/.test(m)) return `Your state can be changed once every 30 days. Next change from ${fmtDate(err?.hint)}.`;
   if (/row-level security/.test(m)) return 'That is not allowed from your account.';
   if (/messages_body_check|too long/.test(m)) return 'Messages can be up to 500 characters.';
+  if (/security purposes|only request this after/i.test(m)) return 'Wait a minute before asking for another code.';
+  if (/profiles_name_check/.test(m)) return 'A name is 2 to 40 characters.';
   if (/rate limit|over_email_send_rate_limit|429/i.test(m) || err?.status === 429) return 'Too many attempts. Try again in a minute.';
   if (/Token has expired|invalid|otp/i.test(m)) return 'That code is wrong or has expired. Ask for a new one.';
   if (/fetch|network|Failed to fetch/i.test(m)) return 'No connection. Check your internet and try again.';

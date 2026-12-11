@@ -68,14 +68,20 @@ function SignIn() {
     setBusy(true); setErr('');
     try {
       const r = await account.sendCode(v);
-      setSent(v); setDevCode(r.devCode); setCode(''); setWait(45);
+      setSent(v); setDevCode(r.devCode); setCode(''); setWait(60);
     } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
-  const verify = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!/^\d{6}$/.test(code.trim())) { setErr('The code is six digits.'); return; }
+  const verify = async (e?: FormEvent, c = code) => {
+    e?.preventDefault();
+    if (!/^\d{6}$/.test(c)) { setErr('The code is six digits.'); return; }
     setBusy(true); setErr('');
-    try { await account.verify(sent!, code); } catch (x) { setErr((x as Error).message); setBusy(false); }
+    try { await account.verify(sent!, c); } catch (x) { setErr((x as Error).message); setBusy(false); }
+  };
+  // The sixth digit, typed or pasted, signs in without a further tap.
+  const typeCode = (v: string) => {
+    const c = v.replace(/\D/g, '').slice(0, 6);
+    setCode(c);
+    if (c.length === 6 && c !== code && !busy) verify(undefined, c);
   };
 
   if (!sent) {
@@ -95,7 +101,7 @@ function SignIn() {
       <p>We sent a six-digit code to <b>{sent}</b>. It can take a minute; check spam too.</p>
       {devCode && <p className="chips"><span className="tag set">Test code {devCode}</span></p>}
       <label className="field">Code
-        <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" autoFocus className="code-input" />
+        <input value={code} onChange={(e) => typeCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" autoFocus className="code-input" />
       </label>
       {err && <p className="form-err" role="alert">{err}</p>}
       <button className="btn btn-primary btn-lg" disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Sign in'}</button>
