@@ -22,7 +22,7 @@ export function Ranks() {
       <section className="card rank-hero topo" style={{ marginBottom: 24 }}>
         <div className="rank-hero-badge"><Insignia rank={cur.id} size={84} /></div>
         <div style={{ minWidth: 0 }}>
-          <span className="code">Current rank · {cur.n} of {RANKS.length}{cur.gazetted ? ' · Gazetted' : ''}</span>
+          <div className="chips on-dark" style={{ marginTop: 0 }}><span className="tag num">Rank {cur.n} of {RANKS.length}</span>{cur.gazetted && <span className="tag due">Gazetted</span>}</div>
           <h2>{cur.name}</h2>
           <div className="xp-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct * 100)}><i style={{ width: `${pct * 100}%` }} /></div>
           <div className="row between wrap" style={{ marginTop: 8 }}>
@@ -56,7 +56,7 @@ export function Ranks() {
 
       <div className="sec-head">
         <h2 style={{ fontSize: 24 }}>Medal cabinet</h2>
-        <span className="code">{earned} of {medals.length} earned</span>
+        <div className="chips" style={{ marginTop: 0 }}><span className="tag due num">{earned} of {medals.length} earned</span></div>
       </div>
       <div className="medals" style={{ marginBottom: 30 }}>
         {medals.map((m) => (
@@ -70,7 +70,7 @@ export function Ranks() {
                 <span className="code">{fmt(m.current)} / {fmt(m.goal)}</span>
               </div>
             )}
-            {m.earned && <span className="code" style={{ color: 'var(--brass-700)' }}>Earned</span>}
+            {m.earned && <div className="chips"><span className="tag due">Earned</span></div>}
           </div>
         ))}
       </div>

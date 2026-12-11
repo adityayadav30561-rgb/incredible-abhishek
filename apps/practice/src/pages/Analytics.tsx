@@ -60,7 +60,7 @@ export function Analytics() {
         <section className="card pad">
           <div className="row between wrap" style={{ marginBottom: 12 }}>
             <h3>Accuracy by {a.bucket}</h3>
-            <span className="code">{plural(a.trend.length, a.bucket)} with answers</span>
+            <div className="chips" style={{ marginTop: 0 }}><span className="tag fmt num">{plural(a.trend.length, a.bucket)} with answers</span></div>
           </div>
           <LineChart points={a.trend} label={`Accuracy per ${a.bucket}`} />
         </section>
@@ -98,7 +98,7 @@ export function Analytics() {
 
       <div className="two" style={{ marginBottom: 20 }}>
         <section className="card">
-          <div className="card-head"><h3>Calibration</h3><span className="code">Are you as sure as you should be?</span></div>
+          <div className="card-head"><h3>Calibration</h3></div>
           <div className="conf-grid">
             {(['sure', 'likely', 'guess'] as Confidence[]).map((c) => {
               const v = a.conf[c];
@@ -106,7 +106,7 @@ export function Analytics() {
               const p = pct(v.right, v.n);
               return (
                 <div key={c}>
-                  <span className="code">{c === 'sure' ? 'Sure' : c === 'likely' ? 'Fairly sure' : 'Guessing'} · {v.n}</span>
+                  <span className="conf-k">{c === 'sure' ? 'Sure' : c === 'likely' ? 'Fairly sure' : 'Guessing'}<span className="tag fmt num">{plural(v.n, 'answer')}</span></span>
                   <b className="num">{v.n ? `${p}%` : '—'}</b>
                   <p>{!v.n ? 'Tag answers with how sure you are.' : c === 'guess' ? (p > 25 ? 'Better than chance: educated guesses pay under −⅓ marking.' : 'At chance or below: leave these blank in the exam.') : p >= target ? 'Well judged.' : `Lower than it should be (aim for ${target}%+). Recheck facts you feel sure of.`}</p>
                 </div>
@@ -151,7 +151,7 @@ export function Analytics() {
             <tbody>
               {chapters.map((c) => (
                 <tr key={c.subject + c.id}>
-                  <td><span style={{ fontWeight: 600 }}>{c.name}</span> <span className="muted">· {c.subjectShort}</span></td>
+                  <td><span style={{ fontWeight: 600 }}>{c.name}</span><span className="chips inline"><span className="tag">{c.subjectShort}</span></span></td>
                   <td className="r mono">{c.n}/{c.total}</td>
                   <td className="r num">{c.n ? `${pct(c.right, c.n)}%` : '—'}</td>
                   <td className="r mono">{c.sec ? `${c.sec}s` : '—'}</td>
@@ -175,7 +175,7 @@ export function Analytics() {
         <section className="card pad">
           <div className="row between wrap" style={{ marginBottom: 12 }}>
             <h3>Test scores</h3>
-            <span className="code">Marks lost to negatives so far: {a.lost}</span>
+            {a.lost > 0 && <div className="chips" style={{ marginTop: 0 }}><span className="tag miss num">−{a.lost} lost to negative marking</span></div>}
           </div>
           <LineChart points={a.testRows} label="Score as a percentage of the maximum, per test" />
         </section>

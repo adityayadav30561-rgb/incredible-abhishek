@@ -48,7 +48,7 @@ export function Tests() {
             <div key={t.id} className="list-row">
               <div>
                 <h4>{t.title}</h4>
-                <span className="code">Unfinished · started {day(t.startedAt)} · {Object.keys(t.answers).length} of {t.questionIds.length} answered</span>
+                <div className="chips"><span className="tag fmt">Started {day(t.startedAt)}</span><span className="tag num">{Object.keys(t.answers).length} of {t.questionIds.length} answered</span></div>
               </div>
               <div className="row">
                 <button className="btn btn-ghost btn-sm" onClick={() => actions.discardTest(t.id)}>Discard</button>
@@ -113,14 +113,16 @@ function PaperCard({ p, label, highlight, onStart, timed }: { p: Paper; label: s
   const { n, best, seen } = useAttempts(p);
   return (
     <div id={`paper-${p.id}`} className={`card paper${highlight === p.id ? ' brackets' : ''}`}>
-      <span className="code">{label}{p.sample ? ' · sample' : ''}</span>
+      <div className="chips" style={{ marginTop: 0 }}><span className={`tag${p.kind === 'pyq' ? ' pyq' : ' set'}`}>{label}</span>{p.sample && <span className="tag fmt">Sample</span>}</div>
       <h3>{p.title}</h3>
       <div className="specs">
         <div><b className="num">{p.questions.length}</b><span>Questions</span></div>
         <div><b className="num">{p.durationMin}</b><span>Minutes</span></div>
         <div><b className="num">{p.questions.length * p.marking.correct}</b><span>Marks</span></div>
       </div>
-      <span className="code">{best ? `Best ${best.score}/${best.max} · ${n} ${n === 1 ? 'attempt' : 'attempts'}` : `${seen} of ${p.questions.length} already seen in practice`}</span>
+      <div className="chips" style={{ marginTop: 0 }}>
+        {best ? <><span className="tag ok num">Best {best.score} / {best.max}</span><span className="tag fmt num">{plural(n, 'attempt')}</span></> : <span className="tag fmt num">{seen} of {p.questions.length} seen in practice</span>}
+      </div>
       <div className="row wrap" style={{ gap: 8 }}>
         <button className="btn btn-primary" onClick={() => onStart(p)}>Start {timed ? `· ${p.durationMin} min` : 'untimed'}</button>
         {p.video && <a className="btn btn-line" href={p.video} target="_blank" rel="noreferrer"><Icon name="play" size={15} />Discussion</a>}
@@ -139,7 +141,7 @@ function PyqPapers({ highlight }: { highlight: string | null }) {
       <p className="dim" style={{ marginBottom: 14 }}>The real {exam.name} {exam.paper.label} of each year, all {exam.paper.questions} questions in the printed order. Subject by subject, they're in Question bank, By year.</p>
       {controls}
       <div className="paper-grid">
-        {pyqPapers.map((p) => <PaperCard key={p.id} p={p} label={`PYQ · ${exam.name} ${p.year}`} highlight={highlight} onStart={start} timed={timed} />)}
+        {pyqPapers.map((p) => <PaperCard key={p.id} p={p} label={`PYQ ${p.year}`} highlight={highlight} onStart={start} timed={timed} />)}
         {missing > 0 && (
           <div className="card paper" style={{ borderStyle: 'dashed', background: 'transparent', boxShadow: 'none' }}>
             <span className="code">Previous year papers</span>
@@ -160,7 +162,7 @@ function Mocks({ highlight }: { highlight: string | null }) {
       <p className="dim" style={{ marginBottom: 14 }}>Full-length mocks set by Abhishek sir, numbered in the order they come out. Every student gets the same paper, so scores can be compared and each mock has its own discussion.</p>
       {controls}
       <div className="paper-grid">
-        {mockPapers.map((p) => <PaperCard key={p.id} p={p} label={`Full mock · ${String(p.number ?? 0).padStart(2, '0')}`} highlight={highlight} onStart={start} timed={timed} />)}
+        {mockPapers.map((p) => <PaperCard key={p.id} p={p} label={`Mock ${p.number ?? ''}`} highlight={highlight} onStart={start} timed={timed} />)}
         {mockPapers.length === 0 && <div className="card empty"><p>The first mock is on its way.</p></div>}
       </div>
     </>
@@ -248,7 +250,7 @@ function SectionalCard({ sub, onStart }: { sub: Subject; onStart: (title: string
   const title = `${ch ? ch.name : sub.name}${kind === 'pyq' ? ' PYQ' : ''} sectional`;
   return (
     <div className="card paper sect">
-      <span className="code">{sub.code} · {all.length} questions in the bank</span>
+      <div className="chips" style={{ marginTop: 0 }}><span className="tag">{sub.code}</span><span className="tag fmt num">{all.length} in the bank</span></div>
       <h3>{sub.name}</h3>
       <label className="sect-field">
         <span>Topics</span>

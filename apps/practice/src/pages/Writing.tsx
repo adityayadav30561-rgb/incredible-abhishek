@@ -49,7 +49,12 @@ export function Writing() {
                 <div key={d.id} className="list-row">
                   <div style={{ minWidth: 0 }}>
                     <h4 style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p?.title ?? d.title ?? 'Untitled'}</h4>
-                    <span className="code">{d.done ? 'Finished' : 'Draft'} · {words} words · {duration(d.seconds)} · {day(d.savedAt)}</span>
+                    <div className="chips">
+                      <span className={`tag${d.done ? ' ok' : ' due'}`}>{d.done ? 'Finished' : 'Draft'}</span>
+                      <span className="tag num">{words} words</span>
+                      <span className="tag fmt num"><Icon name="clock" size={12} />{duration(d.seconds)}</span>
+                      <span className="tag fmt">{day(d.savedAt)}</span>
+                    </div>
                   </div>
                   <Link className={`btn btn-sm ${d.done ? 'btn-line' : 'btn-primary'}`} to={`/writing/${d.id}`}>{d.done ? 'Open' : 'Continue'}</Link>
                 </div>
@@ -71,15 +76,16 @@ export function Writing() {
           const d = s.drafts[p.id];
           return (
             <Link key={p.id} to={`/writing/${p.id}`} className="card prompt">
-              <div className="row between">
-                <span className="code">{KIND_NAMES[p.kind]}{p.year ? ` · ${p.year}` : p.sample ? ' · Sample' : ''}</span>
-                {d && <span className="code" style={{ color: d.done ? 'var(--green)' : 'var(--brass-700)' }}>{d.done ? 'Finished' : 'Draft'}</span>}
+              <div className="chips" style={{ marginTop: 0 }}>
+                <span className="tag">{KIND_NAMES[p.kind]}</span>
+                {p.year ? <span className="tag pyq num">PYQ {p.year}</span> : p.sample ? <span className="tag fmt">Sample</span> : null}
+                {d && <span className={`tag${d.done ? ' ok' : ' due'}`}>{d.done ? 'Finished' : 'Draft'}</span>}
               </div>
               <h3>{p.title}</h3>
               {p.brief && <p className="dim" style={{ fontSize: 14 }}>{p.brief.length > 140 ? `${p.brief.slice(0, 140)}…` : p.brief}</p>}
-              <div className="row" style={{ gap: 14, marginTop: 'auto' }}>
-                <span className="code"><Icon name="pen" size={13} /> {p.words} words</span>
-                <span className="code"><Icon name="clock" size={13} /> {p.minutes} min</span>
+              <div className="chips" style={{ marginTop: 'auto' }}>
+                <span className="tag fmt num"><Icon name="pen" size={12} />{p.words} words</span>
+                <span className="tag fmt num"><Icon name="clock" size={12} />{p.minutes} min</span>
               </div>
             </Link>
           );

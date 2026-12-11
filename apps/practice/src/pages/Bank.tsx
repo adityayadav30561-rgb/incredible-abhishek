@@ -86,9 +86,13 @@ function Subjects({ s }: { s: State }) {
                   <span className="code-box">{sub.code}</span>
                   <div className="subj-main">
                     <h3>{sub.name}</h3>
-                    <span className="mono num">
-                      {total ? `${total} Qs · ${topics} of ${sub.chapters.length} topics${pyq ? ` · ${pyq} PYQs` : ''}` : `${sub.chapters.length} topics · questions coming`}
-                    </span>
+                    <div className="chips">
+                      {total ? <>
+                        <span className="tag num">{total} Qs</span>
+                        <span className="tag fmt num">{topics} of {sub.chapters.length} topics</span>
+                        {pyq > 0 && <span className="tag pyq num">{pyq} PYQs</span>}
+                      </> : <span className="tag fmt">{sub.chapters.length} topics · coming</span>}
+                    </div>
                   </div>
                   <span className="subj-pct num" title="Accuracy">{done ? `${pct(c, done)}%` : ''}</span>
                   {total > 0 && <StackBar correct={c} wrong={w} total={total} />}
@@ -121,9 +125,12 @@ function Years({ s }: { s: State }) {
           const b = best(a.paper?.id);
           return a.questions.length ? (
             <div key={a.year} className="card year loaded topo">
-              <span className="code">{a.exam.name} · {a.exam.paper!.label}</span>
               <span className="stencil">{a.year}</span>
-              <span className="y-meta">{a.questions.length} Qs · {t.done} done{b ? ` · best ${b.score}/${b.max}` : ''}</span>
+              <div className="chips">
+                <span className="tag num">{a.questions.length} Qs</span>
+                <span className="tag fmt num">{t.done} done</span>
+                {b && <span className="tag ok num">Best {b.score} / {b.max}</span>}
+              </div>
               <StackBar correct={t.c} wrong={t.w} total={a.questions.length} />
               <div className="y-actions">
                 <Link className="btn btn-line btn-sm" to={`/bank/y/${a.year}`}>Subject-wise</Link>
@@ -132,7 +139,6 @@ function Years({ s }: { s: State }) {
             </div>
           ) : (
             <div key={a.year} className="card year blank">
-              <span className="code">{a.exam.name} · {a.exam.paper!.label}</span>
               <span className="stencil">{a.year}</span>
               <span className="y-meta">Not loaded yet</span>
             </div>

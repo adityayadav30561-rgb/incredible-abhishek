@@ -37,7 +37,10 @@ export function Search({ onClose }: { onClose: () => void }) {
             <button key={q.id} className={`res${i === sel ? ' sel' : ''}`} style={{ width: '100%', textAlign: 'left', background: 'none', border: 0 }} onMouseEnter={() => setSel(i)} onClick={() => open(q.id)}>
               <p>{q.text}{q.statements ? ` ${q.statements[0]}` : ''}</p>
               <span className="code">{qCode(q)}</span>
-              <span className="code" style={{ gridColumn: '1 / -1' }}>{subjectById.get(q.subject)?.short} · {chapterName(q.subject, q.chapter)}{q.source === 'pyq' ? ` · ${pyqTag(q)}` : ''}</span>
+              <span className="chips" style={{ gridColumn: '1 / -1', marginTop: 2 }}>
+                <span className="tag">{subjectById.get(q.subject)?.short} · {chapterName(q.subject, q.chapter)}</span>
+                {q.source === 'pyq' && <span className="tag pyq">{pyqTag(q)}</span>}
+              </span>
             </button>
           ))}
         </div>

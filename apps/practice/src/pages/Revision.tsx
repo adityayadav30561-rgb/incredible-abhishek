@@ -74,7 +74,7 @@ export function Revision() {
               return (
                 <div key={id} className="weak" style={{ display: 'grid' }}>
                   <span style={{ display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{q.text}</span>
-                  <span className="mono">{subjectById.get(q.subject)?.short} · round {r.box} of {BOX_DAYS.length - 1}</span>
+                  <div className="chips"><span className="tag">{subjectById.get(q.subject)?.short}</span><span className="tag fmt num">Round {r.box} of {BOX_DAYS.length - 1}</span></div>
                   <b className="num" style={{ fontSize: 14, fontFamily: 'var(--f-mono)' }}>{day(new Date(r.due).getTime())}</b>
                 </div>
               );

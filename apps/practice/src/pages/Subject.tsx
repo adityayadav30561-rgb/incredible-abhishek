@@ -79,9 +79,13 @@ export function Subject() {
               <span className="t-n stencil num">{String(i + 1).padStart(2, '0')}</span>
               <div className="t-main">
                 {total ? <Link to={`/play?subject=${sub.id}&chapter=${ch.id}&q=${q.id}`}><h3>{ch.name}</h3></Link> : <h3>{ch.name}</h3>}
-                <span className="mono num">
-                  {total ? <>{total} {total === 1 ? 'question' : 'questions'}{pyq ? <> · <Link className="t-pyq" to={`/bank/s/${sub.id}/pyqs?topic=${ch.id}`}>{pyq} {pyq === 1 ? 'PYQ' : 'PYQs'}</Link></> : null} · {done} answered</> : 'Coming soon'}
-                </span>
+                <div className="chips">
+                  {total ? <>
+                    <span className="tag num">{total} {total === 1 ? 'question' : 'questions'}</span>
+                    {pyq > 0 && <Link className="tag pyq num" to={`/bank/s/${sub.id}/pyqs?topic=${ch.id}`} title="PYQs year by year">{pyq} {pyq === 1 ? 'PYQ' : 'PYQs'}<Icon name="chevronRight" size={11} /></Link>}
+                    <span className="tag fmt num">{done} answered</span>
+                  </> : <span className="tag fmt">Coming soon</span>}
+                </div>
               </div>
               {total > 0 && (
                 <>

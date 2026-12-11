@@ -109,7 +109,7 @@ export function YearPaper() {
                       <span className="t-n t-code">{sub.code}</span>
                       <div className="t-main">
                         <Link to={`/play?subject=${sub.id}&year=${year}&source=pyq&exam=capf-ac&q=${next.id}`}><h3>{sub.name}</h3></Link>
-                        <span className="mono num">{total} {total === 1 ? 'question' : 'questions'} · {done} answered</span>
+                        <div className="chips"><span className="tag num">{total} {total === 1 ? 'question' : 'questions'}</span><span className="tag fmt num">{done} answered</span></div>
                       </div>
                       <div className="t-bar"><StackBar correct={c} wrong={w} total={total} /></div>
                       <span className="t-pct num" title="Accuracy">{done ? `${pct(c, done)}%` : '–'}</span>

@@ -106,7 +106,11 @@ export function Writer() {
       <div className="page-head" style={{ marginBottom: 18 }}>
         <div style={{ maxWidth: 820 }}>
           <Link to="/writing" className="code" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="chevronLeft" size={14} />Paper 2 writing</Link>
-          <div className="code" style={{ marginTop: 14 }}>{kind ? KIND_NAMES[kind] : 'Writing'} · {target} words · {minutes} min</div>
+          <div className="chips" style={{ marginTop: 14 }}>
+            <span className="tag">{kind ? KIND_NAMES[kind] : 'Writing'}</span>
+            <span className="tag fmt num"><Icon name="pen" size={12} />{target} words</span>
+            <span className="tag fmt num"><Icon name="clock" size={12} />{minutes} min</span>
+          </div>
           <h2 style={{ marginTop: 6, fontSize: 30, textTransform: 'none', fontFamily: 'var(--f-body)', fontWeight: 600, lineHeight: 1.3 }}>{title}</h2>
           {prompt?.brief && <p style={{ whiteSpace: 'pre-line' }}>{prompt.brief}</p>}
         </div>

@@ -124,10 +124,10 @@ export function TopicPyqs() {
               const isOpen = !!open[q.id];
               return (
                 <article key={q.id} className="card pad pyq-q">
-                  <div className="pyq-meta">
+                  <div className="pyq-meta chips">
                     <span className="tag pyq">{askedIn(q)}{q.number ? ` · Q${q.number}` : ''}</span>
-                    {!topic && <span className="code">{sub.chapters.find((c) => c.id === q.chapter)?.name}</span>}
-                    {q.disputed && <span className="code" style={{ color: 'var(--brass-700)' }}>Answer open to doubt</span>}
+                    {!topic && <span className="tag">{sub.chapters.find((c) => c.id === q.chapter)?.name}</span>}
+                    {q.disputed && <span className="tag due">Answer open to doubt</span>}
                   </div>
                   <Stem q={q} />
                   <Options q={q} picked={undefined} reveal={isOpen} />

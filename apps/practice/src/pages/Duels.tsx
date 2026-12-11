@@ -89,7 +89,7 @@ export function Duels() {
 
       {phase.at === 'setup' && incoming && (
         <div className="card pad duel-hand brackets">
-          <span className="code">Challenge received{incoming.sub ? ` · ${subjectById.get(incoming.sub)?.name}` : ''}</span>
+          <div className="chips" style={{ marginTop: 0 }}><span className="tag due">Challenge received</span>{incoming.sub && <span className="tag">{subjectById.get(incoming.sub)?.name}</span>}</div>
           <h2>{incoming.n} scored {incoming.s} out of {incoming.i.length}</h2>
           <p className="dim">Same {incoming.i.length} questions, {PER_Q} seconds each. Beat {incoming.s}, or match it faster than {Math.round(incoming.t / 1000)} seconds.</p>
           <button className="btn btn-primary btn-lg" onClick={begin}>Accept the challenge<Icon name="swords" size={18} /></button>
@@ -246,7 +246,13 @@ function DuelResult({ ids, players, challenge, subject, onAgain }: { ids: string
             const q = byId.get(id)!;
             return (
               <div key={id} className="card qcard">
-                <span className="code">Q{k + 1}{players.length > 1 ? ` · ${players.map((p) => `${p.name}: ${p.answers[id] !== undefined ? KEYS[p.answers[id]] : '—'}`).join(' · ')}` : ''}</span>
+                <div className="chips" style={{ marginTop: 0 }}>
+                  <span className="tag num">Q{k + 1}</span>
+                  {players.length > 1 && players.map((p, pi) => {
+                    const a = p.answers[id];
+                    return <span key={pi} className={`tag${a === undefined ? ' fmt' : a === q.answer ? ' ok' : ' miss'}`}>{p.name}: {a !== undefined ? KEYS[a] : '—'}</span>;
+                  })}
+                </div>
                 <div style={{ marginTop: 10 }}><Stem q={q} /></div>
                 <Options q={q} picked={players[0].answers[id]} reveal />
                 <Explanation q={q} />

@@ -837,7 +837,7 @@ a.list-row:hover { background: var(--surface-2); }
 .py-y { font: 500 10.5px var(--f-mono); letter-spacing: .04em; color: var(--fg-3); }
 .py-cap { margin-top: 10px; font-size: 12.5px; color: var(--fg-3); }
 .pyq-year { margin-bottom: 26px; scroll-margin-top: 20px; }
-.pyq-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-bottom: 10px; }
+.pyq-meta { margin: 0 0 10px; }
 .pyq-q .explain { margin-top: 12px; }
 @media (max-width: 640px) { .py-track { height: 52px; } .py-n { font-size: 11px; } .pyq-bar select { min-width: 0; width: 100%; } .pyq-bar .sect-field { width: 100%; } }
 
@@ -895,3 +895,15 @@ a.list-row:hover { background: var(--surface-2); }
 [data-theme='dark'] :is(.q-meta, .qhead .meta, .chips) .tag.set { background: color-mix(in srgb, var(--olive-300) 18%, transparent); color: var(--olive-300); }
 .fs-row { grid-template-columns: 40px minmax(0, 1fr) auto; }
 .fs-main .chips { margin-top: 5px; }
+
+/* ---------- Chips everywhere: shared variants ---------- */
+:is(.q-meta, .qhead .meta, .chips) .tag.due { background: var(--brass-100); border-color: transparent; color: var(--brass-700); font-weight: 600; }
+[data-theme='dark'] :is(.q-meta, .qhead .meta, .chips) .tag.due { background: color-mix(in srgb, var(--brass) 16%, transparent); color: var(--brass); }
+[data-theme='dark'] .chips .tag.ok { color: var(--green); }
+:is(.q-meta, .chips) .tag svg { flex: none; }
+.chips a.tag:hover { border-color: currentColor; }
+.chips.inline { display: inline-flex; margin: 0 0 0 8px; vertical-align: 1px; }
+.chips.on-dark .tag { background: rgba(255,255,255,.1); border-color: transparent; color: rgba(255,255,255,.85); }
+.chips.on-dark .tag.due { background: rgba(201,162,74,.2); color: var(--brass-300); }
+.year .chips { margin-top: 2px; }
+.res .chips .tag { font-size: 11.5px; }
