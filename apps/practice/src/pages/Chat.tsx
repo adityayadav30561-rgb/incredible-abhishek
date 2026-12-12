@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link } from 'react-router';
+import { Empty } from '../components/Empty';
 import { Icon } from '../components/Icon';
 import { useAccount, type Account } from '../lib/account';
 import { backendMode, fmtDate, stateRoom } from '../lib/backend';
@@ -30,7 +31,7 @@ export function Chat() {
 }
 
 function Gate({ title, text, cta }: { title: string; text: string; cta?: React.ReactNode }) {
-  return <div className="card pad empty"><Icon name="chat" size={30} /><h2 className="h3">{title}</h2><p>{text}</p>{cta}</div>;
+  return <Empty card art="chat" title={title} action={cta}>{text}</Empty>;
 }
 
 const LAST = 'ia-chat-room';

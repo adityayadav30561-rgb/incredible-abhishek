@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Empty } from './Empty';
 
 /** Width of the chart's box, so the SVG is drawn at 1:1 and its labels keep their size. */
 function useWidth(fallback: number) {
@@ -99,7 +100,7 @@ export function LineChart({ points, height = 180, unit = '%', label }: { points:
   const [ref, W] = useWidth(600);
   const H = height, P = { l: 34, r: 14, t: 14, b: 26 };
   if (points.length < 2)
-    return <div className="empty" ref={ref} style={{ padding: 28 }}><p>Practise on at least two days to see a trend.</p></div>;
+    return <div ref={ref}><Empty compact art="chart" title="Not enough days yet">Practise on at least two days to see a trend.</Empty></div>;
   const max = 100;
   const x = (i: number) => P.l + (i * (W - P.l - P.r)) / (points.length - 1);
   const y = (v: number) => P.t + (1 - v / max) * (H - P.t - P.b);

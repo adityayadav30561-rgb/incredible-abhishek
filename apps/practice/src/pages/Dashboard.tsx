@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
+import { Empty } from '../components/Empty';
 import { chapterName, dailyIds, questions, subjectById } from '../content/bank';
 import { subjects } from '../content/taxonomy';
 import { Calendar, CalendarScale, Ring, StackBar } from '../components/Charts';
@@ -189,7 +190,7 @@ export function Dashboard() {
           <section>
             <div className="sec-head"><h2>Weakest chapters</h2><Link to="/analytics">Analytics</Link></div>
             <div className="card">
-              {st.weak.length === 0 && <div className="empty" style={{ padding: 24 }}><p>Answer a few questions per chapter to see where to focus.</p></div>}
+              {st.weak.length === 0 && <Empty compact art="chart" title="No weak chapters yet">Answer a few questions per chapter to see where to focus.</Empty>}
               {st.weak.map((w) => (
                 <Link key={`${w.sub}/${w.chap}`} to={`/bank/list?subject=${w.sub}&chapter=${w.chap}`} className="weak" style={{ display: 'grid' }}>
                   <span>{chapterName(w.sub, w.chap)}</span>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Empty } from '../components/Empty';
 import { archive, filterQuestions, fixedSectionals, mainExam, mockPapers, papers, paramsToSet, pyqExams, pyqPapers } from '../content/bank';
 import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Difficulty, Format, Marking, Paper, Question, Subject } from '../content/types';
@@ -168,7 +169,7 @@ function Mocks({ highlight }: { highlight: string | null }) {
       {controls}
       <div className="paper-grid">
         {mockPapers.map((p) => <PaperCard key={p.id} p={p} label={`Mock ${p.number ?? ''}`} highlight={highlight} onStart={start} timed={timed} />)}
-        {mockPapers.length === 0 && <div className="card empty"><p>The first mock is on its way.</p></div>}
+        {mockPapers.length === 0 && <Empty card art="dispatch" title="The first mock is on its way">Full-length mocks set by Abhishek sir appear here as they are released.</Empty>}
       </div>
     </>
   );
@@ -234,7 +235,7 @@ function Sectional({ highlight }: { highlight: string | null }) {
               </div>
             ))}
           </div>
-        ) : <div className="card empty"><p>The first set sectionals are on their way.</p></div>}
+        ) : <Empty card art="dispatch" title="The first set sectionals are on their way" />}
       </section>
       <div className="sec-head"><h2>Make your own</h2></div>
       <p className="dim" style={{ margin: '-4px 0 16px' }}>One subject at exam pace, about a minute a question. Take one topic or all of its topics mixed, and choose PYQs, practice MCQs or both. Questions you haven't attempted come first.</p>
@@ -428,7 +429,7 @@ function Builder() {
 function History() {
   const s = useStore();
   const done = Object.values(s.tests).filter((t) => t.submittedAt).sort((a, b) => b.submittedAt! - a.submittedAt!);
-  if (!done.length) return <div className="card empty"><h2 className="h3">No tests yet</h2><p>Finished tests and their scores are kept here.</p></div>;
+  if (!done.length) return <Empty card art="sheet" title="No tests yet">Finished tests and their scores are kept here.</Empty>;
   return (
     <div className="card" style={{ overflowX: 'auto' }}>
       <table className="chap-table">

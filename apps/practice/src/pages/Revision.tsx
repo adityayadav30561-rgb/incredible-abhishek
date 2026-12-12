@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Empty } from '../components/Empty';
 import { byId, chapterName, subjectById } from '../content/bank';
 import { Icon } from '../components/Icon';
 import { BOX_DAYS, dueReviews, today, useStore, XP } from '../lib/store';
@@ -51,7 +52,7 @@ export function Revision() {
         <section>
           <div className="sec-head"><h2>Due now</h2></div>
           <div className="card q-list">
-            {due.length === 0 && <div className="empty" style={{ padding: 28 }}><p>Your queue is clear.</p></div>}
+            {due.length === 0 && <Empty compact art="clear" title="Your queue is clear">Questions you get wrong land here the next day.</Empty>}
             {due.slice(0, 12).map((id) => {
               const q = byId.get(id)!;
               return (
@@ -69,7 +70,7 @@ export function Revision() {
         <section>
           <div className="sec-head"><h2>Coming up</h2></div>
           <div className="card">
-            {upcoming.length === 0 && <div className="empty" style={{ padding: 28 }}><p>Nothing scheduled yet.</p></div>}
+            {upcoming.length === 0 && <Empty compact art="calendar" title="Nothing scheduled yet">Each right answer moves a question to a later round.</Empty>}
             {upcoming.map(([id, r]) => {
               const q = byId.get(id)!;
               return (

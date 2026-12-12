@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { Spot } from './Empty';
 import { actions, today } from '../lib/store';
 
 /**
@@ -29,8 +30,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
     if (!this.state.error) return this.props.children;
     return (
       <div className="page" style={{ maxWidth: 640 }}>
-        <div className="card pad empty">
-          <h3>This page could not open</h3>
+        <div className="card pad empty empty-spot">
+          <Spot art="alert" />
+          <b className="empty-title">This page could not open</b>
           <p>Your progress is safe. Try again, or save a backup first if you want to be sure.</p>
           <div className="row wrap" style={{ gap: 8, justifyContent: 'center' }}>
             <button className="btn btn-primary" onClick={() => location.reload()}>Try again</button>

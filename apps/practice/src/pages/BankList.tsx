@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { Empty } from '../components/Empty';
 import { chapterName, filterQuestions, formatOf, paramsToSet, qCode, questions, subjectById, pyqTag, pyqExams, mockPapers, fixedSectionals, testsOf, testLabel } from '../content/bank';
 import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Format } from '../content/types';
@@ -222,11 +223,10 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
           </div>
           <div className="card q-list">
             {set.questions.length === 0 && (
-              <div className="empty">
-                <h3>{bookmarks ? 'Nothing saved yet' : filterQuestions({}).length ? 'No questions match' : 'The bank is empty'}</h3>
-                <p>{bookmarks ? 'Bookmark a question or write a note on it while practising, and it is kept here.' : 'Try removing a filter.'}</p>
-                {active > 0 && <button className="btn btn-line" onClick={clear}>Clear filters</button>}
-              </div>
+              <Empty art={bookmarks ? 'search' : 'filter'} title={bookmarks ? 'Nothing saved yet' : filterQuestions({}).length ? 'No questions match' : 'The bank is empty'}
+                action={active > 0 && <button className="btn btn-line" onClick={clear}>Clear filters</button>}>
+                {bookmarks ? 'Bookmark a question or write a note on it while practising, and it is kept here.' : 'Try removing a filter.'}
+              </Empty>
             )}
             {set.questions.slice(0, shown).map((q) => {
               const st = statusOf(s, q.id);

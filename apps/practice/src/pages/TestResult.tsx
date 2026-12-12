@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Empty } from '../components/Empty';
 import { byId, chapterName, mainExam, paperById, pyqTag, subjectById } from '../content/bank';
 import { CATEGORIES, cutoffs, type Category } from '../content/cutoffs';
 import { sections } from '../content/taxonomy';
@@ -156,7 +157,7 @@ export function TestResult() {
           </div>
         </div>
         <div className="card q-list">
-          {shown.length === 0 && <div className="empty"><p>Nothing here.</p></div>}
+          {shown.length === 0 && <Empty compact art="search" title="Nothing here" />}
           {shown.map((qid) => {
             const q = byId.get(qid);
             if (!q) return null;

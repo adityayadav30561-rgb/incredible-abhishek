@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Empty } from '../components/Empty';
 import { Icon } from '../components/Icon';
 import { account, nextStateChange, STATE_COOLDOWN_DAYS, useAccount, type Account as Acc } from '../lib/account';
 import { backendMode, fmtDate } from '../lib/backend';
@@ -36,7 +37,7 @@ export function Account() {
         <div className="notice"><Icon name="info" size={18} /><div><b>Local test mode.</b> No server is connected, so accounts and chat stay in this browser. Each tab can be a different student.</div></div>
       )}
       {st.kind === 'off' && (
-        <div className="card pad empty"><Icon name="user" size={28} /><h3>Accounts open soon</h3><p>Practice works without one. Your progress on this device will carry over when you sign up.</p><Link className="btn btn-primary" to="/">Back to practice</Link></div>
+        <Empty card art="dispatch" title="Accounts open soon" action={<Link className="btn btn-primary" to="/">Back to practice</Link>}>Practice works without one. Your progress on this device will carry over when you sign up.</Empty>
       )}
       {st.kind === 'loading' && <div className="card pad"><p className="dim">Checking your sign-in…</p></div>}
       {st.kind === 'signed-out' && <SignIn />}

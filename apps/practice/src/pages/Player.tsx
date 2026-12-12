@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Empty } from '../components/Empty';
 import { byId, chapterName, dailyIds, formatOf, qCode, subjectById, pyqTag, testsOf, testLabel } from '../content/bank';
 import { FORMAT_NAMES } from '../content/taxonomy';
 import type { Question } from '../content/types';
@@ -97,11 +98,10 @@ export function Player() {
   if (!q)
     return (
       <div className="page">
-        <div className="card empty">
-          <h3>{set.questions.length ? 'Question not found' : 'Nothing to practise here'}</h3>
-          <p>{set.questions.length ? 'It may have been moved out of this set.' : 'This set has no questions right now.'}</p>
-          <Link className="btn btn-primary" to={set.back.to}>Back to {set.back.label.toLowerCase()}</Link>
-        </div>
+        <Empty card art={set.questions.length ? 'compass' : 'filter'} title={set.questions.length ? 'Question not found' : 'Nothing to practise here'}
+          action={<Link className="btn btn-primary" to={set.back.to}>Back to {set.back.label.toLowerCase()}</Link>}>
+          {set.questions.length ? 'It may have been moved out of this set.' : 'This set has no questions right now.'}
+        </Empty>
       </div>
     );
 

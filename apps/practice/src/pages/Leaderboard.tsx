@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { Empty } from '../components/Empty';
 import { Icon } from '../components/Icon';
 import { Insignia } from '../components/Insignia';
 import { day, pct } from '../lib/format';
@@ -45,11 +46,9 @@ export function Leaderboard() {
       </div>
 
       {scope === 'state' && !region ? (
-        <div className="card empty">
-          <h3>Choose your state</h3>
-          <p>Your state decides which regional board you appear on.</p>
-          <Link className="btn btn-primary" to="/settings">Set it in settings</Link>
-        </div>
+        <Empty card art="podium" title="Choose your state" action={<Link className="btn btn-primary" to="/settings">Set it in settings</Link>}>
+          Your state decides which regional board you appear on.
+        </Empty>
       ) : (
         <div className="card" style={{ overflowX: 'auto', marginBottom: 26 }}>
           <table className="board">

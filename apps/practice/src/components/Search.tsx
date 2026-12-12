@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { Empty } from './Empty';
 import { chapterName, matchesSearch, qCode, questions, subjectById, pyqTag } from '../content/bank';
 import { Icon } from './Icon';
 
@@ -32,7 +33,7 @@ export function Search({ onClose }: { onClose: () => void }) {
           <span className="kbd">Esc</span>
         </div>
         <div className="results">
-          {text.trim().length >= 2 && results.length === 0 && <div className="empty"><p>No question mentions that.</p></div>}
+          {text.trim().length >= 2 && results.length === 0 && <Empty compact art="search" title="No question mentions that">Try a shorter word, or the name of a chapter.</Empty>}
           {results.map((q, i) => (
             <button key={q.id} className={`res${i === sel ? ' sel' : ''}`} style={{ width: '100%', textAlign: 'left', background: 'none', border: 0 }} onMouseEnter={() => setSel(i)} onClick={() => open(q.id)}>
               <p>{q.text}{q.statements ? ` ${q.statements[0]}` : ''}</p>

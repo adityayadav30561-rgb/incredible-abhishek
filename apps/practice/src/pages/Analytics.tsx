@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { Empty } from '../components/Empty';
 import { SubjectIcon } from '../components/SubjectIcon';
 import { byId, questions, setToParams } from '../content/bank';
 import { DIFFICULTY_NAMES, FORMAT_NAMES, subjects } from '../content/taxonomy';
@@ -22,11 +23,9 @@ export function Analytics() {
     return (
       <div className="page">
         <div className="page-head"><div><h1>Analytics</h1><p>Accuracy, speed, weak chapters and how well you judge your own answers, worked out from everything you attempt.</p></div></div>
-        <div className="card empty">
-          <h2 className="h3">Nothing to analyse yet</h2>
-          <p>Answer a few questions and this page fills in.</p>
-          <Link className="btn btn-primary" to="/bank">Open the question bank</Link>
-        </div>
+        <Empty card art="chart" title="Nothing to analyse yet" action={<Link className="btn btn-primary" to="/bank">Open the question bank</Link>}>
+          Answer a few questions and this page fills in: accuracy by day, speed, weak chapters and how well you judge your own answers.
+        </Empty>
       </div>
     );
   }
