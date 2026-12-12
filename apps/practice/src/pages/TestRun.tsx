@@ -6,6 +6,8 @@ import { KEYS, Options, Stem } from '../components/QuestionView';
 import { clock } from '../lib/format';
 import { actions, getState, useStore, type Confidence } from '../lib/store';
 import { ignoreShortcut } from '../lib/keys';
+import { toast } from '../lib/toast';
+import { ToastHost } from '../components/ToastHost';
 
 const CONF: [Confidence, string][] = [['sure', 'Sure'], ['likely', 'Fairly sure'], ['guess', 'Guessing']];
 
@@ -59,9 +61,26 @@ export function TestRun() {
     if (left !== null && left <= 0 && t && !t.submittedAt) submit();
   }, [left, t, submit]);
 
+  // Warn once at five minutes and at one minute, as an invigilator would.
+  const warned = useRef<Set<number>>(new Set());
+  useEffect(() => {
+    if (left === null || !t || t.submittedAt) return;
+    for (const mark of [300, 60]) {
+      if (left <= mark && left > mark - 30 && !warned.current.has(mark)) {
+        warned.current.add(mark);
+        toast(mark === 300 ? 'Five minutes left' : 'One minute left');
+      }
+      if (left <= mark) warned.current.add(mark);
+    }
+  }, [left, t]);
+
   // Save the time spent when leaving the page.
   useEffect(() => {
-    const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
+    // Time away from the tab is not time spent on the question.
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') flush();
+      else enteredAt.current = Date.now();
+    };
     document.addEventListener('visibilitychange', onHide);
     return () => { document.removeEventListener('visibilitychange', onHide); flush(); };
   }, [flush]);
@@ -281,6 +300,7 @@ export function TestRun() {
           </div>
         </div>
       )}
+      <ToastHost />
     </div>
   );
 }

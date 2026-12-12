@@ -5,7 +5,7 @@ import { useStore, dueReviews, actions } from '../lib/store';
 import { ignoreShortcut } from '../lib/keys';
 import { useAccount } from '../lib/account';
 import { fmt, rankProgress } from '../lib/ranks';
-import { useToast } from '../lib/toast';
+import { ToastHost } from './ToastHost';
 import { Icon, type IconName } from './Icon';
 import { Insignia } from './Insignia';
 import { Search } from './Search';
@@ -22,7 +22,6 @@ export function Shell() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
-  const t = useToast();
   const { cur, next, pct } = rankProgress(s.xp);
   const due = dueReviews(s).length;
   const dark = s.profile.theme === 'dark';
@@ -131,7 +130,7 @@ export function Shell() {
       </nav>
 
       {searching && <Search onClose={() => setSearching(false)} />}
-      {t && <div className="toast" role="status">{t.text}{t.xp ? <b>+{t.xp} XP</b> : null}</div>}
+      <ToastHost />
     </>
   );
 }
