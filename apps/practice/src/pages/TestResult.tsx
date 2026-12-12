@@ -77,6 +77,12 @@ export function TestResult() {
             {pct(Math.max(0, sc.score), sc.max)}% of the maximum.
             {previous !== null && ` ${sc.score >= previous ? 'Up' : 'Down'} ${Math.abs(Math.round((sc.score - previous) * 100) / 100)} on your last attempt at this paper.`}
           </p>
+          <div className="split-bar" role="img" aria-label={`${sc.correct} right, ${sc.wrong} wrong, ${sc.skipped} left blank`}>
+            {sc.correct > 0 && <span className="ok" style={{ flexGrow: sc.correct }} />}
+            {sc.wrong > 0 && <span className="no" style={{ flexGrow: sc.wrong }} />}
+            {sc.skipped > 0 && <span className="skip" style={{ flexGrow: sc.skipped }} />}
+          </div>
+          <div className="split-key"><span><i className="ok" />Right</span><span><i className="no" />Wrong</span><span><i className="skip" />Blank</span></div>
         </div>
         <div className="score-cells">
           <div><b className="num" style={{ color: 'var(--green)' }}>{sc.correct}</b><span>Right · +{sc.correct * t.marking.correct}</span></div>

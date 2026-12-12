@@ -31,6 +31,13 @@ export function Daily() {
               <span className="stencil" style={{ fontSize: 72 }}>{d?.done ? right : answered.length}</span>
               <small>{d?.done ? `right out of ${ids.length}` : `of ${ids.length} answered`}</small>
             </div>
+            <ol className="dc-pips" aria-label={`${answered.length} of ${ids.length} answered, ${right} right`}>
+              {ids.map((id, i) => {
+                const v = d?.answers[id];
+                const st = v === undefined ? '' : v === byId.get(id)?.answer ? 'ok' : 'no';
+                return <li key={id} className={st} title={`Question ${i + 1}: ${st === 'ok' ? 'right' : st === 'no' ? 'wrong' : 'not answered'}`} />;
+              })}
+            </ol>
           </div>
           {next ? (
             <Link className="btn btn-brass btn-lg" to={`/play?daily=${t}&q=${next}`}>{answered.length ? 'Continue' : 'Start today\'s ten'}<Icon name="arrowRight" size={18} /></Link>

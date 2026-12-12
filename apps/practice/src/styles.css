@@ -1058,3 +1058,23 @@ a.list-row:hover { background: var(--surface-2); }
 @keyframes skel-wait { from { opacity: 0; } }
 @keyframes skel-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+/* Daily challenge: one pip per question of the day. */
+.dc-pips { display: flex; gap: 5px; margin: 16px 0 0; padding: 0; list-style: none; }
+.dc-pips li { width: 22px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .16); }
+.dc-pips li.ok { background: #5fbf7f; }
+.dc-pips li.no { background: #e0675a; }
+@media (prefers-reduced-motion: no-preference) {
+  .dc-pips li.ok, .dc-pips li.no { animation: pip-in .4s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes pip-in { from { transform: scaleX(.2); opacity: 0; } }
+
+/* Result: how the questions split. */
+.split-bar { display: flex; gap: 2px; height: 8px; margin-top: 18px; border-radius: 4px; overflow: hidden; }
+.split-bar span { min-width: 4px; }
+.split-bar .ok, .split-key .ok { background: #5fbf7f; }
+.split-bar .no, .split-key .no { background: #e0675a; }
+.split-bar .skip, .split-key .skip { background: rgba(255, 255, 255, .22); }
+.split-key { display: flex; gap: 14px; margin-top: 8px; font-size: 12px; color: rgba(255, 255, 255, .6); }
+.split-key span { display: inline-flex; align-items: center; gap: 6px; }
+.split-key i { width: 8px; height: 8px; border-radius: 2px; }
