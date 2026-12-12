@@ -1028,3 +1028,17 @@ a.list-row:hover { background: var(--surface-2); }
 .sub-cell { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
 .sub-cell svg { color: var(--fg-3); }
 @media (max-width: 560px) { .subject-badge { width: 48px; height: 48px; border-radius: 10px; } .subject-badge svg { width: 24px; height: 24px; } }
+
+/* Answer feedback, only on the moment of checking (not when a past answer is shown again). */
+@media (prefers-reduced-motion: no-preference) {
+  .just-checked .opt.right { animation: opt-pop .42s cubic-bezier(.2, .9, .3, 1.4); }
+  .just-checked .opt.right .key { animation: key-stamp .38s .06s cubic-bezier(.2, .9, .3, 1.5) both; }
+  .just-checked .opt.wrong { animation: opt-shake .38s ease-in-out; }
+  .verdict { animation: verdict-in .32s cubic-bezier(.2, .8, .2, 1); }
+  .verdict .xp { animation: xp-rise .6s .15s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes opt-pop { 40% { transform: scale(1.018); } }
+@keyframes key-stamp { from { transform: scale(.4) rotate(-20deg); } }
+@keyframes opt-shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+@keyframes verdict-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes xp-rise { from { opacity: 0; transform: translateY(8px) scale(.9); } }

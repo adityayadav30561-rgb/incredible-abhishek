@@ -157,7 +157,9 @@ export function Player() {
           )}
 
           <Stem q={q} />
-          <Options q={q} picked={shownChoice} reveal={revealed} struck={struck} onPick={revealed ? undefined : setPicked} onStrike={revealed ? undefined : strike} />
+          <div className={fresh ? 'just-checked' : undefined}>
+            <Options q={q} picked={shownChoice} reveal={revealed} struck={struck} onPick={revealed ? undefined : setPicked} onStrike={revealed ? undefined : strike} />
+          </div>
 
           {!revealed && (
             <div className="confbar">
