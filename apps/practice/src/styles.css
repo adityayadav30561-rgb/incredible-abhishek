@@ -1153,9 +1153,6 @@ a.list-row:hover { background: var(--surface-2); }
 @media (prefers-reduced-motion: reduce) {
   .modal-back > .modal { animation: none; }
 }
-.notice-x { margin: -6px -10px -6px auto; flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: var(--r); background: none; color: var(--fg-2); }
-.notice-x:hover { background: color-mix(in srgb, var(--brass) 18%, transparent); color: var(--fg); }
-.notice .notice-x svg { color: inherit; margin: 0; }
 @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
   .main > .page { animation: page-in .22s cubic-bezier(.2, .8, .2, 1); }
 }

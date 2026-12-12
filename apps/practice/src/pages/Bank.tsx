@@ -5,7 +5,6 @@ import { sections, subjects } from '../content/taxonomy';
 import { StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
 import { SubjectIcon } from '../components/SubjectIcon';
-import { SampleNotice } from '../components/SampleNotice';
 import { pct, signed } from '../lib/format';
 import { scoreTest, statusOf, useStore, type State } from '../lib/store';
 
@@ -38,7 +37,6 @@ export function Bank() {
         </div>
         <Link to="/bank/list" className="btn btn-line"><Icon name="filter" size={16} />All questions with filters</Link>
       </div>
-      <SampleNotice />
 
       <div className="list-head">
         <div className="seg" role="tablist">

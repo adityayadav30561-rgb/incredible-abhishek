@@ -7,7 +7,6 @@ import { Calendar, CalendarScale, Ring, StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
 import { SubjectIcon } from '../components/SubjectIcon';
 import { Insignia } from '../components/Insignia';
-import { SampleNotice } from '../components/SampleNotice';
 import { fmt, rankProgress } from '../lib/ranks';
 import { day, pct, signed } from '../lib/format';
 import { bestStreak, daysUntil, dueReviews, scoreTest, statusOf, streak, today, useStore } from '../lib/store';
@@ -60,7 +59,6 @@ export function Dashboard() {
 
   return (
     <div className="page">
-      <SampleNotice />
 
       <section className="brief topo">
         <div className="brief-top">

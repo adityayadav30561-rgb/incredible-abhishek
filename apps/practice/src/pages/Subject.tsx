@@ -6,7 +6,6 @@ import { sections } from '../content/taxonomy';
 import type { Question } from '../content/types';
 import { StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
-import { SampleNotice } from '../components/SampleNotice';
 import { ViewSwitch } from '../components/ViewSwitch';
 import { pct } from '../lib/format';
 import { statusOf, useStore, type State } from '../lib/store';
@@ -63,7 +62,6 @@ export function Subject() {
           </div>
         )}
       </div>
-      <SampleNotice />
       {all.length > 0 && <ViewSwitch subject={sub.id} view="topics" />}
 
       <div className="card stat-strip subj-strip">

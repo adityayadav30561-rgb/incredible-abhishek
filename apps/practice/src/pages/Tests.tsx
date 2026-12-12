@@ -6,7 +6,6 @@ import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Difficulty, Format, Marking, Paper, Question, Subject } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
 import { SubjectIcon } from '../components/SubjectIcon';
-import { SampleNotice } from '../components/SampleNotice';
 import { day, duration, plural, signed } from '../lib/format';
 import { actions, scoreTest, statusOf, useStore } from '../lib/store';
 
@@ -44,7 +43,6 @@ export function Tests() {
           <p>Every test is marked the way {exam.name} {exam.paper.label} is: {marks(exam.paper.marking)} per question. Answers in a test count as attempts everywhere else too.</p>
         </div>
       </div>
-      <SampleNotice />
 
       {open.length > 0 && (
         <div className="card" style={{ marginBottom: 20 }}>
