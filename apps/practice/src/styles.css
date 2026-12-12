@@ -1042,3 +1042,19 @@ a.list-row:hover { background: var(--surface-2); }
 @keyframes opt-shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
 @keyframes verdict-in { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes xp-rise { from { opacity: 0; transform: translateY(8px) scale(.9); } }
+
+/* Loading skeletons. */
+.skel-page, .skel-chat { animation: skel-wait .25s .25s both; }
+.skel-page { display: grid; gap: 14px; align-content: start; width: 100%; }
+.skel { border-radius: 8px; background: linear-gradient(90deg, var(--sunk) 0 40%, color-mix(in srgb, var(--sunk) 55%, var(--surface)) 50%, var(--sunk) 60% 100%) 0 0 / 300% 100%; animation: skel-sheen 1.4s linear infinite; }
+.skel-title { height: 34px; width: 32%; }
+.skel-line { height: 12px; margin: 6px 0; }
+.skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 10px; }
+.skel-card { height: 118px; border-radius: var(--r); }
+.skel-block { height: 220px; border-radius: var(--r); }
+.skel-chat { display: grid; gap: 18px; padding: 20px; }
+.skel-msg { display: flex; gap: 12px; align-items: flex-start; }
+.skel-avatar { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+@keyframes skel-wait { from { opacity: 0; } }
+@keyframes skel-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }

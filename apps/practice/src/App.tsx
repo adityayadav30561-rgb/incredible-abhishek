@@ -4,6 +4,7 @@ import { Shell } from './components/Shell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useStore } from './lib/store';
 import { Dashboard } from './pages/Dashboard';
+import { PageSkeleton } from './components/Skeleton';
 import { NotFound } from './pages/NotFound';
 
 // Pages other than the command centre load on first visit, and in the background once the app is idle.
@@ -88,7 +89,7 @@ export function App() {
       <Theme />
       <Preload />
       <Routes>
-        <Route path="/tests/run/:id" element={<ErrorBoundary><Suspense fallback={<div className="page-loading" />}><TestRun /></Suspense></ErrorBoundary>} />
+        <Route path="/tests/run/:id" element={<ErrorBoundary><Suspense fallback={<PageSkeleton />}><TestRun /></Suspense></ErrorBoundary>} />
         <Route element={<Shell />}>
           <Route index element={<Dashboard />} />
           <Route path="bank" element={<Bank />} />

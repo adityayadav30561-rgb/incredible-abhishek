@@ -9,6 +9,7 @@ import { useToast } from '../lib/toast';
 import { Icon, type IconName } from './Icon';
 import { Insignia } from './Insignia';
 import { Search } from './Search';
+import { PageSkeleton } from './Skeleton';
 import { ErrorBoundary } from './ErrorBoundary';
 
 // Inside the main site (during development) the way back is '/'; on its own subdomain, the full address.
@@ -118,7 +119,7 @@ export function Shell() {
       </header>
 
       <main className="main">
-        <ErrorBoundary key={pathname}><Suspense fallback={<div className="page-loading" />}><Outlet /></Suspense></ErrorBoundary>
+        <ErrorBoundary key={pathname}><Suspense fallback={<PageSkeleton />}><Outlet /></Suspense></ErrorBoundary>
       </main>
 
       <nav className="tabbar">

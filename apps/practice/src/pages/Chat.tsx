@@ -6,6 +6,7 @@ import { useAccount, type Account } from '../lib/account';
 import { backendMode, fmtDate, stateRoom } from '../lib/backend';
 import { blocks, chat, MAX_LEN, useBlocked, useRoom, type Message } from '../lib/chat';
 import { toast } from '../lib/toast';
+import { ChatSkeleton } from '../components/Skeleton';
 import { Rules } from './Account';
 
 export function Chat() {
@@ -130,7 +131,7 @@ function Thread({ room, me, r }: { room: string; me: Account; r: ReturnType<type
     <>
       <div className="chat-list" ref={list} onScroll={onScroll} aria-live="polite" aria-label="Messages">
         {r.more && <div className="chat-older"><button className="btn btn-ghost btn-sm" onClick={older}>Load earlier messages</button></div>}
-        {r.loading && <p className="chat-empty dim">Loading messages…</p>}
+        {r.loading && <ChatSkeleton />}
         {r.error && <p className="chat-empty form-err">{r.error}</p>}
         {!r.loading && !r.error && !shown.length && (
           <div className="chat-empty"><Icon name="chat" size={26} /><b>No messages yet</b><span className="dim">{room === 'global' ? 'Say hello to everyone preparing for CAPF AC.' : `Be the first from ${me.state} to say hello.`}</span></div>
