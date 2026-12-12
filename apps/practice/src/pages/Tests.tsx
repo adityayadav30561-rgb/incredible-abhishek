@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Empty } from '../components/Empty';
-import { archive, filterQuestions, fixedSectionals, mainExam, mockPapers, papers, paramsToSet, pyqExams, pyqPapers } from '../content/bank';
-import { FORMAT_NAMES, subjects } from '../content/taxonomy';
+import { archive, filterQuestions, fixedSectionals, mainExam, mockPapers, papers, paramsToSet, pyqPapers, questions } from '../content/bank';
+import { exams, FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Difficulty, Format, Marking, Paper, Question, Subject } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
 import { SubjectIcon } from '../components/SubjectIcon';
@@ -374,11 +374,12 @@ function Builder() {
           <div className="seg" style={{ marginBottom: 10 }}>
             {[['', 'Everything'], ['pyq', 'PYQs only'], ['mcq', 'Practice MCQs']].map(([v, l]) => <button key={v} className={source === v ? 'on' : ''} onClick={() => setSource(v)}>{l}</button>)}
           </div>
-          {pyqExams.length > 1 && (
-            <div className="toggles" style={{ marginBottom: 10 }} aria-label="Asked in">
-              {pyqExams.map((e) => <button key={e.id} className={examsF.includes(e.id) ? 'on' : ''} onClick={() => flip(examsF, e.id, setExamsF)}>{e.name}</button>)}
-            </div>
-          )}
+          <div className="toggles" style={{ marginBottom: 10 }} aria-label="Asked in">
+            {exams.map((e) => {
+              const n = questions.filter((q) => q.source === 'pyq' && q.exam === e.id).length;
+              return <button key={e.id} disabled={!n && !examsF.includes(e.id)} className={examsF.includes(e.id) ? 'on' : ''} onClick={() => flip(examsF, e.id, setExamsF)} title={n ? e.long : `${e.long}: no questions yet`}>{e.name} <span className="num" style={{ opacity: 0.6 }}>{n}</span></button>;
+            })}
+          </div>
           <div className="toggles">
             {archive.map((a) => <button key={a.year} disabled={!a.questions.length} style={!a.questions.length ? { opacity: 0.4 } : undefined} className={years.includes(a.year) ? 'on' : ''} onClick={() => flip(years, a.year, setYears)}>{a.year}</button>)}
           </div>

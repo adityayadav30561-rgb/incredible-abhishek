@@ -1,13 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Empty } from '../components/Empty';
-import { chapterName, filterQuestions, formatOf, paramsToSet, qCode, questions, subjectById, pyqTag, pyqExams, mockPapers, fixedSectionals, testsOf, testLabel } from '../content/bank';
-import { FORMAT_NAMES, subjects } from '../content/taxonomy';
+import { chapterName, filterQuestions, formatOf, paramsToSet, qCode, questions, subjectById, pyqTag, mockPapers, fixedSectionals, testsOf, testLabel } from '../content/bank';
+import { FORMAT_NAMES, subjects, exams } from '../content/taxonomy';
 import type { Format } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
 import { ViewSwitch } from '../components/ViewSwitch';
 import { resolveSet, type Status } from '../lib/sets';
 import { actions, statusOf, useStore } from '../lib/store';
+
+// PYQs per exam, for the Asked in filter.
+const pyqCount = new Map<string, number>();
+for (const q of questions) if (q.source === 'pyq') pyqCount.set(q.exam, (pyqCount.get(q.exam) ?? 0) + 1);
 
 const STATUSES: [Status, string][] = [['new', 'Not attempted'], ['correct', 'Right'], ['wrong', 'Wrong'], ['saved', 'Bookmarked'], ['noted', 'With notes']];
 const PAGE = 40;
@@ -133,6 +137,20 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
               ))}
             </div>
           </div>
+          <div className="f-sec">
+            <h3 className="h4">Asked in</h3>
+            <div className="toggles">
+              {exams.map((e) => {
+                const n = pyqCount.get(e.id) ?? 0;
+                const on = !!f.exam?.includes(e.id);
+                return (
+                  <button key={e.id} className={on ? 'on' : ''} disabled={!n && !on} onClick={() => toggle('exam', e.id)} title={n ? e.long : `${e.long}: no questions yet`}>
+                    {e.name} <span className="num" style={{ opacity: 0.6 }}>{n}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           {scoped.length > 0 ? (
             <div className="f-sec tree">
               <h3 className="h4">Topic</h3>
@@ -168,16 +186,6 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
                   <span className="n">{counts.bySub.get(sub.id)}</span>
                 </button>
               ))}
-            </div>
-          )}
-          {pyqExams.length > 1 && (
-            <div className="f-sec">
-              <h3 className="h4">Asked in</h3>
-              <div className="toggles">
-                {pyqExams.map((e) => (
-                  <button key={e.id} className={f.exam?.includes(e.id) ? 'on' : ''} onClick={() => toggle('exam', e.id)} title={e.long}>{e.name}</button>
-                ))}
-              </div>
             </div>
           )}
           {years.length > 0 && (
