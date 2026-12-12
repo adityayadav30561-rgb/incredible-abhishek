@@ -5,6 +5,7 @@ import { paperInfo, sections, subjects } from '../content/taxonomy';
 import type { Question } from '../content/types';
 import { StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
+import { SubjectIcon } from '../components/SubjectIcon';
 import { pct, signed } from '../lib/format';
 import { scoreTest, statusOf, useStore, type State } from '../lib/store';
 
@@ -106,7 +107,7 @@ export function YearPaper() {
                 <div className="card topics">
                   {rows.map(({ sub, total, done, c, w, next }) => (
                     <div key={sub.id} className="topic">
-                      <span className="t-n t-code">{sub.code}</span>
+                      <span className="t-n t-code" title={sub.code}><SubjectIcon id={sub.id} size={20} /></span>
                       <div className="t-main">
                         <Link to={`/play?subject=${sub.id}&year=${year}&source=pyq&exam=capf-ac&q=${next.id}`}><h3>{sub.name}</h3></Link>
                         <div className="chips"><span className="tag num">{total} {total === 1 ? 'question' : 'questions'}</span><span className="tag fmt num">{done} answered</span></div>

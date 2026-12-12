@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { SubjectIcon } from '../components/SubjectIcon';
 import { byId, questions, setToParams } from '../content/bank';
 import { DIFFICULTY_NAMES, FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Format } from '../content/types';
@@ -84,7 +85,7 @@ export function Analytics() {
             <tbody>
               {a.subjects.map((r) => (
                 <tr key={r.id}>
-                  <td><Link to={`/bank/list?${setToParams({ subject: [r.id] })}`} style={{ fontWeight: 600 }}>{r.name}</Link></td>
+                  <td><Link className="sub-cell" to={`/bank/list?${setToParams({ subject: [r.id] })}`}><SubjectIcon id={r.id} size={16} />{r.name}</Link></td>
                   <td><StackBar correct={r.right} wrong={r.n - r.right} total={r.total} title={`${r.name}: ${r.right} right, ${r.n - r.right} wrong, ${r.total - r.n} not attempted`} /></td>
                   <td className="r num">{r.n ? `${pct(r.right, r.n)}%` : '—'}</td>
                   <td className="r mono">{r.sec ? `${r.sec}s` : '—'}</td>

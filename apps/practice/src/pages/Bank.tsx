@@ -4,6 +4,7 @@ import { archive, filterQuestions, trends } from '../content/bank';
 import { sections, subjects } from '../content/taxonomy';
 import { StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
+import { SubjectIcon } from '../components/SubjectIcon';
 import { SampleNotice } from '../components/SampleNotice';
 import { pct, signed } from '../lib/format';
 import { scoreTest, statusOf, useStore, type State } from '../lib/store';
@@ -84,7 +85,7 @@ function Subjects({ s }: { s: State }) {
             <div className="subj-grid">
               {mine.map(({ sub, total, done, c, w, pyq, topics }) => (
                 <Link key={sub.id} to={`/bank/s/${sub.id}`} className={`card subj${total ? '' : ' empty-subj'}`}>
-                  <span className="code-box">{sub.code}</span>
+                  <span className="code-box" title={sub.code}><SubjectIcon id={sub.id} size={22} /></span>
                   <div className="subj-main">
                     <h3>{sub.name}</h3>
                     <div className="chips">

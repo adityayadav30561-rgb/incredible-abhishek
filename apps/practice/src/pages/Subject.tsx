@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
+import { SubjectIcon } from '../components/SubjectIcon';
 import { filterQuestions, subjectById } from '../content/bank';
 import { sections } from '../content/taxonomy';
 import type { Question } from '../content/types';
@@ -48,9 +49,12 @@ export function Subject() {
         <Link to="/bank">Question bank</Link><span>/</span><span>{section?.name}</span>
       </div>
       <div className="page-head" style={{ marginBottom: 18 }}>
-        <div>
+        <div className="subject-head">
+          <span className="subject-badge" title={sub.code}><SubjectIcon id={sub.id} size={30} stroke={1.6} /></span>
+          <div>
           <h1>{sub.name}</h1>
           <p className="num">{all.length ? `${all.length} questions across ${loaded} of ${sub.chapters.length} topics.` : `${sub.chapters.length} topics. Questions are being added.`}</p>
+          </div>
         </div>
         {all.length > 0 && (
           <div className="row wrap">

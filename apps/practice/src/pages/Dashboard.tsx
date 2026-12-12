@@ -4,6 +4,7 @@ import { chapterName, dailyIds, questions, subjectById } from '../content/bank';
 import { subjects } from '../content/taxonomy';
 import { Calendar, CalendarScale, Ring, StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
+import { SubjectIcon } from '../components/SubjectIcon';
 import { Insignia } from '../components/Insignia';
 import { SampleNotice } from '../components/SampleNotice';
 import { fmt, rankProgress } from '../lib/ranks';
@@ -162,7 +163,7 @@ export function Dashboard() {
               const att = r.c + r.w;
               return (
                 <Link key={sub.id} to={`/bank/s/${sub.id}`} className="mastery-row">
-                  <span className="code-box">{sub.code}</span>
+                  <span className="code-box" title={sub.code}><SubjectIcon id={sub.id} size={18} /></span>
                   <div>
                     <b>{sub.name}</b>
                     <StackBar correct={r.c} wrong={r.w} total={Math.max(1, r.total)} />

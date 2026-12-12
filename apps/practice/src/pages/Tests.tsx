@@ -4,6 +4,7 @@ import { archive, filterQuestions, fixedSectionals, mainExam, mockPapers, papers
 import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Difficulty, Format, Marking, Paper, Question, Subject } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
+import { SubjectIcon } from '../components/SubjectIcon';
 import { SampleNotice } from '../components/SampleNotice';
 import { day, duration, plural, signed } from '../lib/format';
 import { actions, scoreTest, statusOf, useStore } from '../lib/store';
@@ -226,7 +227,7 @@ function Sectional({ highlight }: { highlight: string | null }) {
           <div className="card fixed-sect">
             {fixed.map(({ sub, list }) => (
               <div key={sub.id} className="fs-sub">
-                <div className="fs-head"><span className="code">{sub.code}</span><h3>{sub.name}</h3></div>
+                <div className="fs-head"><span className="fs-ico"><SubjectIcon id={sub.id} size={18} /></span><div><span className="code">{sub.code}</span><h3>{sub.name}</h3></div></div>
                 <div className="fs-list">
                   {list.map((p) => <FixedRow key={p.id} p={p} highlight={highlight} onStart={paper.start} />)}
                 </div>
