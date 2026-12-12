@@ -45,7 +45,6 @@ export function YearPaper() {
   if (!entry || !data || !entry.questions.length) return <Navigate to="/bank?view=years" replace />;
   const { qs, bySubject, sum, best } = data;
   const info = paperInfo[year];
-  const unofficial = qs.some((q) => q.key === 'unofficial');
 
   return (
     <div className="page">
@@ -64,15 +63,6 @@ export function YearPaper() {
           {entry.paper && <Link className="btn btn-primary" to={`/tests?paper=${entry.paper.id}`}><Icon name="clock" size={16} />Take the full paper</Link>}
         </div>
       </div>
-
-      {unofficial && (
-        <div className="notice">
-          <Icon name="info" size={18} />
-          <span>
-            <b>Answers worked out by Ace Defence.</b> UPSC has not published the official key for this paper yet. Questions whose answer is open to doubt are marked in the explanation.
-          </span>
-        </div>
-      )}
 
       <div className="card stat-strip subj-strip">
         <div><b className="num">{sum.total}</b><span>Questions</span></div>
