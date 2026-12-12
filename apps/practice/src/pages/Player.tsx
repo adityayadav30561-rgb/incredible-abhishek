@@ -46,6 +46,22 @@ export function Player() {
   const [retrying, setRetrying] = useState(false);
   const [noting, setNoting] = useState(false);
   const shownAt = useRef(Date.now());
+  // What was checked in this sitting, for the recap at the end of the set.
+  const sitting = useRef(new Map<string, { ok: boolean; xp: number }>());
+  const [recap, setRecap] = useState(false);
+  const setKey = set.query;
+  useEffect(() => { sitting.current = new Map(); setRecap(false); }, [setKey]);
+
+  // Time with the tab hidden is not time spent on the question.
+  useEffect(() => {
+    let hiddenAt = 0;
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+      else if (hiddenAt) { shownAt.current += Date.now() - hiddenAt; hiddenAt = 0; }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
 
   useEffect(() => {
     setPicked(null); setConf(null); setStruck([]); setFresh(null); setRetrying(false);
@@ -60,9 +76,14 @@ export function Player() {
   const revealed = fresh !== null || lockedChoice !== undefined;
   const shownChoice = fresh ? picked : lockedChoice ?? picked;
 
+  const finish = () => {
+    if (sitting.current.size && set.via !== 'daily') setRecap(true);
+    else navigate(set.back.to);
+  };
   const go = (i: number) => {
     const target = set.questions[i];
     if (target) navigate(`/play?${set.query}&q=${target.id}`, { replace: true });
+    else if (i >= set.questions.length && revealed) finish();
   };
 
   const check = () => {
@@ -71,6 +92,7 @@ export function Player() {
     // Checked fresh: a set opened before midnight is yesterday's by now, and counts as practice.
     const xp = dailyDate === today() ? actions.answerDaily(dailyDate!, q.id, picked, ms) : actions.answer(q.id, picked, { ms, conf: conf ?? undefined, via: dailyDate ? 'practice' : set.via });
     setFresh({ xp });
+    sitting.current.set(q.id, { ok: picked === q.answer, xp });
   };
 
   const strike = (i: number) => setStruck((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i]));
@@ -78,7 +100,7 @@ export function Player() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (ignoreShortcut(e)) return;
-      if (!q) return;
+      if (!q || recap) return;
       const k = e.key.toUpperCase();
       const n = KEYS.indexOf(k);
       if (n >= 0 && n < q.options.length && !revealed) {
@@ -104,6 +126,8 @@ export function Player() {
         </Empty>
       </div>
     );
+
+  if (recap) return <Recap set={set} sitting={sitting.current} onAgain={() => { sitting.current = new Map(); setRecap(false); go(0); }} />;
 
   const correct = shownChoice === q.answer;
   const attempts = s.attempts[q.id] ?? [];
@@ -206,7 +230,7 @@ export function Player() {
           {index < set.questions.length - 1 ? (
             <button className={`btn ${revealed ? 'btn-primary' : 'btn-line'}`} onClick={() => go(index + 1)}>{revealed ? 'Next' : 'Skip'}<Icon name="chevronRight" size={18} /></button>
           ) : (
-            <Link className="btn btn-primary" to={set.back.to}>Finish</Link>
+            <button className="btn btn-primary" onClick={finish}>Finish<Icon name="check" size={18} /></button>
           )}
         </div>
         <div className="hints">
@@ -217,6 +241,52 @@ export function Player() {
           <span><span className="kbd">B</span> bookmark</span>
         </div>
       </div>
+    </div>
+  );
+}
+
+type SetInfo = { title: string; questions: Question[]; back: { label: string; to: string } };
+
+/** The end of a practice sitting: how it went, and the ones to try again. */
+function Recap({ set, sitting, onAgain }: { set: SetInfo; sitting: Map<string, { ok: boolean; xp: number }>; onAgain: () => void }) {
+  const rows = [...sitting.entries()];
+  const right = rows.filter(([, r]) => r.ok).length;
+  const missed = rows.filter(([, r]) => !r.ok).map(([id]) => id);
+  const xp = rows.reduce((a, [, r]) => a + r.xp, 0);
+  const acc = Math.round((right / rows.length) * 100);
+  const retry = new URLSearchParams({ ids: missed.join(','), title: `${set.title}: missed`, back: set.back.to });
+  const R = 44, C = 2 * Math.PI * R;
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  return (
+    <div className="page" style={{ maxWidth: 720 }}>
+      <h1 className="sr">{set.title}: sitting complete</h1>
+      <section className="card recap">
+        <div className="recap-top topo">
+          <div className="ring" style={{ width: 112, height: 112 }}>
+            <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
+              <circle cx="56" cy="56" r={R} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="9" />
+              <circle className="recap-arc" cx="56" cy="56" r={R} fill="none" stroke="var(--brass-300)" strokeWidth="9" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - acc / 100)} style={{ '--c': C } as React.CSSProperties} />
+            </svg>
+            <div className="ring-in"><b>{acc}%</b><span>right</span></div>
+          </div>
+          <div>
+            <span className="mono">Sitting complete</span>
+            <h2>{set.title}</h2>
+            <p>{rows.length === set.questions.length ? 'You went through the whole set.' : `You checked ${rows.length} of ${set.questions.length} here.`} {missed.length ? `${missed.length === 1 ? 'One is' : `${missed.length} are`} now in your revision queue.` : 'Not one missed.'}</p>
+          </div>
+        </div>
+        <div className="recap-cells">
+          <div><b className="num">{rows.length}</b><span>Checked</span></div>
+          <div><b className="num" style={{ color: 'var(--green)' }}>{right}</b><span>Right</span></div>
+          <div><b className="num" style={{ color: 'var(--red)' }}>{missed.length}</b><span>Missed</span></div>
+          <div><b className="num">+{xp}</b><span>XP earned</span></div>
+        </div>
+        <div className="recap-actions">
+          {missed.length > 0 && <Link className="btn btn-primary" to={`/play?${retry.toString()}`}><Icon name="repeat" size={17} />Retry {missed.length} missed</Link>}
+          <button className="btn btn-line" onClick={onAgain}>Start the set again</button>
+          <Link className="btn btn-ghost" to={set.back.to}>{set.back.label === 'Back' ? 'Done' : `Back to ${set.back.label.toLowerCase()}`}</Link>
+        </div>
+      </section>
     </div>
   );
 }
