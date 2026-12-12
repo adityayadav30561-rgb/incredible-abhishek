@@ -6,10 +6,12 @@ import { STATES } from '../lib/format';
 import { fmt } from '../lib/ranks';
 import { actions, DEFAULT_EXAM_DATE, today, useStore } from '../lib/store';
 import { toast } from '../lib/toast';
+import { useInstall } from '../lib/install';
 
 export function Settings() {
   const s = useStore();
   const p = s.profile;
+  const app = useInstall();
   const acc = useAccount();
   const file = useRef<HTMLInputElement>(null);
   const [confirmReset, setConfirmReset] = useState('');
@@ -81,6 +83,26 @@ export function Settings() {
           <button className={p.theme === 'dark' ? 'on' : ''} onClick={() => actions.setProfile({ theme: 'dark' })}><Icon name="moon" size={15} /> Night</button>
         </div>
       </section>
+
+      {app.kind !== 'installed' && (
+        <section className="card pad settings-sec">
+          <h2 className="h3">Install the app</h2>
+          {app.kind === 'ios' ? (
+            <ol className="install-steps">
+              <li>Tap <Icon name="share" size={16} /> <b>Share</b> in Safari's toolbar.</li>
+              <li>Choose <b>Add to Home Screen</b>.</li>
+              <li>Open CAPF Practice from your home screen. It runs full screen, and what you have opened keeps working offline.</li>
+            </ol>
+          ) : (
+            <>
+              <p className="dim" style={{ fontSize: 14, marginBottom: 14 }}>Put CAPF Practice on your home screen or desktop. It opens full screen like any app, and what you have opened keeps working offline.</p>
+              {app.kind === 'prompt'
+                ? <button className="btn btn-primary" onClick={() => app.install().then((ok) => ok && toast('Installed. Find it on your home screen.'))}><Icon name="download" size={17} />Install</button>
+                : <p className="dim" style={{ fontSize: 13.5 }}>Your browser has not offered it yet. In Chrome or Edge, use the install icon in the address bar or <b>Add to Home screen</b> in the menu.</p>}
+            </>
+          )}
+        </section>
+      )}
 
       <section className="card pad settings-sec">
         <h2 className="h3">Your progress</h2>

@@ -1,6 +1,6 @@
 // Offline support. Pages: network first, falling back to the cached shell.
-// Built assets have hashed names, so they are cached on first use and never change.
-const CACHE = 'ia-practice-v1';
+// Built assets, question figures and icons are cached on first use.
+const CACHE = 'ia-practice-v2';
 const scope = self.registration.scope;
 
 self.addEventListener('install', (e) => {
@@ -21,7 +21,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-    if (res.ok && new URL(req.url).pathname.includes('/assets/')) {
+    // Hashed build files, question figures and icons never change under the same name.
+    if (res.ok && /\/(assets|q)\/|\.(png|svg|webmanifest)$/.test(new URL(req.url).pathname)) {
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(req, copy));
     }
