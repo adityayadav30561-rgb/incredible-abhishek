@@ -82,7 +82,6 @@ export function Ranks() {
             <tr><td>First attempt at a question, right</td><td className="r num"><b>+{XP.correct}</b></td></tr>
             <tr><td>First attempt at a question, wrong</td><td className="r num"><b>+{XP.wrong}</b></td></tr>
             <tr><td>Finishing a test</td><td className="r num"><b>+{XP.test}</b></td></tr>
-            <tr><td>Completing the daily challenge</td><td className="r num"><b>+{XP.daily}</b></td></tr>
             <tr><td>A revision question answered right</td><td className="r num"><b>+{XP.revision}</b></td></tr>
             <tr><td colSpan={2} className="muted" style={{ fontSize: 13.5 }}>Repeating a question earns nothing, so your rank reflects how much of the bank you have covered and revised.</td></tr>
           </tbody>

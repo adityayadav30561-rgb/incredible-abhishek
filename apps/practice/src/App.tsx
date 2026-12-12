@@ -17,7 +17,6 @@ const pages = {
   YearPaper: () => import('./pages/YearPaper').then((m) => ({ default: m.YearPaper })),
   TopicPyqs: () => import('./pages/TopicPyqs').then((m) => ({ default: m.TopicPyqs })),
   BankList: () => import('./pages/BankList').then((m) => ({ default: m.BankList })),
-  Daily: () => import('./pages/Daily').then((m) => ({ default: m.Daily })),
   Duels: () => import('./pages/Duels').then((m) => ({ default: m.Duels })),
   Leaderboard: () => import('./pages/Leaderboard').then((m) => ({ default: m.Leaderboard })),
   Player: () => import('./pages/Player').then((m) => ({ default: m.Player })),
@@ -36,7 +35,6 @@ const Subject = lazy(pages.Subject);
 const YearPaper = lazy(pages.YearPaper);
 const TopicPyqs = lazy(pages.TopicPyqs);
 const BankList = lazy(pages.BankList);
-const Daily = lazy(pages.Daily);
 const Duels = lazy(pages.Duels);
 const Leaderboard = lazy(pages.Leaderboard);
 const Player = lazy(pages.Player);
@@ -95,7 +93,8 @@ export function App() {
           <Route path="bank/list" element={<BankList />} />
           <Route path="bookmarks" element={<BankList bookmarks />} />
           <Route path="play" element={<Player />} />
-          <Route path="daily" element={<Daily />} />
+          {/* The daily challenge is off for now; old links land on the home page. */}
+          <Route path="daily" element={<Navigate to="/" replace />} />
           <Route path="revision" element={<Revision />} />
           <Route path="tests" element={<Tests />} />
           <Route path="tests/result/:id" element={<TestResult />} />

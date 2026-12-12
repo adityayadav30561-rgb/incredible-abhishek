@@ -40,7 +40,6 @@ export function Shell() {
   const groups: { label: string; items: Item[] }[] = [
     { label: 'Practice', items: [
       { to: '/bank', label: 'Question bank', icon: 'bank' },
-      { to: '/daily', label: 'Daily challenge', icon: 'calendar' },
       { to: '/revision', label: 'Revision', icon: 'repeat', count: due },
       { to: '/bookmarks', label: 'Bookmarks & notes', icon: 'bookmark' },
     ] },

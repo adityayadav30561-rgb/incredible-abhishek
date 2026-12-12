@@ -15,7 +15,7 @@ export function Leaderboard() {
 
   const tests = Object.values(s.tests).filter((t) => t.submittedAt && t.questionIds.length >= 10);
   const bestTest = tests.map((t) => ({ t, p: pct(Math.max(0, scoreTest(t).score), scoreTest(t).max) })).sort((a, b) => b.p - a.p)[0];
-  const dailyBest = Object.entries(s.daily).filter(([, d]) => d.done).length;
+  const testsDone = Object.values(s.tests).filter((x) => x.submittedAt).length;
   const answered = Object.keys(s.attempts).length;
 
   return (
@@ -70,7 +70,7 @@ export function Leaderboard() {
         <div><b className="num">{fmt(answered)}</b><span>Questions covered</span></div>
         <div><b className="num">{bestStreak(s.days)}</b><span>Longest streak, days</span></div>
         <div><b className="num">{bestTest ? `${bestTest.p}%` : '—'}</b><span>{bestTest ? `Best test · ${day(bestTest.t.submittedAt!)}` : 'Best test (10+ Qs)'}</span></div>
-        <div><b className="num">{dailyBest}</b><span>Daily challenges done</span></div>
+        <div><b className="num">{testsDone}</b><span>Tests finished</span></div>
         <div><b className="num">{fmt(s.xp)}</b><span>Total XP</span></div>
       </div>
     </div>

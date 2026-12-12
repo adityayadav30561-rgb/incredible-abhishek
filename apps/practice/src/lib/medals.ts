@@ -19,10 +19,6 @@ export const MEDALS: MedalDef[] = [
     value: (s) => tests(s).filter((t) => t.questionIds.length >= 20 && scoreTest(t).score >= 0.9 * scoreTest(t).max).length,
   },
   {
-    id: 'daily-7', name: 'Daily Drill', how: 'Complete seven daily challenges.', metal: 'silver', glyph: 'D7', goal: 7,
-    value: (s) => Object.values(s.daily).filter((d) => d.done).length,
-  },
-  {
     id: 'revision-25', name: 'Second Look', how: 'Get 25 revision questions right.', metal: 'bronze', glyph: 'R', goal: 25,
     value: (s) => Object.values(s.attempts).reduce((n, list) => n + list.filter((a) => a.via === 'revision' && a.correct).length, 0),
   },

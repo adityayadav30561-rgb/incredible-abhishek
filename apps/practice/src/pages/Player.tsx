@@ -128,7 +128,8 @@ export function Player() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  if (dailyDate && dailyDate > today()) return <Navigate to="/daily" replace />;
+  // The daily challenge is off for now: its old links go home.
+  if (dailyDate) return <Navigate to="/" replace />;
   if (!q)
     return (
       <div className="page">

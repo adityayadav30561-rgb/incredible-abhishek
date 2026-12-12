@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { Empty } from '../components/Empty';
-import { chapterName, dailyIds, questions, subjectById } from '../content/bank';
+import { chapterName, questions, subjectById } from '../content/bank';
 import { subjects } from '../content/taxonomy';
 import { Calendar, CalendarScale, Ring, StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
@@ -23,9 +23,7 @@ export function Dashboard() {
   const done = s.days[t] ?? 0;
   const left = daysUntil(s.profile.examDate);
   const due = dueReviews(s).length;
-  const daily = s.daily[t];
-  const dIds = dailyIds(t);
-  const dDone = dIds.filter((id) => daily?.answers[id] !== undefined).length;
+  const finished = Object.values(s.tests).filter((x) => x.submittedAt).length;
 
   const st = useMemo(() => {
     let attempted = 0, correct = 0;
@@ -115,13 +113,13 @@ export function Dashboard() {
           </div>
           <div className="m-foot"><span className="tag num">{st.attempted} of {questions.length} done</span><Icon name="arrowRight" size={18} /></div>
         </Link>
-        <Link to="/daily" className="card mission">
-          <div className="m-top"><span className="m-ico"><Icon name="calendar" /></span>{daily?.done && <span className="bub correct"><Icon name="check" size={13} /></span>}</div>
+        <Link to="/tests" className="card mission">
+          <div className="m-top"><span className="m-ico"><Icon name="clock" /></span></div>
           <div>
-            <h3>Daily challenge</h3>
-            <p style={{ marginTop: 6 }}>{daily?.done ? 'Done for today. A new set arrives at midnight.' : `Ten questions, the same for everyone today.`}</p>
+            <h3>Take a test</h3>
+            <p style={{ marginTop: 6 }}>A full PYQ paper under the exam clock, or a sectional of your own.</p>
           </div>
-          <div className="m-foot"><span className="tag num">{dDone} of {dIds.length} answered</span><Icon name="arrowRight" size={18} /></div>
+          <div className="m-foot"><span className="tag num">{finished} {finished === 1 ? 'test' : 'tests'} finished</span><Icon name="arrowRight" size={18} /></div>
         </Link>
         <Link to="/revision" className="card mission">
           <div className="m-top"><span className="m-ico"><Icon name="repeat" /></span></div>
