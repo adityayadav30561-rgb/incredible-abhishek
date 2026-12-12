@@ -27,15 +27,24 @@
  *   sitting     optional; I or II, for exams held twice a year (CDS, NDA)
  *   number      optional; the question's number in the printed paper
  *
- * PYQs of any exam in taxonomy.ts can be added (capf-ac, cse, cds, nda, geo, epfo, cms,
- * ese, ifos, state-psc). Only CAPF AC years become full papers; the others are shown topic
- * by topic and tagged with the exam they were asked in.
+ * PYQs of any exam in taxonomy.ts can be added: capf-ac, cse (CSE Prelims), cds, nda,
+ * cisf-ac (CISF AC LDCE), geo (Combined Geo-Scientist), uppcs. Only CAPF AC years become
+ * full papers; the others are shown subject by subject and topic by topic, tagged with the
+ * exam they were asked in.
+ *
+ * NCERT practice (Class 9 to 12), on an mcq row (columns optional):
+ *   ncert_book           a book id from ncertBooks in taxonomy.ts, e.g. 11-polity-constitution
+ *   ncert_chapter        the chapter number in that book
+ *   ncert_chapter_title  the chapter's title as printed; the same on every row of a chapter
  *
  * Fixed tests, the same for every student (columns optional):
  *   mock        a number: the row goes into Full Mock <number>, in sheet order
  *   sectional   a number: the row goes into "<Subject> Sectional <number>"
  *   mock_title, sectional_title      a title, e.g. "Indian Polity Sectional 2: Parliament"
  *   sectional_topic                  yes, if the sectional covers only this row's chapter
+ *   topic_test  a number: the row goes into "<Topic> Test <number>", a fixed test on this
+ *               row's topic, numbered within its subject (shown under Topic tests)
+ *   topic_test_title, topic_test_minutes, topic_test_video   as for mocks
  *   mock_minutes, sectional_minutes  the time limit; about a minute a question when empty
  *   mock_video, sectional_video      a link to the test's discussion video
  * Each only needs filling in once per test, on any of its rows.
@@ -48,7 +57,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { exams, subjects } from '../src/content/taxonomy.ts';
+import { exams, ncertBooks, subjects } from '../src/content/taxonomy.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const QFILE = join(root, 'src/content/questions.json');
@@ -87,6 +96,9 @@ if (!files.length) {
 }
 
 const examIds = new Set(exams.map((e) => e.id));
+const ncertIds = new Set(ncertBooks.map((b) => b.id));
+// A chapter's title, by "book#chapter", so every row of a chapter agrees with the bank and each other.
+const chapterTitles = new Map();
 const chaptersOf = new Map(subjects.map((s) => [s.id, new Set(s.chapters.map((c) => c.id))]));
 const LETTERS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
@@ -163,20 +175,35 @@ for (const file of files) {
       options, answer,
     };
     if (get('explanation')) q.explanation = get('explanation');
-    for (const kind of ['mock', 'sectional']) {
+    const nBook = get('ncert_book').toLowerCase();
+    if (nBook) {
+      const nCh = Number(get('ncert_chapter'));
+      const nTitle = get('ncert_chapter_title');
+      if (!ncertIds.has(nBook)) errors.push(`${where}: unknown ncert_book "${nBook}" (see ncertBooks in taxonomy.ts)`);
+      if (!(Number.isInteger(nCh) && nCh > 0)) errors.push(`${where}: ncert_chapter must be a chapter number`);
+      if (!nTitle) errors.push(`${where}: ncert_chapter_title is empty`);
+      if (source !== 'mcq') errors.push(`${where}: NCERT questions are source mcq`);
+      const key = `${nBook}#${nCh}`;
+      const known = chapterTitles.get(key) ?? bank.find((x) => x.ncert?.book === nBook && x.ncert.chapter === nCh && x.id !== id)?.ncert.title;
+      if (known && nTitle && known !== nTitle) errors.push(`${where}: chapter ${nCh} of ${nBook} is titled "${known}" elsewhere, not "${nTitle}"`);
+      if (nTitle) chapterTitles.set(key, known ?? nTitle);
+      q.ncert = { book: nBook, chapter: nCh, title: nTitle };
+    }
+    for (const kind of ['mock', 'sectional', 'topic_test']) {
       const raw = get(kind);
       if (!raw) continue;
       const n = Number(raw);
       if (!(n > 0)) { errors.push(`${where}: ${kind} must be a test number`); continue; }
       const sub = subjects.find((x) => x.id === subject);
-      const topic = kind === 'sectional' && /^y(es)?$/i.test(get('sectional_topic')) ? chapter : undefined;
-      const pid = kind === 'mock' ? `mock-${n}` : `sec-${subject}-${n}`;
+      const topic = kind === 'topic_test' || (kind === 'sectional' && /^y(es)?$/i.test(get('sectional_topic'))) ? chapter : undefined;
+      const pid = kind === 'mock' ? `mock-${n}` : kind === 'topic_test' ? `topic-${subject}-${n}` : `sec-${subject}-${n}`;
+      const chName = sub?.chapters.find((c) => c.id === chapter)?.name ?? chapter;
       let t = tests.get(pid);
       if (!t) {
         t = papers.find((p) => p.id === pid);
         if (t) t.questions = []; // a sheet that names a test rebuilds it
         else {
-          t = { id: pid, exam, kind, number: n, ...(kind === 'sectional' ? { subject } : {}), title: kind === 'mock' ? `Full Mock ${n}` : `${sub?.name ?? subject} Sectional ${n}`, durationMin: 0, marking: { correct: 2, wrong: -2 / 3 }, questions: [] };
+          t = { id: pid, exam, kind: kind === 'topic_test' ? 'sectional' : kind, number: n, ...(kind !== 'mock' ? { subject } : {}), title: kind === 'mock' ? `Full Mock ${n}` : kind === 'topic_test' ? `${chName} Test ${n}` : `${sub?.name ?? subject} Sectional ${n}`, durationMin: 0, marking: { correct: 2, wrong: -2 / 3 }, questions: [] };
           papers.push(t);
         }
         delete t.sample;

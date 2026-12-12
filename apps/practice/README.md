@@ -97,13 +97,13 @@ questions tagged for them are imported.
 Fill in `scripts/questions-template.csv` (one row per question) and import it:
 
 ```bash
-npm run import:csv -- path/to/questions.csv --drop-samples
+npm run import:csv -- path/to/questions.csv
 ```
 
 | column | |
 |---|---|
 | id | optional; made from the question text when empty |
-| exam | `capf-ac`, or for PYQs of other exams `cse`, `cds`, `nda`, `geo`, `epfo`, `cms`, `ese`, `ifos`, `state-psc` |
+| exam | `capf-ac`, or for PYQs of other exams `cse` (CSE Prelims), `cds`, `nda`, `cisf-ac` (CISF AC LDCE), `geo` (Combined Geo-Scientist), `uppcs` |
 | sitting | optional; `I` or `II` for exams held twice a year |
 | number | optional; the question's number in the printed paper |
 | paper | `p1` (default) or `p2` |
@@ -124,13 +124,22 @@ npm run import:csv -- path/to/questions.csv --drop-samples
 | sectional | optional; a number: the row goes into "*Subject* Sectional *n*" |
 | mock_title, mock_minutes, mock_video | optional, once per mock: its title, time limit and discussion video link |
 | sectional_title, sectional_topic, sectional_minutes, sectional_video | optional, once per sectional: the same, plus `yes` in sectional_topic if it covers only that row's chapter |
+| topic_test | optional; a number: the row goes into "*Topic* Test *n*", a fixed test on that row's chapter (Topic tests in the Test centre) |
+| topic_test_title, topic_test_minutes, topic_test_video | optional, once per topic test |
+| ncert_book | optional, for NCERT practice (source `mcq`): a book id from `ncertBooks` in `src/content/taxonomy.ts`, e.g. `11-polity-constitution` |
+| ncert_chapter, ncert_chapter_title | the chapter number in that book and its title as printed; the same title on every row of a chapter |
 
 Nothing is written if any row has a problem; the importer lists every problem with its row number.
 Importing a sheet again replaces questions with the same id, so corrections are just a re-import.
 
 Every year of CAPF AC PYQs becomes a full-length paper on its own (PYQ papers in the Test centre,
 and By year in the bank). PYQs of other exams never become papers: they appear topic by topic,
-tagged with the exam they were asked in, and on each topic's "PYQs year by year" page.
+tagged with the exam they were asked in, under Other exams in the bank, and on each topic's
+"PYQs year by year" page.
+
+NCERT questions (Classes 9 to 12) also carry their subject and chapter like any question, so they
+count in topic practice too. Under NCERT in the bank each book lists its chapters, in order, as
+their questions are added.
 
 Full mocks (`kind: "mock"`, numbered) and set sectionals (`kind: "sectional"`, numbered within a
 `subject`, optionally one `chapter`) live in `src/content/papers.json`, listed by question id; the

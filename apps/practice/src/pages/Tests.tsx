@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Empty } from '../components/Empty';
-import { archive, filterQuestions, fixedSectionals, mainExam, mockPapers, papers, paramsToSet, pyqExams, pyqPapers } from '../content/bank';
+import { archive, filterQuestions, fixedSectionals, mainExam, mockPapers, ncertById, papers, paramsToSet, pyqExams, pyqPapers } from '../content/bank';
 import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Difficulty, Format, Marking, Paper, Question, Subject } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
@@ -9,7 +9,7 @@ import { SubjectIcon } from '../components/SubjectIcon';
 import { day, duration, plural, signed } from '../lib/format';
 import { actions, scoreTest, statusOf, useStore } from '../lib/store';
 
-type Tab = 'pyq' | 'mocks' | 'sectional' | 'custom' | 'history';
+type Tab = 'pyq' | 'mocks' | 'sectional' | 'topic' | 'custom' | 'history';
 const exam = { ...mainExam, paper: mainExam.paper! };
 const PER_Q = exam.paper.durationMin / exam.paper.questions;
 const marks = (m: Marking) => `+${m.correct} / −${Math.round(Math.abs(m.wrong) * 100) / 100}`;
@@ -29,12 +29,12 @@ export function Tests() {
   const highlight = params.get('paper');
   const hp = highlight ? papers.find((p) => p.id === highlight) : undefined;
   const raw = params.get('tab');
-  const known = ['pyq', 'mocks', 'sectional', 'custom', 'history'].includes(raw ?? '') ? (raw as Tab) : raw === 'papers' ? 'pyq' : raw === 'builder' || raw === 'build' ? 'custom' : null;
-  const tab: Tab = known || (hp ? (hp.kind === 'pyq' ? 'pyq' : hp.kind === 'mock' ? 'mocks' : 'sectional') : params.get('subject') || params.get('year') ? 'custom' : 'pyq');
+  const known = ['pyq', 'mocks', 'sectional', 'topic', 'custom', 'history'].includes(raw ?? '') ? (raw as Tab) : raw === 'papers' ? 'pyq' : raw === 'builder' || raw === 'build' ? 'custom' : null;
+  const tab: Tab = known || (hp ? (hp.kind === 'pyq' ? 'pyq' : hp.kind === 'mock' ? 'mocks' : hp.chapter ? 'topic' : 'sectional') : params.get('subject') || params.get('year') || params.get('ncert') ? 'custom' : 'pyq');
   const open = Object.values(s.tests).filter((t) => !t.submittedAt).sort((a, b) => b.startedAt - a.startedAt);
   const done = Object.values(s.tests).filter((t) => t.submittedAt).length;
 
-  const tabs: [Tab, string][] = [['pyq', 'PYQ papers'], ['mocks', 'Full mocks'], ['sectional', 'Sectional'], ['custom', 'Build a test'], ['history', `History${done ? ` (${done})` : ''}`]];
+  const tabs: [Tab, string][] = [['pyq', 'PYQ papers'], ['mocks', 'Full mocks'], ['sectional', 'Sectional'], ['topic', 'Topic tests'], ['custom', 'Build a test'], ['history', `History${done ? ` (${done})` : ''}`]];
   return (
     <div className="page">
       <div className="page-head">
@@ -71,6 +71,7 @@ export function Tests() {
       {tab === 'pyq' && <PyqPapers highlight={highlight} />}
       {tab === 'mocks' && <Mocks highlight={highlight} />}
       {tab === 'sectional' && <Sectional highlight={highlight} />}
+      {tab === 'topic' && <TopicTests highlight={highlight} />}
       {tab === 'custom' && <Builder />}
       {tab === 'history' && <History />}
     </div>
@@ -222,6 +223,35 @@ function FixedRow({ p, highlight, onStart }: { p: Paper; highlight: string | nul
   );
 }
 
+/** Fixed tests on one topic of a subject, set by Abhishek sir. */
+function TopicTests({ highlight }: { highlight: string | null }) {
+  const paper = useStartPaper();
+  useScrollTo(highlight);
+  const bySub = subjects.map((sub) => ({ sub, list: fixedSectionals.filter((p) => p.subject === sub.id && p.chapter) })).filter((x) => x.list.length);
+  return (
+    <>
+      <p className="dim" style={{ marginBottom: 14 }}>Short tests on a single topic, the same for everyone, numbered within each subject. Take one after finishing a topic to see whether it has stuck.</p>
+      {bySub.length ? (
+        <div className="card fixed-sect">
+          {bySub.map(({ sub, list }) => (
+            <div key={sub.id} className="fs-sub">
+              <div className="fs-head"><span className="fs-ico"><SubjectIcon id={sub.id} size={18} /></span><div><span className="code">{sub.code}</span><h3>{sub.name}</h3></div></div>
+              <div className="fs-list">
+                {list.map((p) => <FixedRow key={p.id} p={p} highlight={highlight} onStart={paper.start} />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Empty card art="dispatch" title="The first topic tests are on their way" action={<Link className="btn btn-line" to="/tests?tab=custom">Build your own on a topic</Link>}>
+          Until then, Build a test makes one on any topic you choose.
+        </Empty>
+      )}
+      {paper.sheet}
+    </>
+  );
+}
+
 type Kind = '' | 'pyq' | 'practice';
 const KINDS: [Kind, string][] = [['', 'All'], ['pyq', 'PYQs'], ['practice', 'Practice MCQs']];
 
@@ -239,7 +269,7 @@ function Sectional({ highlight }: { highlight: string | null }) {
     const id = actions.startTest({ kind: 'sectional', title, questionIds: picked.map((q) => q.id), durationSec: Math.max(1, Math.round(picked.length * PER_Q)) * 60, marking: exam.paper.marking });
     navigate(`/tests/run/${id}`);
   };
-  const fixed = subjects.map((sub) => ({ sub, list: fixedSectionals.filter((p) => p.subject === sub.id) })).filter((x) => x.list.length);
+  const fixed = subjects.map((sub) => ({ sub, list: fixedSectionals.filter((p) => p.subject === sub.id && !p.chapter) })).filter((x) => x.list.length);
   return (
     <>
       <section style={{ marginBottom: 34 }}>
@@ -316,6 +346,8 @@ function Builder() {
   const [diffs, setDiffs] = useState<Difficulty[]>(init.difficulty ?? []);
   const [source, setSource] = useState(init.source ?? '');
   const [examsF, setExamsF] = useState<string[]>(init.exam ?? []);
+  // An NCERT book (and chapters) carried in from its page; shown as a chip that can be removed.
+  const [ncert, setNcert] = useState(init.ncert ? { book: init.ncert, nch: init.nch } : null);
   const [status, setStatus] = useState<'any' | 'new' | 'wrong' | 'saved'>('any');
   const [count, setCount] = useState(25);
   const [timing, setTiming] = useState<'exam' | 'custom' | 'none'>('exam');
@@ -327,17 +359,18 @@ function Builder() {
   const flip = <T,>(list: T[], v: T, set: (x: T[]) => void) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const pool = useMemo(() => {
-    let qs = filterQuestions({ exam: examsF, subject: subs, chapter: chaps, year: years, format: formats, difficulty: diffs, source: source || undefined });
+    let qs = filterQuestions({ exam: examsF, subject: subs, chapter: chaps, year: years, format: formats, difficulty: diffs, source: source || undefined, ncert: ncert?.book, nch: ncert?.nch });
     if (status === 'new') qs = qs.filter((q) => statusOf(s, q.id) === 'new');
     if (status === 'wrong') qs = qs.filter((q) => statusOf(s, q.id) === 'wrong');
     if (status === 'saved') qs = qs.filter((q) => s.bookmarks[q.id]);
     return qs;
-  }, [examsF, subs, chaps, years, formats, diffs, source, status, s]);
+  }, [examsF, subs, chaps, years, formats, diffs, source, status, s, ncert]);
 
   const n = Math.min(count, pool.length);
   const mins = timing === 'exam' ? Math.max(1, Math.round(n * PER_Q)) : timing === 'custom' ? minutes : 0;
   const marking: Marking = negative ? exam.paper.marking : { correct: exam.paper.marking.correct, wrong: 0 };
-  const autoTitle = subs.length === 1 ? `${subjects.find((x) => x.id === subs[0])?.short} custom test` : years.length === 1 ? `${years[0]} PYQ test` : 'Custom test';
+  const ncertBook = ncert ? ncertById.get(ncert.book) : undefined;
+  const autoTitle = ncertBook ? `NCERT ${ncertBook.title} test` : subs.length === 1 ? `${subjects.find((x) => x.id === subs[0])?.short} custom test` : years.length === 1 ? `${years[0]} PYQ test` : 'Custom test';
 
   const start = () => {
     const picked = shuffle(pool).slice(0, n);
@@ -350,6 +383,13 @@ function Builder() {
   return (
     <div className="builder">
       <div className="card pad opts-panel">
+        {ncertBook && (
+          <div className="chips" style={{ marginTop: 0 }}>
+            <button className="tag scope-chip" onClick={() => setNcert(null)} aria-label={`Remove the NCERT book ${ncertBook.title}`}>
+              NCERT Class {ncertBook.cls}: {ncertBook.title}{ncert?.nch?.length ? `, chapter ${ncert.nch.join(', ')}` : ''}<Icon name="x" size={12} />
+            </button>
+          </div>
+        )}
         <div>
           <h3 className="h4" style={{ marginBottom: 10 }}>Subjects</h3>
           <div className="toggles">
@@ -372,7 +412,7 @@ function Builder() {
         <div>
           <h3 className="h4" style={{ marginBottom: 10 }}>Source and years</h3>
           <div className="seg" style={{ marginBottom: 10 }}>
-            {[['', 'Everything'], ['pyq', 'PYQs only'], ['mcq', 'Practice MCQs']].map(([v, l]) => <button key={v} className={source === v ? 'on' : ''} onClick={() => setSource(v)}>{l}</button>)}
+            {[['', 'Everything'], ['pyq', 'PYQs only'], ['mcq', 'Practice MCQs'], ['ncert', 'NCERT']].map(([v, l]) => <button key={v} className={source === v ? 'on' : ''} onClick={() => setSource(v)}>{l}</button>)}
           </div>
           {pyqExams.length > 1 && (
             <div className="toggles" style={{ marginBottom: 10 }} aria-label="Asked in">

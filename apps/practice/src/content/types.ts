@@ -40,14 +40,18 @@ export type Question = {
   key?: 'unofficial';
   /** The worked-out answer is open to doubt; check it when the official key is out. */
   disputed?: boolean;
+  /** For NCERT practice: the book (an id from ncertBooks), the chapter number and its title. */
+  ncert?: { book: string; chapter: number; title: string };
 };
+
+export type NcertBook = { id: string; cls: 9 | 10 | 11 | 12; area: string; title: string };
 
 export type Marking = { correct: number; wrong: number };
 
 /**
  * pyq        a year's paper, built from the bank (never listed in papers.json)
  * mock       a full-length mock, the same paper for everyone, numbered 1, 2, 3...
- * sectional  a fixed test on one subject (and optionally one topic), numbered within it
+ * sectional  a fixed test on one subject, numbered within it; with a `chapter` it is a topic test
  */
 export type PaperKind = 'pyq' | 'mock' | 'sectional';
 

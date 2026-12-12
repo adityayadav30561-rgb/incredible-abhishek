@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Empty } from '../components/Empty';
-import { chapterName, filterQuestions, formatOf, paramsToSet, qCode, questions, subjectById, pyqTag, pyqExams, mockPapers, fixedSectionals, testsOf, testLabel } from '../content/bank';
+import { chapterName, filterQuestions, ncertById, ncertTag, formatOf, paramsToSet, qCode, questions, subjectById, pyqTag, pyqExams, mockPapers, fixedSectionals, testsOf, testLabel } from '../content/bank';
 import { FORMAT_NAMES, subjects } from '../content/taxonomy';
 import type { Format } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
@@ -127,9 +127,16 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
           )}
           <div className="f-sec">
             <h3 className="h4">Source</h3>
-            <div className="seg" style={{ display: 'flex' }}>
-              {[['', 'All'], ['pyq', 'PYQs'], ['mcq', 'Practice MCQs']].map(([v, label]) => (
-                <button key={v} className={(params.get('source') ?? '') === v ? 'on' : ''} style={{ flex: 1, padding: '6px 8px' }} onClick={() => setOne('source', v || undefined)}>{label}</button>
+            {f.ncert && (
+              <div className="chips" style={{ margin: '0 0 10px' }}>
+                <button className="tag scope-chip" onClick={() => { const p = new URLSearchParams(params); p.delete('ncert'); p.delete('nch'); setParams(p, { replace: true }); }} aria-label="Remove the NCERT book filter">
+                  NCERT Class {ncertById.get(f.ncert)?.cls}: {ncertById.get(f.ncert)?.title}{f.nch?.length ? `, ch. ${f.nch.join(', ')}` : ''}<Icon name="x" size={12} />
+                </button>
+              </div>
+            )}
+            <div className="seg" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+              {[['', 'All'], ['pyq', 'PYQs'], ['mcq', 'Practice MCQs'], ['ncert', 'NCERT']].map(([v, label]) => (
+                <button key={v} className={(params.get('source') ?? '') === v ? 'on' : ''} style={{ padding: '6px 8px' }} onClick={() => setOne('source', v || undefined)}>{label}</button>
               ))}
             </div>
           </div>
@@ -236,6 +243,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
                     <div className="q-meta">
                       <span className="tag">{scoped.length === 1 ? chapterName(q.subject, q.chapter) : `${subjectById.get(q.subject)?.short} · ${chapterName(q.subject, q.chapter)}`}</span>
                       {q.source === 'pyq' && <span className="tag pyq">{pyqTag(q)}</span>}
+                      {q.ncert && <span className="tag ncert" title={ncertById.get(q.ncert.book)?.title}>{ncertTag(q)}</span>}
                       {formatOf(q) !== 'single' && <span className="tag fmt">{FORMAT_NAMES[formatOf(q)]}</span>}
                       {q.difficulty && <span className="tag diff"><Pips n={q.difficulty} /></span>}
                       {testsOf.get(q.id)?.filter((p) => p.id !== f.test).map((p) => <span key={p.id} className="tag set" title={`In ${p.title}`}><Icon name="layers" size={12} />{testLabel(p)}</span>)}

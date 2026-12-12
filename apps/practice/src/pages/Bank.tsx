@@ -1,14 +1,15 @@
 import { Fragment, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { archive, filterQuestions, trends } from '../content/bank';
-import { sections, subjects } from '../content/taxonomy';
+import { archive, filterQuestions, mainExam, ncertChapters, trends } from '../content/bank';
+import { exams, ncertBooks, sections, subjects } from '../content/taxonomy';
 import { StackBar } from '../components/Charts';
 import { Icon } from '../components/Icon';
 import { SubjectIcon } from '../components/SubjectIcon';
 import { pct, signed } from '../lib/format';
 import { scoreTest, statusOf, useStore, type State } from '../lib/store';
 
-type View = 'subjects' | 'years' | 'trends';
+type View = 'subjects' | 'years' | 'ncert' | 'exams' | 'trends';
+const VIEWS: [View, string][] = [['subjects', 'By subject'], ['years', 'CAPF by year'], ['ncert', 'NCERT'], ['exams', 'Other exams'], ['trends', 'PYQ trends']];
 
 function tally(s: State, ids: { id: string }[]) {
   let c = 0, w = 0;
@@ -24,7 +25,7 @@ export function Bank() {
   const s = useStore();
   const [params, setParams] = useSearchParams();
   const raw = params.get('view');
-  const view: View = raw === 'years' || raw === 'trends' ? raw : 'subjects';
+  const view: View = VIEWS.some(([v]) => v === raw) ? (raw as View) : 'subjects';
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
 
@@ -40,10 +41,8 @@ export function Bank() {
 
       <div className="list-head">
         <div className="seg" role="tablist">
-          {(['subjects', 'years', 'trends'] as View[]).map((v) => (
-            <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setParams(v === 'subjects' ? {} : { view: v })}>
-              {v === 'subjects' ? 'By subject' : v === 'years' ? 'By year' : 'PYQ trends'}
-            </button>
+          {VIEWS.map(([v, label]) => (
+            <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setParams(v === 'subjects' ? {} : { view: v })}>{label}</button>
           ))}
         </div>
         <form className="search-box" onSubmit={(e) => { e.preventDefault(); if (search.trim()) navigate(`/bank/list?search=${encodeURIComponent(search.trim())}`); }}>
@@ -54,6 +53,8 @@ export function Bank() {
 
       {view === 'subjects' && <Subjects s={s} />}
       {view === 'years' && <Years s={s} />}
+      {view === 'ncert' && <Ncert s={s} />}
+      {view === 'exams' && <OtherExams s={s} />}
       {view === 'trends' && <Trends />}
     </div>
   );
@@ -190,6 +191,72 @@ function Trends() {
             ))}
           </tbody>
         </table>
+      </div>
+    </>
+  );
+}
+
+/** NCERT practice, Class 9 to 12: each book opens chapter by chapter. */
+function Ncert({ s }: { s: State }) {
+  return (
+    <>
+      <p className="dim" style={{ marginBottom: 16 }}>MCQs written chapter by chapter on the NCERT books CAPF AC draws on, so a whole chapter can be covered at once. Each answer also counts in its subject and topic.</p>
+      {[9, 10, 11, 12].map((cls) => (
+        <section key={cls} className="section ncert-class">
+          <div className="sec-head"><h2>Class {cls}</h2></div>
+          <div className="books">
+            {ncertBooks.filter((b) => b.cls === cls).map((b) => {
+              const chs = ncertChapters(b.id);
+              const qs = chs.flatMap((c) => c.questions);
+              const t = tally(s, qs);
+              return qs.length ? (
+                <Link key={b.id} to={`/bank/ncert/${b.id}`} className="card book">
+                  <span className="code">{b.area}</span>
+                  <h3>{b.title}</h3>
+                  <div className="chips"><span className="tag num">{qs.length} Qs</span><span className="tag fmt num">{chs.length} {chs.length === 1 ? 'chapter' : 'chapters'}</span><span className="tag fmt num">{t.done} done</span></div>
+                  <StackBar correct={t.c} wrong={t.w} total={qs.length} />
+                </Link>
+              ) : (
+                <div key={b.id} className="card book blank">
+                  <span className="code">{b.area}</span>
+                  <h3>{b.title}</h3>
+                  <span className="y-meta">Questions being added</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}
+
+/** PYQs from other UPSC and state exams: never full papers, only by subject and topic. */
+function OtherExams({ s }: { s: State }) {
+  const others = exams.filter((e) => e.id !== mainExam.id);
+  return (
+    <>
+      <p className="dim" style={{ marginBottom: 16 }}>Questions these exams asked on the topics {mainExam.name} covers, filed by subject and topic, each tagged with where and when it was asked. They also turn up in every subject's topics.</p>
+      <div className="exam-cards">
+        {others.map((e) => {
+          const qs = filterQuestions({ exam: [e.id], source: 'pyq' });
+          const t = tally(s, qs);
+          const subs = new Set(qs.map((q) => q.subject)).size;
+          return qs.length ? (
+            <Link key={e.id} to={`/bank/list?exam=${e.id}&source=pyq`} className="card exam-card">
+              <h3>{e.name}</h3>
+              <p>{e.long}</p>
+              <div className="chips"><span className="tag pyq num">{qs.length} PYQs</span><span className="tag fmt num">{subs} {subs === 1 ? 'subject' : 'subjects'}</span><span className="tag fmt num">{t.done} done</span></div>
+              <StackBar correct={t.c} wrong={t.w} total={qs.length} />
+            </Link>
+          ) : (
+            <div key={e.id} className="card exam-card blank">
+              <h3>{e.name}</h3>
+              <p>{e.long}</p>
+              <span className="y-meta">Questions being added</span>
+            </div>
+          );
+        })}
       </div>
     </>
   );
