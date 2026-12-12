@@ -20,6 +20,7 @@ const links = [
     <div class="actions">
       <a class="btn btn-line btn-sm" href={site.webLogin}>Log in</a>
       <a class="btn btn-navy btn-sm" href={site.practiceUrl}>Start practising</a>
+      <a class="btn-mobile" href={site.practiceUrl}>Practise</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
         <span class="sr-only">Menu</span>
         <i></i><i></i>
@@ -61,9 +62,11 @@ const links = [
   .mobile ul { list-style: none; margin: 0; padding-top: 4px; padding-bottom: 24px; display: grid; }
   .mobile a:not(.btn) { display: block; padding: 14px 0; font: 800 30px var(--display); text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--line); }
   .m-actions { display: grid; gap: 10px; margin-top: 20px; }
+  .btn-mobile { display: none; align-items: center; height: 42px; padding: 0 16px; border-radius: var(--radius); background: var(--ink-950); color: #fff; font: 600 14px var(--body); text-decoration: none; }
   @media (max-width: 1020px) {
     nav, .actions > .btn { display: none; }
     .menu-btn { display: block; }
+    .btn-mobile { display: inline-flex; }
   }
 </style>
 

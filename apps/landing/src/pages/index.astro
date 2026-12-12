@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ClassReplay from '../components/ClassReplay.astro';
 import ForceGlyph from '../components/ForceGlyph.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
 import { coverFor } from '../data/covers';
 import { site, courses, arjuna, reviews, videos, faqs, inr, exam, forces, EXAM_DATE } from '../data/site';
 
@@ -42,15 +43,15 @@ const screens = [
   { id: 'result', label: 'Results', img: shotResult, text: 'Marks lost to negatives, time on every question, whether your guesses paid, and a retake of the ones you missed.' },
 ];
 
-const features = [
-  ['Year, subject and chapter', 'PYQs from 2013 onward, filed three ways, with a heatmap of what UPSC asks most.'],
-  ['Attempted everywhere', 'Answer a question once and it shows as done in every list, test and search.'],
-  ['Spaced revision', 'Wrong answers come back after 1, 3, 7, 14 and 30 days until they stick.'],
-  ['Paper 2 writing lab', 'Essays, reports and précis against the clock, with word count and the examiner’s checklist.'],
-  ['Daily challenge', 'Ten questions, the same for everyone, every day.'],
-  ['Duels', 'Play ten questions and send the link; your friend gets the same ten and your score to beat.'],
-  ['Ranks and medals', 'Thirteen ranks from Constable to Director General, earned by covering the bank.'],
-  ['Works offline', 'Install it on your phone and keep practising without a signal.'],
+const features: [IconName, string, string][] = [
+  ['grid', 'Year, subject and chapter', 'PYQs from 2013 onward, filed three ways, with a heatmap of what UPSC asks most.'],
+  ['layers', 'Attempted everywhere', 'Answer a question once and it shows as done in every list, test and search.'],
+  ['repeat', 'Spaced revision', 'Wrong answers come back after 1, 3, 7, 14 and 30 days until they stick.'],
+  ['pen', 'Paper 2 writing lab', 'Essays, reports and précis against the clock, with word count and the examiner’s checklist.'],
+  ['calendar', 'Daily challenge', 'Ten questions, the same for everyone, every day.'],
+  ['swords', 'Duels', 'Play ten questions and send the link; your friend gets the same ten and your score to beat.'],
+  ['medal', 'Ranks and medals', 'Thirteen ranks from Constable to Director General, earned by covering the bank.'],
+  ['offline', 'Works offline', 'Install it on your phone and keep practising without a signal.'],
 ];
 
 const insignia = import.meta.glob<{ default: ImageMetadata }>('../../../../packages/brand/insignia/*.svg', { eager: true });
@@ -319,8 +320,8 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
       </div>
 
       <ul class="feat-grid">
-        {features.map(([t, d]) => (
-          <li data-reveal><b>{t}</b><span>{d}</span></li>
+        {features.map(([icon, t, d]) => (
+          <li data-reveal><span class="feat-ico"><Icon name={icon} size={20} /></span><b>{t}</b><span>{d}</span></li>
         ))}
       </ul>
 
@@ -595,6 +596,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
   .feat-grid li:not(:nth-child(4n + 1)) { padding-left: 22px; border-left: 1px solid rgba(255, 255, 255, 0.1); }
   .feat-grid b { font: 800 20px/1.1 var(--display); text-transform: uppercase; letter-spacing: 0.01em; }
   .feat-grid span { font-size: 14px; color: rgba(255, 255, 255, 0.62); }
+  .feat-grid .feat-ico { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 8px; border-radius: 9px; color: var(--brass); background: color-mix(in srgb, var(--brass) 10%, transparent); border: 1px solid color-mix(in srgb, var(--brass) 26%, transparent); }
   .ladder { margin-top: clamp(48px, 6vw, 72px); }
   .ladder-cap { color: rgba(255, 255, 255, 0.68); margin-bottom: 18px; }
   .ladder-cap b { color: #fff; }
@@ -665,7 +667,8 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
     .brief > div { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
     .video-grid { grid-template-columns: 1fr 1fr; }
     .mentor-photo { max-width: 400px; }
-    .sc-tabs { grid-template-columns: repeat(5, minmax(140px, 1fr)); overflow-x: auto; scrollbar-width: none; }
+    .sc-tabs { grid-template-columns: repeat(5, minmax(140px, 1fr)); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+    .sc-tabs button { scroll-snap-align: start; }
     .sc-tabs button { border-left: 0; border-top: 2px solid rgba(255, 255, 255, 0.12); }
     .sc-tabs button[aria-selected='true'] { border-top-color: var(--brass); }
     .sc-tabs button[aria-selected='true'] .sc-text { display: none; }
@@ -686,7 +689,7 @@ const meritTotal = scored.reduce((a, s) => a + (s.marks as number), 0);
     .mentors li { grid-template-columns: 1fr; gap: 2px; }
     .merit-bar { height: 76px; }
     .merit-bar .seg { padding: 0 10px; font-size: 11.5px; white-space: normal; }
-    .ladder ol { grid-template-columns: repeat(13, 72px); overflow-x: auto; scrollbar-width: none; }
+    .ladder ol { grid-template-columns: repeat(13, 72px); overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
     .feat-grid { grid-template-columns: 1fr; }
     .feat-grid li:nth-child(2n) { padding-left: 0; border-left: 0; }
     .phone { width: 104px; right: -6px; bottom: -4px; border-radius: 18px; padding: 5px; }

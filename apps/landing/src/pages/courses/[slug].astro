@@ -38,7 +38,7 @@ const otherCover = other ? coverFor(other.slug) : undefined;
           <div><dt>PDFs</dt><dd>{course.files}</dd></div>
           <div><dt>Where</dt><dd>App and web</dd></div>
         </dl>
-        <a class="btn btn-navy" href={course.storeUrl} target="_blank" rel="noopener">Buy on Classplus <span class="arrow">→</span></a>
+        <a class="btn btn-navy" href={course.storeUrl} target="_blank" rel="noopener" data-main-buy>Buy on Classplus <span class="arrow">→</span></a>
         <div class="previews">
           <p>Free preview lectures</p>
           <ul>
@@ -124,7 +124,24 @@ const otherCover = other ? coverFor(other.slug) : undefined;
       </div>
     </section>
   )}
+  <!-- On phones the price and buy button stay in reach once the main one scrolls away. -->
+  <div class="buy-bar" data-buy-bar hidden>
+    <div class="bb-price"><b><span class="rs">₹</span>{course.price.toLocaleString("en-IN")}</b><s>{inr(course.mrp)}</s></div>
+    <a class="btn btn-navy" href={course.storeUrl} target="_blank" rel="noopener">Buy on Classplus <span class="arrow">→</span></a>
+  </div>
 </Base>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-buy-bar]');
+  const main = document.querySelector('[data-main-buy]');
+  if (bar && main && 'IntersectionObserver' in window) {
+    bar.hidden = false;
+    // Shown only once the main button has gone above the screen, not before it is first seen.
+    new IntersectionObserver(([e]) => {
+      bar.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0);
+    }).observe(main);
+  }
+</script>
 
 <style>
   .c-hero { padding: clamp(36px, 5vw, 64px) 0 clamp(48px, 6vw, 80px); }
@@ -198,6 +215,24 @@ const otherCover = other ? coverFor(other.slug) : undefined;
   .practice-note { margin-top: 32px; color: var(--ink-2); }
   .practice-note a { color: var(--blue); font-weight: 600; }
 
+  .buy-bar { display: none; }
+  @media (max-width: 760px) {
+    .buy-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--parchment) 94%, transparent);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      transform: translateY(110%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .buy-bar.on { transform: none; }
+    :global(body:has([data-buy-bar])) { padding-bottom: 72px; }
+    .bb-price { display: grid; line-height: 1.1; }
+    .bb-price b { font: 800 24px var(--display); font-stretch: 82%; }
+    .bb-price s { font-size: 13px; color: var(--ink-3); }
+  }
+  @media (prefers-reduced-motion: reduce) { .buy-bar { transition: none; } }
   @media (max-width: 1000px) {
     .c-hero-grid, .faq-grid { grid-template-columns: 1fr; }
     .buy { position: static; }
