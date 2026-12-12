@@ -69,7 +69,7 @@ export function Shell() {
           </a>
           <div className="nav-group" style={{ marginTop: 4 }}>
             <NavLink to="/" end><Icon name="home" />Command centre</NavLink>
-            <a href="#search" onClick={(e) => { e.preventDefault(); setSearching(true); }}><Icon name="search" />Search<span className="soon">Ctrl K</span></a>
+            <a href="#search" onClick={(e) => { e.preventDefault(); setSearching(true); }}><Icon name="search" />Search<span className="soon kbd-hint">Ctrl K</span></a>
           </div>
           {groups.map((g) => (
             <div key={g.label} className="nav-group">

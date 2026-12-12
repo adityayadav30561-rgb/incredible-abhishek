@@ -11,6 +11,7 @@ import { resolveSet } from '../lib/sets';
 import { actions, lastAttempt, statusOf, today, useStore, type Confidence } from '../lib/store';
 import { ignoreShortcut } from '../lib/keys';
 import { toast } from '../lib/toast';
+import { useSwipe } from '../lib/swipe';
 
 const HELP = 'https://t.me/AceDefenceHelp';
 const CONF: [Confidence, string][] = [['sure', 'Sure'], ['likely', 'Fairly sure'], ['guess', 'Guessing']];
@@ -93,7 +94,15 @@ export function Player() {
     const xp = dailyDate === today() ? actions.answerDaily(dailyDate!, q.id, picked, ms) : actions.answer(q.id, picked, { ms, conf: conf ?? undefined, via: dailyDate ? 'practice' : set.via });
     setFresh({ xp });
     sitting.current.set(q.id, { ok: picked === q.answer, xp });
+    // A small tick on touch phones that support it: one for right, two for wrong.
+    if (matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(picked === q.answer ? 12 : [14, 60, 14]);
   };
+
+  const card = useRef<HTMLElement>(null);
+  useSwipe(card, {
+    next: index < set.questions.length - 1 ? () => go(index + 1) : revealed ? finish : undefined,
+    prev: index > 0 ? () => go(index - 1) : undefined,
+  });
 
   const strike = (i: number) => setStruck((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i]));
 
@@ -154,7 +163,7 @@ export function Player() {
           </div>
         </div>
 
-        <article className="card qcard">
+        <article className="card qcard" ref={card}>
           <div className="qhead">
             <div className="meta">
               {q.source === 'pyq'

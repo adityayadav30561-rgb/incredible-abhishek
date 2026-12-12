@@ -1103,3 +1103,60 @@ a.list-row:hover { background: var(--surface-2); }
   .recap-arc { animation: arc-in .9s .1s cubic-bezier(.2, .8, .2, 1) both; }
 }
 @keyframes arc-in { from { stroke-dashoffset: var(--c); } }
+
+/* ---------- Native feel on phones and tablets ---------- */
+/* Notches and rounded corners: keep chrome clear of the status bar and the home indicator. */
+.hall-bar { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(clamp(14px, 3vw, 28px), env(safe-area-inset-left)); padding-right: max(clamp(14px, 3vw, 28px), env(safe-area-inset-right)); }
+.hall-body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+.side-in { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+
+@media (max-width: 960px) {
+  .topbar { height: calc(56px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .page { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+  /* Tab bar: frosted, with a pill behind the active icon. */
+  .tabbar { background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .tabbar a svg { box-sizing: content-box; padding: 3px 18px; border-radius: 999px; transition: background-color .2s ease, transform .2s ease; }
+  .tabbar a.active svg { background: color-mix(in srgb, var(--brass) 22%, transparent); }
+  .tabbar a:active svg { transform: scale(.9); }
+  .tabbar .dot { left: calc(50% + 12px); }
+
+  /* Dialogs rise from the bottom like a sheet. */
+  .modal-back:has(> .modal) { place-items: end center; padding: 0; }
+  .modal-back > .modal { width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); animation: sheet-up .28s cubic-bezier(.2, .8, .2, 1); }
+  .modal-back > .modal::before { content: ''; display: block; width: 40px; height: 4px; margin: -10px auto 16px; border-radius: 2px; background: var(--line); }
+}
+@keyframes sheet-up { from { transform: translateY(100%); } }
+
+/* Touch: no grey flash, no double-tap zoom delay, no accidental text selection on controls. */
+@media (hover: none) and (pointer: coarse) {
+  html { -webkit-tap-highlight-color: transparent; }
+  a, button, [role=radio], [role=button], label, summary { touch-action: manipulation; }
+  button, .btn, .tabbar, .topbar, .nav-group, .chip, .tag, [role=radio] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  body { overscroll-behavior-y: none; }
+  /* Keyboard hints mean nothing without a keyboard. */
+  .hints, .side .kbd-hint { display: none; }
+  /* Press feedback in place of hover. */
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .opt:active:not(.right):not(.wrong) { transform: scale(.99); background: var(--sunk); }
+  .card a:active, .row-link:active, .nav-group a:active { opacity: .7; }
+  .btn, .opt { transition: transform .12s ease, background-color .15s ease; }
+}
+
+/* Opened from the home screen: there is no browser bar, so the page owns the very top. */
+@media (display-mode: standalone) {
+  body { -webkit-user-select: none; user-select: none; }
+  input, textarea, [contenteditable], .stem, .explain, .chat-list { -webkit-user-select: text; user-select: text; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-back > .modal { animation: none; }
+}
+.notice-x { margin: -6px -10px -6px auto; flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: var(--r); background: none; color: var(--fg-2); }
+.notice-x:hover { background: color-mix(in srgb, var(--brass) 18%, transparent); color: var(--fg); }
+.notice .notice-x svg { color: inherit; margin: 0; }
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .main > .page { animation: page-in .22s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }

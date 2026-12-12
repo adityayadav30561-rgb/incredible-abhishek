@@ -7,6 +7,7 @@ import { clock } from '../lib/format';
 import { actions, getState, useStore, type Confidence } from '../lib/store';
 import { ignoreShortcut } from '../lib/keys';
 import { toast } from '../lib/toast';
+import { useSwipe } from '../lib/swipe';
 import { ToastHost } from '../components/ToastHost';
 
 const CONF: [Confidence, string][] = [['sure', 'Sure'], ['likely', 'Fairly sure'], ['guess', 'Guessing']];
@@ -84,6 +85,14 @@ export function TestRun() {
     document.addEventListener('visibilitychange', onHide);
     return () => { document.removeEventListener('visibilitychange', onHide); flush(); };
   }, [flush]);
+
+  // Swipe between questions on touch screens.
+  const card = useRef<HTMLDivElement>(null);
+  const total = t?.questionIds.length ?? 0;
+  useSwipe(card, {
+    next: current < total - 1 ? () => go(current + 1) : undefined,
+    prev: current > 0 ? () => go(current - 1) : undefined,
+  });
 
   // Keyboard.
   useEffect(() => {
@@ -235,7 +244,7 @@ export function TestRun() {
 
       <div className="hall-body">
         <div>
-          <div className="card qcard">
+          <div className="card qcard" ref={card}>
             <div className="qhead">
               <div className="meta">
                 {q.source === 'pyq'
@@ -289,7 +298,7 @@ export function TestRun() {
             <h2 id="submit-h">Submit the test?</h2>
             <p>
               You have answered {answered} of {n}.
-              {unanswered > 0 && ` ${unanswered} left blank score zero.`}
+              {unanswered > 0 && ` ${unanswered} left blank, which score zero.`}
               {marked > 0 && ` ${marked} still marked for review.`}
               {left !== null && left > 0 && ` ${clock(left)} remains on the clock.`}
             </p>
