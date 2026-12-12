@@ -1,7 +1,7 @@
 import rawQuestions from './questions.json';
 import rawPapers from './papers.json';
 import rawPrompts from './prompts.json';
-import { exams, FORMAT_NAMES, ncertBooks, subjects } from './taxonomy';
+import { exams, FORMAT_NAMES, subjects } from './taxonomy';
 import type { Difficulty, Format, Paper, Prompt, Question } from './types';
 
 export const questions = rawQuestions as Question[];
@@ -64,10 +64,7 @@ export const paperById = new Map(papers.map((p) => [p.id, p]));
 export const pyqPapers = papers.filter((p) => p.kind === 'pyq');
 export const mockPapers = papers.filter((p) => p.kind === 'mock').sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
 /** A set test's short name, for a chip: "Mock 1", "POL Sectional 2". */
-export const testLabel = (p: Paper) =>
-  p.kind === 'mock' ? `Mock ${p.number ?? ''}`.trim()
-  : p.chapter ? `${chapterName(p.subject ?? '', p.chapter)} Test ${p.number ?? ''}`.trim()
-  : `${subjectById.get(p.subject ?? '')?.short ?? ''} Sectional ${p.number ?? ''}`.trim();
+export const testLabel = (p: Paper) => (p.kind === 'mock' ? `Mock ${p.number ?? ''}`.trim() : `${subjectById.get(p.subject ?? '')?.short ?? ''} Sectional ${p.number ?? ''}`.trim());
 /** The full mocks and set sectionals each question appears in. Their questions all live in the bank. */
 export const testsOf = new Map<string, Paper[]>();
 for (const p of papers) if (p.kind !== 'pyq') for (const id of p.questions) testsOf.set(id, [...(testsOf.get(id) ?? []), p]);
@@ -101,22 +98,6 @@ export function trends() {
   return { years, grid, total: questions.filter((q) => q.source === 'pyq' && q.exam === mainExam.id).length };
 }
 
-export const ncertById = new Map(ncertBooks.map((b) => [b.id, b]));
-/** A book's chapters that have questions, in order, with their questions. */
-export function ncertChapters(book: string) {
-  const m = new Map<number, { n: number; title: string; questions: Question[] }>();
-  for (const q of questions) {
-    if (q.ncert?.book !== book) continue;
-    const c = m.get(q.ncert.chapter) ?? { n: q.ncert.chapter, title: q.ncert.title, questions: [] };
-    c.questions.push(q);
-    m.set(c.n, c);
-  }
-  return [...m.values()].sort((a, b) => a.n - b.n);
-}
-
-/** "NCERT 11 · Ch 4": the book and chapter an NCERT question is written on. */
-export const ncertTag = (q: Question) => (q.ncert ? `NCERT ${ncertById.get(q.ncert.book)?.cls ?? ''} · Ch ${q.ncert.chapter}`.replace('  ', ' ') : '');
-
 /** Exams that have PYQs in the bank, the main exam first. */
 export const pyqExams = exams.filter((e) => questions.some((q) => q.source === 'pyq' && q.exam === e.id));
 
@@ -126,9 +107,6 @@ export type SetFilter = {
   exam?: string[];
   /** Only the questions of this mock or set sectional, in its order. */
   test?: string;
-  /** NCERT practice: a book id, and optionally chapter numbers within it. */
-  ncert?: string;
-  nch?: number[];
   subject?: string[];
   chapter?: string[];
   year?: number[];
@@ -158,10 +136,8 @@ export function filterQuestions(f: SetFilter): Question[] {
       (!f.subject?.length || f.subject.includes(q.subject)) &&
       (!f.chapter?.length || f.chapter.includes(q.chapter)) &&
       (!f.year?.length || (q.year !== undefined && f.year.includes(q.year))) &&
-      (!f.ncert || q.ncert?.book === f.ncert) &&
-      (!f.nch?.length || (q.ncert !== undefined && f.nch.includes(q.ncert.chapter))) &&
-      // 'mcq' is teachers' practice questions, 'ncert' those written chapter by chapter on NCERT.
-      (!f.source || (f.source === 'mcq' ? q.source !== 'pyq' && !q.ncert : f.source === 'ncert' ? !!q.ncert : q.source === f.source)) &&
+      // 'mcq' means practice questions: everything that is not a past paper, samples included.
+      (!f.source || (f.source === 'mcq' ? q.source !== 'pyq' : q.source === f.source)) &&
       (!f.format?.length || f.format.includes(formatOf(q))) &&
       (!f.difficulty?.length || (q.difficulty !== undefined && f.difficulty.includes(q.difficulty))) &&
       (!f.search || matchesSearch(q, f.search)),
@@ -173,8 +149,6 @@ const LIST_KEYS = ['exam', 'subject', 'chapter', 'year', 'format', 'difficulty']
 export function setToParams(f: SetFilter): URLSearchParams {
   const p = new URLSearchParams();
   if (f.test) p.set('test', f.test);
-  if (f.ncert) p.set('ncert', f.ncert);
-  if (f.nch?.length) p.set('nch', f.nch.join(','));
   if (f.source) p.set('source', f.source);
   if (f.search) p.set('search', f.search);
   for (const k of LIST_KEYS) {
@@ -193,13 +167,10 @@ export function paramsToSet(p: URLSearchParams): SetFilter {
   const subject = list<string>('subject', (v) => subjectById.has(v));
   const test = p.get('test');
   const source = p.get('source');
-  const ncert = p.get('ncert');
   return {
-    ncert: ncert && ncertById.has(ncert) ? ncert : undefined,
-    nch: ncert ? list('nch', (v) => /^\d+$/.test(v), Number) : undefined,
     exam: list<string>('exam', (v) => examById.has(v)),
     test: test && paperById.has(test) ? test : undefined,
-    source: source === 'pyq' || source === 'mcq' || source === 'ncert' ? source : undefined,
+    source: source === 'pyq' || source === 'mcq' || source === 'sample' ? source : undefined,
     search: p.get('search')?.trim() || undefined,
     subject,
     chapter: list<string>('chapter', (v) => subjects.some((x) => (!subject || subject.includes(x.id)) && x.chapters.some((c) => c.id === v))),
@@ -212,11 +183,6 @@ export function paramsToSet(p: URLSearchParams): SetFilter {
 export function setTitle(f: SetFilter): string {
   if (f.search) return `“${f.search}”`;
   if (f.test) return paperById.get(f.test)?.title ?? 'Test';
-  if (f.ncert) {
-    const book = ncertById.get(f.ncert);
-    const ch = f.nch?.length === 1 ? ncertChapters(f.ncert).find((c) => c.n === f.nch![0]) : undefined;
-    return ch ? ch.title : book ? `${book.title} (Class ${book.cls})` : 'NCERT';
-  }
   if (f.chapter?.length === 1 && f.subject?.length === 1) return chapterName(f.subject[0], f.chapter[0]);
   if (f.subject?.length === 1 && !f.chapter?.length) return subjectById.get(f.subject[0])?.name ?? f.subject[0];
   if (f.year?.length === 1 && !f.subject?.length) return `${examById.get(f.exam?.[0] ?? mainExam.id)?.name ?? ''} ${f.year[0]} PYQs`.trim();
@@ -254,7 +220,6 @@ if (import.meta.env.DEV) {
     else if (!subjectById.get(q.subject)!.chapters.some((c) => c.id === q.chapter)) console.error(`${where}: unknown chapter "${q.chapter}"`);
     if (q.answer < 0 || q.answer >= q.options.length) console.error(`${where}: answer out of range`);
     if (q.source === 'pyq' && !q.year) console.error(`${where}: PYQ without a year`);
-    if (q.ncert && (!ncertById.has(q.ncert.book) || !(q.ncert.chapter > 0))) console.error(`${where}: unknown NCERT book or chapter`);
   }
   for (const p of rawPapers as Paper[]) for (const id of p.questions) if (!byId.has(id)) console.error(`Paper ${p.id}: unknown question ${id}`);
 }

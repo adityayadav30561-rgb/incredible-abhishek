@@ -15,7 +15,6 @@ const pages = {
   Bank: () => import('./pages/Bank').then((m) => ({ default: m.Bank })),
   Subject: () => import('./pages/Subject').then((m) => ({ default: m.Subject })),
   YearPaper: () => import('./pages/YearPaper').then((m) => ({ default: m.YearPaper })),
-  NcertBook: () => import('./pages/NcertBook').then((m) => ({ default: m.NcertBook })),
   TopicPyqs: () => import('./pages/TopicPyqs').then((m) => ({ default: m.TopicPyqs })),
   BankList: () => import('./pages/BankList').then((m) => ({ default: m.BankList })),
   Duels: () => import('./pages/Duels').then((m) => ({ default: m.Duels })),
@@ -34,7 +33,6 @@ const Chat = lazy(pages.Chat);
 const Bank = lazy(pages.Bank);
 const Subject = lazy(pages.Subject);
 const YearPaper = lazy(pages.YearPaper);
-const NcertBook = lazy(pages.NcertBook);
 const TopicPyqs = lazy(pages.TopicPyqs);
 const BankList = lazy(pages.BankList);
 const Duels = lazy(pages.Duels);
@@ -92,7 +90,6 @@ export function App() {
           <Route path="bank/s/:id" element={<Subject />} />
           <Route path="bank/s/:id/pyqs" element={<TopicPyqs />} />
           <Route path="bank/y/:year" element={<YearPaper />} />
-          <Route path="bank/ncert/:book" element={<NcertBook />} />
           <Route path="bank/list" element={<BankList />} />
           <Route path="bookmarks" element={<BankList bookmarks />} />
           <Route path="play" element={<Player />} />

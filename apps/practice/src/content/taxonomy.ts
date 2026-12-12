@@ -1,4 +1,4 @@
-import type { Exam, NcertBook, Section, Subject } from './types';
+import type { Exam, Section, Subject } from './types';
 
 export const exams: Exam[] = [
   {
@@ -16,9 +16,12 @@ export const exams: Exam[] = [
   { id: 'cse', name: 'CSE Prelims', long: 'Civil Services (Preliminary) Examination' },
   { id: 'cds', name: 'CDS', long: 'Combined Defence Services Examination' },
   { id: 'nda', name: 'NDA', long: 'National Defence Academy and Naval Academy Examination' },
-  { id: 'cisf-ac', name: 'CISF AC', long: 'CISF Assistant Commandant (Executive) LDCE' },
   { id: 'geo', name: 'Geo-Scientist', long: 'Combined Geo-Scientist Examination' },
-  { id: 'uppcs', name: 'UPPCS', long: 'UPPSC Combined State / Upper Subordinate Services Examination' },
+  { id: 'epfo', name: 'EPFO', long: 'EPFO Enforcement Officer / APFC Examination' },
+  { id: 'cms', name: 'CMS', long: 'Combined Medical Services Examination' },
+  { id: 'ese', name: 'ESE', long: 'Engineering Services Examination' },
+  { id: 'ifos', name: 'IFoS', long: 'Indian Forest Service Examination' },
+  { id: 'state-psc', name: 'State PSC', long: 'State Public Service Commission examinations' },
 ];
 
 
@@ -234,46 +237,3 @@ export const FORMAT_NAMES = {
 } as const;
 
 export const DIFFICULTY_NAMES = { 1: 'Easy', 2: 'Moderate', 3: 'Hard' } as const;
-
-/**
- * NCERT books from Class 9 to 12 that CAPF AC draws on. Each question tagged to a book names its
- * chapter number and title, so a book's chapters appear as its questions are added.
- */
-export const ncertBooks: NcertBook[] = [
-  { id: '9-history', cls: 9, area: 'History', title: 'India and the Contemporary World I' },
-  { id: '9-geography', cls: 9, area: 'Geography', title: 'Contemporary India I' },
-  { id: '9-polity', cls: 9, area: 'Political Science', title: 'Democratic Politics I' },
-  { id: '9-economics', cls: 9, area: 'Economics', title: 'Economics' },
-  { id: '9-science', cls: 9, area: 'Science', title: 'Science' },
-  { id: '10-history', cls: 10, area: 'History', title: 'India and the Contemporary World II' },
-  { id: '10-geography', cls: 10, area: 'Geography', title: 'Contemporary India II' },
-  { id: '10-polity', cls: 10, area: 'Political Science', title: 'Democratic Politics II' },
-  { id: '10-economics', cls: 10, area: 'Economics', title: 'Understanding Economic Development' },
-  { id: '10-science', cls: 10, area: 'Science', title: 'Science' },
-  { id: '11-history', cls: 11, area: 'History', title: 'Themes in World History' },
-  { id: '11-geography-physical', cls: 11, area: 'Geography', title: 'Fundamentals of Physical Geography' },
-  { id: '11-geography-india', cls: 11, area: 'Geography', title: 'India: Physical Environment' },
-  { id: '11-polity-constitution', cls: 11, area: 'Political Science', title: 'Indian Constitution at Work' },
-  { id: '11-polity-theory', cls: 11, area: 'Political Science', title: 'Political Theory' },
-  { id: '11-economics', cls: 11, area: 'Economics', title: 'Indian Economic Development' },
-  { id: '11-art', cls: 11, area: 'Art and Culture', title: 'An Introduction to Indian Art, Part I' },
-  { id: '11-physics-1', cls: 11, area: 'Science', title: 'Physics, Part I' },
-  { id: '11-physics-2', cls: 11, area: 'Science', title: 'Physics, Part II' },
-  { id: '11-chemistry-1', cls: 11, area: 'Science', title: 'Chemistry, Part I' },
-  { id: '11-chemistry-2', cls: 11, area: 'Science', title: 'Chemistry, Part II' },
-  { id: '11-biology', cls: 11, area: 'Science', title: 'Biology' },
-  { id: '12-history-1', cls: 12, area: 'History', title: 'Themes in Indian History, Part I' },
-  { id: '12-history-2', cls: 12, area: 'History', title: 'Themes in Indian History, Part II' },
-  { id: '12-history-3', cls: 12, area: 'History', title: 'Themes in Indian History, Part III' },
-  { id: '12-geography-human', cls: 12, area: 'Geography', title: 'Fundamentals of Human Geography' },
-  { id: '12-geography-india', cls: 12, area: 'Geography', title: 'India: People and Economy' },
-  { id: '12-polity-world', cls: 12, area: 'Political Science', title: 'Contemporary World Politics' },
-  { id: '12-polity-india', cls: 12, area: 'Political Science', title: 'Politics in India since Independence' },
-  { id: '12-economics-macro', cls: 12, area: 'Economics', title: 'Introductory Macroeconomics' },
-  { id: '12-economics-micro', cls: 12, area: 'Economics', title: 'Introductory Microeconomics' },
-  { id: '12-physics-1', cls: 12, area: 'Science', title: 'Physics, Part I' },
-  { id: '12-physics-2', cls: 12, area: 'Science', title: 'Physics, Part II' },
-  { id: '12-chemistry-1', cls: 12, area: 'Science', title: 'Chemistry, Part I' },
-  { id: '12-chemistry-2', cls: 12, area: 'Science', title: 'Chemistry, Part II' },
-  { id: '12-biology', cls: 12, area: 'Science', title: 'Biology' },
-];

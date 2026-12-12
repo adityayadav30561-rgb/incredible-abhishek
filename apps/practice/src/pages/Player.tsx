@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Empty } from '../components/Empty';
-import { byId, chapterName, dailyIds, ncertById, ncertTag, formatOf, qCode, subjectById, pyqTag, testsOf, testLabel } from '../content/bank';
+import { byId, chapterName, dailyIds, formatOf, qCode, subjectById, pyqTag, testsOf, testLabel } from '../content/bank';
 import { FORMAT_NAMES } from '../content/taxonomy';
 import type { Question } from '../content/types';
 import { Icon, Pips } from '../components/Icon';
@@ -173,7 +173,6 @@ export function Player() {
               {q.source === 'pyq'
                 ? <span className="tag pyq">{pyqTag(q)}{q.number ? ` · Q${q.number}` : ''}</span>
                 : <span className="code">{qCode(q)}</span>}
-              {q.ncert && <span className="tag ncert" title={ncertById.get(q.ncert.book)?.title}>{ncertTag(q)}</span>}
               <span className="tag">{subjectById.get(q.subject)?.short} · {chapterName(q.subject, q.chapter)}</span>
               {formatOf(q) !== 'single' && <span className="tag fmt">{FORMAT_NAMES[formatOf(q)]}</span>}
               {q.difficulty && <span className="tag diff"><Pips n={q.difficulty} /></span>}
