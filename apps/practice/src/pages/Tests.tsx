@@ -77,25 +77,49 @@ export function Tests() {
   );
 }
 
-/** Timed or untimed, OMR or not: chosen once above a list of papers. */
+/** Starting a paper: a sheet for that paper asks timed or untimed, screen or OMR, then starts it. */
 function useStartPaper() {
   const navigate = useNavigate();
+  const [open, setOpen] = useState<Paper | null>(null);
   const [timed, setTimed] = useState(true);
   const [omr, setOmr] = useState(false);
-  const start = (p: Paper) => {
+  const begin = (p: Paper) => {
     const id = actions.startTest({ kind: p.kind === 'sectional' ? 'sectional' : 'full', title: p.title, paperId: p.id, questionIds: p.questions, durationSec: timed ? p.durationMin * 60 : 0, marking: p.marking, omr });
     navigate(`/tests/run/${id}`);
   };
-  const controls = (
-    <div className="row wrap" style={{ gap: 16, marginBottom: 16 }}>
-      <div className="seg">
-        <button className={timed ? 'on' : ''} onClick={() => setTimed(true)}>Timed</button>
-        <button className={!timed ? 'on' : ''} onClick={() => setTimed(false)}>Untimed</button>
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+  const sheet = open && (
+    <div className="modal-back" onClick={() => setOpen(null)}>
+      <div className="card modal start-sheet" role="dialog" aria-modal="true" aria-labelledby="start-h" onClick={(e) => e.stopPropagation()}>
+        <h2 id="start-h">{open.title}</h2>
+        <p className="num">{open.questions.length} questions · {open.durationMin} minutes · +{open.marking.correct} / −{Math.abs(Math.round(open.marking.wrong * 100) / 100)} per question</p>
+        <div className="ss-opt">
+          <span>Clock</span>
+          <div className="seg">
+            <button className={timed ? 'on' : ''} onClick={() => setTimed(true)}>Timed</button>
+            <button className={!timed ? 'on' : ''} onClick={() => setTimed(false)}>Untimed</button>
+          </div>
+        </div>
+        <div className="ss-opt">
+          <span>Answer on</span>
+          <div className="seg">
+            <button className={!omr ? 'on' : ''} onClick={() => setOmr(false)}>Screen</button>
+            <button className={omr ? 'on' : ''} onClick={() => setOmr(true)}>OMR sheet</button>
+          </div>
+        </div>
+        <div className="row" style={{ justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
+          <button className="btn btn-ghost" onClick={() => setOpen(null)}>Cancel</button>
+          <button className="btn btn-primary" autoFocus onClick={() => begin(open)}>Start{timed ? ` · ${open.durationMin} min` : ''}</button>
+        </div>
       </div>
-      <label className="check"><input type="checkbox" checked={omr} onChange={(e) => setOmr(e.target.checked)} />Mark answers on an OMR sheet, as in the exam hall</label>
     </div>
   );
-  return { start, controls, timed };
+  return { start: setOpen, sheet };
 }
 
 function useAttempts(p: Paper) {
@@ -112,7 +136,7 @@ function useScrollTo(highlight: string | null) {
   }, [highlight]);
 }
 
-function PaperCard({ p, label, highlight, onStart, timed }: { p: Paper; label: string; highlight: string | null; onStart: (p: Paper) => void; timed: boolean }) {
+function PaperCard({ p, label, highlight, onStart }: { p: Paper; label: string; highlight: string | null; onStart: (p: Paper) => void }) {
   const { n, best, seen } = useAttempts(p);
   return (
     <div id={`paper-${p.id}`} className={`card paper${highlight === p.id ? ' brackets' : ''}`}>
@@ -127,7 +151,7 @@ function PaperCard({ p, label, highlight, onStart, timed }: { p: Paper; label: s
         {best ? <><span className="tag ok num">Best {signed(best.score)} / {best.max}</span><span className="tag fmt num">{plural(n, 'attempt')}</span></> : <span className="tag fmt num">{seen} of {p.questions.length} seen in practice</span>}
       </div>
       <div className="row wrap" style={{ gap: 8 }}>
-        <button className="btn btn-primary" onClick={() => onStart(p)}>Start {timed ? `· ${p.durationMin} min` : 'untimed'}</button>
+        <button className="btn btn-primary" onClick={() => onStart(p)}>{n ? 'Retake' : 'Start'}</button>
         {p.video && <a className="btn btn-line" href={p.video} target="_blank" rel="noreferrer"><Icon name="play" size={15} />Discussion</a>}
         {p.kind !== 'pyq' && <Link className="btn btn-ghost" to={`/bank/list?test=${p.id}`}><Icon name="list" size={15} />Questions</Link>}
       </div>
@@ -136,16 +160,15 @@ function PaperCard({ p, label, highlight, onStart, timed }: { p: Paper; label: s
 }
 
 function PyqPapers({ highlight }: { highlight: string | null }) {
-  const { start, controls, timed } = useStartPaper();
+  const { start, sheet } = useStartPaper();
   useScrollTo(highlight);
   const gaps = archive.filter((a) => !a.questions.length).map((a) => a.year).sort((x, y) => x - y);
   const missing = gaps.length;
   return (
     <>
       <p className="dim" style={{ marginBottom: 14 }}>The real {exam.name} {exam.paper.label} of each year, all {exam.paper.questions} questions in the printed order. Subject by subject, they're in Question bank, By year.</p>
-      {controls}
       <div className="paper-grid">
-        {pyqPapers.map((p) => <PaperCard key={p.id} p={p} label={`PYQ ${p.year}`} highlight={highlight} onStart={start} timed={timed} />)}
+        {pyqPapers.map((p) => <PaperCard key={p.id} p={p} label={`PYQ ${p.year}`} highlight={highlight} onStart={start} />)}
         {missing > 0 && (
           <div className="card paper" style={{ borderStyle: 'dashed', background: 'transparent', boxShadow: 'none' }}>
             <span className="code">Previous year papers</span>
@@ -154,21 +177,22 @@ function PyqPapers({ highlight }: { highlight: string | null }) {
           </div>
         )}
       </div>
+      {sheet}
     </>
   );
 }
 
 function Mocks({ highlight }: { highlight: string | null }) {
-  const { start, controls, timed } = useStartPaper();
+  const { start, sheet } = useStartPaper();
   useScrollTo(highlight);
   return (
     <>
       <p className="dim" style={{ marginBottom: 14 }}>Full-length mocks set by Abhishek sir, numbered in the order they come out. Every student gets the same paper, so scores can be compared and each mock has its own discussion.</p>
-      {controls}
       <div className="paper-grid">
-        {mockPapers.map((p) => <PaperCard key={p.id} p={p} label={`Mock ${p.number ?? ''}`} highlight={highlight} onStart={start} timed={timed} />)}
+        {mockPapers.map((p) => <PaperCard key={p.id} p={p} label={`Mock ${p.number ?? ''}`} highlight={highlight} onStart={start} />)}
         {mockPapers.length === 0 && <Empty card art="dispatch" title="The first mock is on its way">Full-length mocks set by Abhishek sir appear here as they are released.</Empty>}
       </div>
+      {sheet}
     </>
   );
 }
@@ -221,7 +245,6 @@ function Sectional({ highlight }: { highlight: string | null }) {
       <section style={{ marginBottom: 34 }}>
         <div className="sec-head"><h2>Set sectionals</h2></div>
         <p className="dim" style={{ margin: '-4px 0 14px' }}>Fixed tests set by Abhishek sir, numbered within each subject. Everyone gets the same questions, so you can compare scores and retake one later to see how far you've come.</p>
-        {paper.controls}
         {fixed.length ? (
           <div className="card fixed-sect">
             {fixed.map(({ sub, list }) => (
@@ -240,6 +263,7 @@ function Sectional({ highlight }: { highlight: string | null }) {
       <div className="paper-grid">
         {subjects.map((sub) => <SectionalCard key={sub.id} sub={sub} onStart={start} />)}
       </div>
+      {paper.sheet}
     </>
   );
 }

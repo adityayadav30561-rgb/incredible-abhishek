@@ -80,11 +80,11 @@ export function Subject() {
             <div key={ch.id} className={`topic${total ? '' : ' none'}`}>
               <span className="t-n stencil num">{String(i + 1).padStart(2, '0')}</span>
               <div className="t-main">
-                {total ? <Link to={`/play?subject=${sub.id}&chapter=${ch.id}&q=${q.id}`}><h3>{ch.name}</h3></Link> : <h3>{ch.name}</h3>}
+                {total ? <Link className="t-link" to={`/bank/list?subject=${sub.id}&chapter=${ch.id}`} title="See its questions"><h3>{ch.name}</h3></Link> : <h3>{ch.name}</h3>}
                 <div className="chips">
                   {total ? <>
                     <span className="tag num">{total} {total === 1 ? 'question' : 'questions'}</span>
-                    {pyq > 0 && <Link className="tag pyq num" to={`/bank/s/${sub.id}/pyqs?topic=${ch.id}`} title="PYQs year by year">{pyq} {pyq === 1 ? 'PYQ' : 'PYQs'}<Icon name="chevronRight" size={11} /></Link>}
+                    {pyq > 0 && <span className="tag pyq num">{pyq} {pyq === 1 ? 'PYQ' : 'PYQs'}</span>}
                     <span className="tag fmt num">{done} answered</span>
                   </> : <span className="tag fmt">Coming soon</span>}
                 </div>
@@ -94,12 +94,7 @@ export function Subject() {
                   <div className="t-bar"><StackBar correct={c} wrong={w} total={total} /></div>
                   <span className="t-pct num" title="Accuracy">{done ? `${pct(c, done)}%` : '–'}</span>
                   <div className="t-act">
-                    {pyq > 0
-                      ? <Link className="icon-btn plain" to={`/bank/s/${sub.id}/pyqs?topic=${ch.id}`} title="PYQs year by year" aria-label={`${ch.name} PYQs, year by year`}><Icon name="calendar" size={17} /></Link>
-                      : <span className="icon-btn plain" aria-hidden="true" style={{ visibility: 'hidden' }} />}
-                    <Link className="icon-btn plain" to={`/bank/list?subject=${sub.id}&chapter=${ch.id}`} title="See the questions" aria-label={`See the ${ch.name} questions`}><Icon name="list" size={17} /></Link>
-                    <Link className="btn btn-line btn-sm" to={`/tests?tab=custom&subject=${sub.id}&chapter=${ch.id}`}>Test</Link>
-                    <Link className="btn btn-primary btn-sm" to={`/play?subject=${sub.id}&chapter=${ch.id}&q=${q.id}`}>{done ? (done < total ? 'Continue' : 'Again') : 'Practise'}</Link>
+                    <Link className="btn btn-primary btn-sm" to={`/play?subject=${sub.id}&chapter=${ch.id}&q=${q.id}`} aria-label={`${done ? (done < total ? 'Continue' : 'Practise again') : 'Practise'}: ${ch.name}`}>{done ? (done < total ? 'Continue' : 'Again') : 'Practise'}</Link>
                   </div>
                 </>
               )}

@@ -77,9 +77,12 @@ export function Player() {
   const revealed = fresh !== null || lockedChoice !== undefined;
   const shownChoice = fresh ? picked : lockedChoice ?? picked;
 
+  // Back returns to the page the set was opened from; a direct link falls back to the set's home.
+  const opened = useRef(((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0);
+  const leave = () => (opened.current ? navigate(-1) : navigate(set.back.to));
   const finish = () => {
     if (sitting.current.size && set.via !== 'daily') setRecap(true);
-    else navigate(set.back.to);
+    else leave();
   };
   const go = (i: number) => {
     const target = set.questions[i];
@@ -136,7 +139,7 @@ export function Player() {
       </div>
     );
 
-  if (recap) return <Recap set={set} sitting={sitting.current} onAgain={() => { sitting.current = new Map(); setRecap(false); go(0); }} />;
+  if (recap) return <Recap set={set} sitting={sitting.current} onLeave={leave} onAgain={() => { sitting.current = new Map(); setRecap(false); go(0); }} />;
 
   const correct = shownChoice === q.answer;
   const attempts = s.attempts[q.id] ?? [];
@@ -152,7 +155,7 @@ export function Player() {
       <div className="player">
         <div className="player-top">
           <div className="crumbs">
-            <Link to={set.back.to}>← {set.back.label}</Link>
+            <Link to={set.back.to} onClick={(e) => { if (opened.current) { e.preventDefault(); leave(); } }}>← {opened.current ? 'Back' : set.back.label}</Link>
             <span>/</span>
             <span className="num">{index + 1} of {set.questions.length}</span>
           </div>
@@ -257,7 +260,7 @@ export function Player() {
 type SetInfo = { title: string; questions: Question[]; back: { label: string; to: string } };
 
 /** The end of a practice sitting: how it went, and the ones to try again. */
-function Recap({ set, sitting, onAgain }: { set: SetInfo; sitting: Map<string, { ok: boolean; xp: number }>; onAgain: () => void }) {
+function Recap({ set, sitting, onAgain, onLeave }: { set: SetInfo; sitting: Map<string, { ok: boolean; xp: number }>; onAgain: () => void; onLeave: () => void }) {
   const rows = [...sitting.entries()];
   const right = rows.filter(([, r]) => r.ok).length;
   const missed = rows.filter(([, r]) => !r.ok).map(([id]) => id);
@@ -291,9 +294,9 @@ function Recap({ set, sitting, onAgain }: { set: SetInfo; sitting: Map<string, {
           <div><b className="num">+{xp}</b><span>XP earned</span></div>
         </div>
         <div className="recap-actions">
-          {missed.length > 0 && <Link className="btn btn-primary" to={`/play?${retry.toString()}`}><Icon name="repeat" size={17} />Retry {missed.length} missed</Link>}
+          {missed.length > 0 && <Link className="btn btn-primary" replace to={`/play?${retry.toString()}`}><Icon name="repeat" size={17} />Retry {missed.length} missed</Link>}
           <button className="btn btn-line" onClick={onAgain}>Start the set again</button>
-          <Link className="btn btn-ghost" to={set.back.to}>{set.back.label === 'Back' ? 'Done' : `Back to ${set.back.label.toLowerCase()}`}</Link>
+          <button className="btn btn-ghost" onClick={onLeave}>Done</button>
         </div>
       </section>
     </div>
