@@ -91,8 +91,8 @@ a question's id** once it is live.
 ## Adding questions
 
 The bank is `src/content/questions.json`. It holds the CAPF AC 2025 and 2026 papers (250
-questions, transcribed from UPSC's question papers) and 62 sample questions (`source: "sample"`);
-a notice says so on every page until the samples are replaced.
+questions, transcribed from UPSC's question papers). Full mocks and sectionals appear once
+questions tagged for them are imported.
 
 Fill in `scripts/questions-template.csv` (one row per question) and import it:
 
