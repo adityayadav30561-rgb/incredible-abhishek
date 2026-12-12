@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { Shell } from './components/Shell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useStore } from './lib/store';
@@ -27,8 +27,6 @@ const pages = {
   TestResult: () => import('./pages/TestResult').then((m) => ({ default: m.TestResult })),
   TestRun: () => import('./pages/TestRun').then((m) => ({ default: m.TestRun })),
   Tests: () => import('./pages/Tests').then((m) => ({ default: m.Tests })),
-  Writer: () => import('./pages/Writer').then((m) => ({ default: m.Writer })),
-  Writing: () => import('./pages/Writing').then((m) => ({ default: m.Writing })),
 };
 const Account = lazy(pages.Account);
 const Analytics = lazy(pages.Analytics);
@@ -48,8 +46,6 @@ const Settings = lazy(pages.Settings);
 const TestResult = lazy(pages.TestResult);
 const TestRun = lazy(pages.TestRun);
 const Tests = lazy(pages.Tests);
-const Writer = lazy(pages.Writer);
-const Writing = lazy(pages.Writing);
 
 function Preload() {
   useEffect(() => {
@@ -103,8 +99,8 @@ export function App() {
           <Route path="revision" element={<Revision />} />
           <Route path="tests" element={<Tests />} />
           <Route path="tests/result/:id" element={<TestResult />} />
-          <Route path="writing" element={<Writing />} />
-          <Route path="writing/:id" element={<Writer />} />
+          {/* Paper 2 writing is off for now; old links land on the home page. */}
+          <Route path="writing/*" element={<Navigate to="/" replace />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="ranks" element={<Ranks />} />
           <Route path="leaderboard" element={<Leaderboard />} />

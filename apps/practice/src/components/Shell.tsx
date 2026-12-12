@@ -46,7 +46,6 @@ export function Shell() {
     ] },
     { label: 'Tests', items: [
       { to: '/tests', label: 'Test centre', icon: 'clock' },
-      { to: '/writing', label: 'Paper 2 writing', icon: 'pen' },
     ] },
     { label: 'Progress', items: [
       { to: '/analytics', label: 'Analytics', icon: 'chart' },

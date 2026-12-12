@@ -35,7 +35,6 @@ export const MEDALS: MedalDef[] = [
       return [...subs].every((sub) => (per.get(sub) ?? 0) >= Math.min(10, questions.filter((q) => q.subject === sub).length)) && answered(s) > 0 ? 1 : 0;
     },
   },
-  { id: 'scribe', name: 'Scribe', how: 'Finish five Paper 2 writing exercises.', metal: 'bronze', glyph: 'P2', goal: 5, value: (s) => Object.values(s.drafts).filter((d) => d.done).length },
   { id: 'gazetted', name: 'Gazetted', how: 'Reach the rank of Assistant Commandant.', metal: 'gold', glyph: 'AC', goal: 14000, value: (s) => s.xp },
 ];
 
