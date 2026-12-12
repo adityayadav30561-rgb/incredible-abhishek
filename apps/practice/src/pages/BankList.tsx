@@ -140,7 +140,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
           <div className="f-sec">
             <h3 className="h4">Asked in</h3>
             <div className="toggles">
-              {exams.map((e) => {
+              {exams.filter((e) => (pyqCount.get(e.id) ?? 0) > 0 || f.exam?.includes(e.id)).map((e) => {
                 const n = pyqCount.get(e.id) ?? 0;
                 const on = !!f.exam?.includes(e.id);
                 return (

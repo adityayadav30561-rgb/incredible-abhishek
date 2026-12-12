@@ -377,6 +377,7 @@ function Builder() {
           <div className="toggles" style={{ marginBottom: 10 }} aria-label="Asked in">
             {exams.map((e) => {
               const n = questions.filter((q) => q.source === 'pyq' && q.exam === e.id).length;
+              if (!n && !examsF.includes(e.id)) return null;
               return <button key={e.id} disabled={!n && !examsF.includes(e.id)} className={examsF.includes(e.id) ? 'on' : ''} onClick={() => flip(examsF, e.id, setExamsF)} title={n ? e.long : `${e.long}: no questions yet`}>{e.name} <span className="num" style={{ opacity: 0.6 }}>{n}</span></button>;
             })}
           </div>

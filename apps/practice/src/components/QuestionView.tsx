@@ -94,12 +94,10 @@ export function Explanation({ q }: { q: Question }) {
     <div className="explain">
       <h4>Explanation</h4>
       {q.explanation && <p>{q.explanation}</p>}
-      {q.key === 'unofficial' && (
-        <p className={`key-note${q.disputed ? ' doubt' : ''}`}>
-          <Icon name={q.disputed ? 'alert' : 'info'} size={15} />
-          {q.disputed
-            ? 'This answer is open to doubt. UPSC has not published the official key for this paper yet; check it once they do.'
-            : 'UPSC has not published the official key for this paper yet. The answer shown is worked out by Ace Defence.'}
+      {q.key === 'unofficial' && q.disputed && (
+        <p className="key-note doubt">
+          <Icon name="alert" size={15} />
+          This answer is open to doubt. UPSC has not published the official key for this paper yet; check it once they do.
         </p>
       )}
     </div>
