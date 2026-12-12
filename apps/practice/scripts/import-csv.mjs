@@ -27,9 +27,10 @@
  *   sitting     optional; I or II, for exams held twice a year (CDS, NDA)
  *   number      optional; the question's number in the printed paper
  *
- * PYQs of any exam in taxonomy.ts can be added (capf-ac, cse, cds, nda, geo, epfo, cms,
- * ese, ifos, state-psc). Only CAPF AC years become full papers; the others are shown topic
- * by topic and tagged with the exam they were asked in.
+ * PYQs of any exam in taxonomy.ts can be added: capf-ac, cse (CSE Prelims), cds, nda,
+ * cisf-ac (CISF AC LDCE), geo (Combined Geo-Scientist), uppcs. Only CAPF AC years become
+ * full papers; the others go into their subject and topic, tagged with the exam they were
+ * asked in.
  *
  * Fixed tests, the same for every student (columns optional):
  *   mock        a number: the row goes into Full Mock <number>, in sheet order

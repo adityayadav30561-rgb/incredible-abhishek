@@ -103,7 +103,7 @@ npm run import:csv -- path/to/questions.csv --drop-samples
 | column | |
 |---|---|
 | id | optional; made from the question text when empty |
-| exam | `capf-ac`, or for PYQs of other exams `cse`, `cds`, `nda`, `geo`, `epfo`, `cms`, `ese`, `ifos`, `state-psc` |
+| exam | `capf-ac`, or for PYQs of other exams `cse` (CSE Prelims), `cds`, `nda`, `cisf-ac` (CISF AC LDCE), `geo` (Combined Geo-Scientist), `uppcs` |
 | sitting | optional; `I` or `II` for exams held twice a year |
 | number | optional; the question's number in the printed paper |
 | paper | `p1` (default) or `p2` |

@@ -88,7 +88,7 @@ export function BankList({ bookmarks = false }: { bookmarks?: boolean }) {
       <div className="page-head" style={{ marginBottom: 18 }}>
         <div>
           <h1>{set.title}</h1>
-          <p className="num">{set.questions.length} {set.questions.length === 1 ? 'question' : 'questions'}{active ? ' match these filters' : ''}{bookmarks ? '. Everything you bookmarked or wrote a note on.' : ''}</p>
+          <p className="num">{set.questions.length} {set.questions.length === 1 ? 'question' : 'questions'}{active ? (set.questions.length === 1 ? ' matches these filters' : ' match these filters') : ''}{bookmarks ? '. Everything you bookmarked or wrote a note on.' : ''}</p>
         </div>
         {set.questions.length > 0 && (
           <div className="row wrap">

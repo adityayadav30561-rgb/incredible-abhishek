@@ -16,12 +16,9 @@ export const exams: Exam[] = [
   { id: 'cse', name: 'CSE Prelims', long: 'Civil Services (Preliminary) Examination' },
   { id: 'cds', name: 'CDS', long: 'Combined Defence Services Examination' },
   { id: 'nda', name: 'NDA', long: 'National Defence Academy and Naval Academy Examination' },
+  { id: 'cisf-ac', name: 'CISF AC', long: 'CISF Assistant Commandant (Executive) LDCE' },
   { id: 'geo', name: 'Geo-Scientist', long: 'Combined Geo-Scientist Examination' },
-  { id: 'epfo', name: 'EPFO', long: 'EPFO Enforcement Officer / APFC Examination' },
-  { id: 'cms', name: 'CMS', long: 'Combined Medical Services Examination' },
-  { id: 'ese', name: 'ESE', long: 'Engineering Services Examination' },
-  { id: 'ifos', name: 'IFoS', long: 'Indian Forest Service Examination' },
-  { id: 'state-psc', name: 'State PSC', long: 'State Public Service Commission examinations' },
+  { id: 'uppcs', name: 'UPPCS', long: 'UPPSC Combined State / Upper Subordinate Services Examination' },
 ];
 
 
